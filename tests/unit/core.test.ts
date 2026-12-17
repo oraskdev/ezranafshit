@@ -236,3 +236,21 @@ describe("role permissions", () => {
     expect(authorize({ ...base, role: "content_reviewer" }, "view_finance")).toMatchObject({ ok: false, reason: "forbidden" });
   });
 });
+
+describe("first-visit language", async () => {
+  const { fromBrowser } = await import("@/lib/prefs");
+  const all = ["he", "ar", "ru", "en"] as const;
+  it("is Hebrew in Israel even for an English browser, and follows Arabic or Russian browsers", () => {
+    expect(fromBrowser("en-US,en;q=0.9", all, "IL")).toBe("he");
+    expect(fromBrowser("en-US,en;q=0.9,he;q=0.8", all, "IL")).toBe("he");
+    expect(fromBrowser("ru-RU,ru;q=0.9,en;q=0.8", all, "IL")).toBe("ru");
+    expect(fromBrowser("ar,en;q=0.5", all, "IL")).toBe("ar");
+    expect(fromBrowser("en-US", all, null)).toBe("he"); // country unknown: Israel first
+    expect(fromBrowser(null, all, "IL")).toBe("he");
+  });
+  it("follows the browser outside Israel", () => {
+    expect(fromBrowser("en-GB,en;q=0.9", all, "GB")).toBe("en");
+    expect(fromBrowser("fr-FR,fr;q=0.9", all, "FR")).toBe("he");
+    expect(fromBrowser("de,ru;q=0.5", all, "DE")).toBe("ru");
+  });
+});

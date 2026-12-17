@@ -577,3 +577,20 @@ main.adm-main { flex: 1; min-width: 0; max-width: none; margin: 0; padding: 1rem
 .call-btn { background: var(--action); color: var(--on-action); box-shadow: 0 0 0 3px var(--action), 0 10px 30px rgba(50, 30, 40, 0.22); }
 .call-btn:hover { background: var(--hover); filter: none; }
 .btn--write { background: var(--surface); color: var(--link); border: 2px solid var(--action); font-weight: 700; }
+
+/* ----- Cleaner home page ----- */
+.gate--hero { gap: 1.1rem; }
+.gate__secondary--pair { width: 100%; max-width: 34rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 480px) { .gate__secondary--pair { grid-template-columns: 1fr; } }
+.gate__fineprint { margin: 0; max-width: 34rem; font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); }
+.home-info h2 { font-size: 1.05rem; color: var(--text-muted); font-weight: 700; margin-block-start: 1.25rem; }
+.home-guides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; grid-template-columns: none; }
+.home-guides li a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); text-decoration: none; font-size: 0.95rem; }
+.home-faq { display: grid; gap: 0; border-top: 1px solid var(--border); }
+.home-faq details { border-bottom: 1px solid var(--border); padding-block: 0.25rem; }
+.home-faq summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-weight: 600; }
+.home-faq p { margin: 0 0 0.75rem; color: var(--text-muted); }
+.gate--hero .gate__more { border: 0; background: none; padding: 0; text-align: center; }
+.gate--hero .gate__more summary { justify-content: center; font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; }
+.gate--hero .gate__more[open] { text-align: start; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.4rem 0.9rem; background: var(--surface); }
+.home-below { max-width: 44rem; margin-inline: auto; padding-inline: 1rem; width: 100%; box-sizing: border-box; }

@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { getEnv } from "@/config/env";
+import { looksAutomated } from "@/lib/bots";
 import { DEFAULT_LOCALE, availableLocales, isLocale, type Locale } from "@/i18n";
 
 /** Non-sensitive display preferences kept in plain cookies (language, theme, text size, country). */
@@ -12,24 +13,27 @@ export interface Prefs {
 }
 
 /**
- * First visit, no saved choice: the first language of the browser that the site offers.
- * A language the browser does not ask for is never guessed; the default is Hebrew.
+ * First visit, no saved choice and no language in the address.
+ * The service is Israel first: a visitor in Israel (or whose country is unknown) gets Hebrew, unless the browser
+ * asks for Arabic or Russian before Hebrew, in which case that language is used. An English browser in Israel
+ * gets Hebrew. Outside Israel the browser's first offered language is used. The country comes from the hosting
+ * edge for this one choice only; it is not stored and does not decide which help resources are shown.
  */
-export function fromBrowser(acceptLanguage: string | null, available: readonly Locale[]): Locale {
-  if (!acceptLanguage) return DEFAULT_LOCALE;
-  const wanted = acceptLanguage
+export function fromBrowser(acceptLanguage: string | null, available: readonly Locale[], country: string | null = null): Locale {
+  const wanted = (acceptLanguage ?? "")
     .split(",")
     .map((part) => {
       const [tag, q] = part.trim().split(";q=");
       return { lang: (tag ?? "").toLowerCase().split("-")[0] ?? "", q: q === undefined ? 1 : Number(q) || 0 };
     })
     .filter((x) => x.lang && x.q > 0)
-    .sort((a, b) => b.q - a.q);
-  for (const w of wanted) {
-    const lang = w.lang === "iw" ? "he" : w.lang; // legacy code for Hebrew
-    if ((available as readonly string[]).includes(lang)) return lang as Locale;
-  }
-  return DEFAULT_LOCALE;
+    .sort((a, b) => b.q - a.q)
+    .map((w) => (w.lang === "iw" ? "he" : w.lang)) // legacy code for Hebrew
+    .filter((l) => (available as readonly string[]).includes(l)) as Locale[];
+  const abroad = country !== null && /^[A-Z]{2}$/.test(country) && country !== "IL" && country !== "XX" && country !== "T1";
+  if (abroad) return wanted[0] ?? DEFAULT_LOCALE;
+  const first = wanted.find((l) => l !== "en");
+  return first ?? DEFAULT_LOCALE;
 }
 
 export async function getPrefs(): Promise<Prefs> {
@@ -45,7 +49,7 @@ export async function getPrefs(): Promise<Prefs> {
   // Set by the edge for an article's own language or an explicit `?lang=`; it wins over a saved choice.
   const forced = h.get("x-lang") ?? undefined;
   return {
-    locale: isLocale(forced) && available.includes(forced) ? forced : isLocale(locale) && available.includes(locale) ? locale : fromBrowser(accept, available),
+    locale: isLocale(forced) && available.includes(forced) ? forced : isLocale(locale) && available.includes(locale) ? locale : (looksAutomated(h.get("user-agent")) ? DEFAULT_LOCALE : fromBrowser(accept, available, h.get("cf-ipcountry") ?? h.get("x-vercel-ip-country"))),
     theme: theme === "light" || theme === "dark" || theme === "contrast" ? theme : "auto",
     text: text === "large" || text === "xlarge" ? text : "normal",
     motion: motion === "reduce" ? "reduce" : "auto",

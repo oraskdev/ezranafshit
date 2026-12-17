@@ -23,7 +23,7 @@ export const en: Record<MessageKey, string> = {
   "nav.footer": "More links",
   "banner.simulated": "Test environment: replies here are simulated and do not come from a real model.",
   "banner.staging": "Private test environment. Do not enter real personal information.",
-  "banner.pilot": "A new service in public pilot. The listener here is an AI, and the service keeps improving.",
+  "banner.pilot": "A new service in public pilot",
   "banner.offline": "No internet connection. The saved help page is available.",
 
   "home.heading": "A place to talk. At any hour.",

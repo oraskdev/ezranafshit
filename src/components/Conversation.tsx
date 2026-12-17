@@ -715,14 +715,8 @@ export function Conversation(props: {
             {t(gateError)} <Link href={`/help?country=${country}`}>{t("nav.help")}</Link>
           </div>
         ) : null}
-        <p className="gate__disclosure" data-testid="gate-disclosure">
-          <strong>{t("gate.disclosure")}</strong>
-        </p>
-        <p className="muted">
-          {t("gate.clickConsent")} {voiceGate ? t("gate.micNote") : ""}
-        </p>
         {props.hero ? (
-          <div className="gate__secondary">
+          <div className="gate__secondary gate__secondary--pair">
             <Link className="btn btn--xl btn--write" href="/chat" data-testid="home-write">
               {t("home.write")}
             </Link>
@@ -731,6 +725,21 @@ export function Conversation(props: {
             </Link>
           </div>
         ) : null}
+        {/* The disclosure and consent stay word for word (their text is versioned); on the home page they are set small. */}
+        <p className={props.hero ? "gate__fineprint" : "gate__disclosure"} data-testid="gate-disclosure">
+          {props.hero ? t("gate.disclosure") : <strong>{t("gate.disclosure")}</strong>}
+          {props.hero ? " " : null}
+          {props.hero ? (
+            <>
+              {t("gate.clickConsent")} {voiceGate ? t("gate.micNote") : ""}
+            </>
+          ) : null}
+        </p>
+        {props.hero ? null : (
+          <p className="muted">
+            {t("gate.clickConsent")} {voiceGate ? t("gate.micNote") : ""}
+          </p>
+        )}
         <details className="gate__more">
           <summary>{t("gate.moreOptions")}</summary>
           <div className="stack" style={{ paddingBlockStart: "0.8rem" }}>

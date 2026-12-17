@@ -38,7 +38,6 @@ export async function ConversationPage({ mode, hero = false }: { mode: "text" | 
         </aside>
       ) : null}
       <h1 style={hero ? { textAlign: "center" } : undefined}>{hero ? t("home.heading") : mode === "voice" ? t("voice.title") : t("chat.title")}</h1>
-      {hero ? <p style={{ textAlign: "center" }}>{t("home.lead")}</p> : null}
       <Conversation hero={hero} initialMode={mode} countries={countries} defaultCountry={defaultCountry} urgent={urgent} offer={offer} minor={minor} simulated={isSimulated().parts.includes("llm")} voiceEnabled={flags.voice} realtimeEnabled={flags.voice && flags.realtime_voice && getEnv().APP_ENV !== "production"} />
       <noscript>
         <div className="gate__secondary">
@@ -47,11 +46,6 @@ export async function ConversationPage({ mode, hero = false }: { mode: "text" | 
           </a>
         </div>
       </noscript>
-      {hero ? (
-        <p className="muted" style={{ textAlign: "center", marginBlockStart: "1.2rem" }}>
-          {t("home.notTherapy")} {t("home.pilot")}
-        </p>
-      ) : null}
     </main>
   );
 }

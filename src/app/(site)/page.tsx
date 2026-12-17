@@ -16,7 +16,7 @@ export default async function HomePage() {
   const { locale } = await getPrefs();
   const base = getEnv().APP_BASE_URL;
   const mine = await visibleArticles(locale);
-  const guides = FEATURED.map((slug) => mine.find((a) => a.slug === slug)).filter((a) => a !== undefined).slice(0, 8);
+  const guides = FEATURED.map((slug) => mine.find((a) => a.slug === slug)).filter((a) => a !== undefined).slice(0, 6);
   // Machine-readable description of the service for search engines and AI assistants.
   const jsonLd = [
     {
