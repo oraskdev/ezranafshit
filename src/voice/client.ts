@@ -382,9 +382,23 @@ export class VoiceOutput {
     this.clips = new PlaybackQueue(merged);
     this.pcm = new PcmPlayer(merged);
   }
+  private live: HTMLAudioElement | null = null;
   unlock() {
     this.clips.unlock();
     this.pcm.unlock();
+    // The element a live call plays through must also be started inside the tap.
+    if (!this.live) {
+      this.live = new Audio();
+      this.live.autoplay = true;
+      this.live.setAttribute("playsinline", "");
+      this.live.src = SILENT_WAV;
+      void this.live.play().catch(() => undefined);
+    }
+  }
+  /** Audio element for a live speech-to-speech call (unlocked by `unlock()`). */
+  liveElement(): HTMLAudioElement {
+    if (!this.live) this.live = new Audio();
+    return this.live;
   }
   /**
    * Streamed playback is used only on desktop browsers. On phones the one audio element that the call tap
@@ -399,6 +413,7 @@ export class VoiceOutput {
   setVolume(v: number) {
     this.clips.setVolume(v);
     this.pcm.setVolume(v);
+    if (this.live) this.live.volume = Math.min(1, Math.max(0, v));
   }
   setEpoch(e: number) {
     this.clips.setEpoch(e);

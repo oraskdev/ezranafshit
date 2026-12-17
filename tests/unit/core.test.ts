@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { extractPhoneLike } from "@/safety/output";
 import { EnvError, validateEnv } from "@/config/env";
 import { base32Decode, base32Encode, decryptField, encryptField, hashPassword, parseKeyRing, totpCode, verifyPassword, verifyTotp } from "@/security/crypto";
 import { ILLUSTRATIVE_DEFAULTS, SCENARIO_CALLS_PER_DAY, calculate } from "@/payments/calculator";
@@ -27,6 +28,39 @@ const prod = {
   OPENAI_STT_MODEL: "m",
   OPENAI_TTS_MODEL: "m",
 };
+
+describe("visibility to search engines and AI assistants", () => {
+  it("opens public pages to search and assistant crawlers only in an approved, indexable production, and keeps private screens closed", async () => {
+    const { default: robots } = await import("@/app/robots");
+    setEnvForTests({});
+    expect(robots().rules).toEqual([{ userAgent: "*", disallow: "/" }]);
+    setEnvForTests({ ...prod, ALLOW_INDEXING: "true" });
+    try {
+      const r = robots();
+      const rules = r.rules as { userAgent: string | string[]; allow: string[]; disallow: string[] }[];
+      expect(r.sitemap).toBe("https://example.org/sitemap.xml");
+      expect(rules.flatMap((x) => x.userAgent)).toEqual(expect.arrayContaining(["*", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "ClaudeBot", "Bingbot"]));
+      for (const rule of rules) {
+        expect(rule.allow).toEqual(expect.arrayContaining(["/", "/help", "/resources", "/llms.txt"]));
+        expect(rule.disallow).toEqual(expect.arrayContaining(["/api/", "/chat", "/talk", "/memory", "/admin"]));
+      }
+    } finally {
+      setEnvForTests({});
+    }
+  });
+  it("describes the service honestly to assistants, with no phone numbers and only readable articles", async () => {
+    const { GET } = await import("@/app/llms.txt/route");
+    const res = await GET();
+    expect(res.headers.get("content-type")).toContain("text/markdown");
+    const text = await res.text();
+    expect(text).toContain("not therapy");
+    expect(text).toContain("artificial intelligence");
+    expect(text).toContain("/help");
+    expect(text).toMatch(/\/resources\/he\/[a-z-]+/);
+    expect(extractPhoneLike(text)).toEqual([]);
+    expect(text).not.toMatch(/\/(chat|talk|admin|memory)\b/);
+  });
+});
 
 describe("environment validation fails closed", () => {
   it("refuses a production console without a second factor", () => {

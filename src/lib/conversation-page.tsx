@@ -1,4 +1,4 @@
-import { isSimulated } from "@/config/env";
+import { getEnv, isSimulated } from "@/config/env";
 import { getFlags } from "@/config/flags";
 import { countryActivation, effectiveResources, listCountries } from "@/countries";
 import { translate, type MessageKey } from "@/i18n";
@@ -13,7 +13,7 @@ export async function ConversationPage({ mode, hero = false }: { mode: "text" | 
   const { locale } = prefs;
   const t = (k: MessageKey) => translate(locale, k);
   const overlay = await resourceOverlay();
-  let flags = { voice: true };
+  let flags = { voice: true, realtime_voice: false };
   try {
     flags = await getFlags();
   } catch {
@@ -32,7 +32,7 @@ export async function ConversationPage({ mode, hero = false }: { mode: "text" | 
     <main id="main">
       <h1 style={hero ? { textAlign: "center" } : undefined}>{hero ? t("home.heading") : mode === "voice" ? t("voice.title") : t("chat.title")}</h1>
       {hero ? <p style={{ textAlign: "center" }}>{t("home.lead")}</p> : null}
-      <Conversation hero={hero} initialMode={mode} countries={countries} defaultCountry={defaultCountry} urgent={urgent} offer={offer} minor={minor} simulated={isSimulated().parts.includes("llm")} voiceEnabled={flags.voice} />
+      <Conversation hero={hero} initialMode={mode} countries={countries} defaultCountry={defaultCountry} urgent={urgent} offer={offer} minor={minor} simulated={isSimulated().parts.includes("llm")} voiceEnabled={flags.voice} realtimeEnabled={flags.voice && flags.realtime_voice && getEnv().APP_ENV !== "production"} />
       <noscript>
         <div className="gate__secondary">
           <a className="btn btn--urgent btn--xl" href="/help">

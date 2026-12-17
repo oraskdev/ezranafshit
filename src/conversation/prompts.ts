@@ -102,8 +102,25 @@ export function buildSystemPrompt(input: PromptInput): string {
   return parts.filter(Boolean).join("\n\n");
 }
 
+const REALTIME_V3 =
+  "LIVE CALL: You are speaking on a live voice call and your voice is heard as you speak. Talk the way a warm, real person talks on the phone: natural rhythm, short turns, small human acknowledgements, never a lecture and never a list. If the caller is quiet, wait; do not fill the silence. If you are asked to read a text exactly, read it exactly. Never say a phone number, a short code or an address aloud: say that verified help numbers are on the screen under the Help now button.";
+
+/** Standing instructions for the speech-to-speech model of a live call: the same rules as every other channel, plus call manners. */
+export function buildRealtimeInstructions(input: { style: ListeningStyle; safetyState: SafetyState; locale: string; voice: string; memoryFacts?: string[] }): string {
+  const base = buildSystemPrompt({
+    channel: "voice",
+    style: input.style,
+    safetyState: input.safetyState,
+    locale: input.locale,
+    messageLanguage: null,
+    memoryFacts: input.memoryFacts,
+    selfGender: input.voice === "warm_feminine" ? "f" : input.voice === "calm_masculine" ? "m" : null,
+  });
+  return `${base}\n\n${REALTIME_V3}`;
+}
+
 export function promptFingerprint(): { name: string; version: number; sha256: string } {
-  const material = JSON.stringify({ BASE_V3, STYLE_V1, VOICE_V3, TEXT_V1, SAFETY_V1, EXTRA_V1, SELF_GENDER_V3, LANGUAGE_V2: [LANGUAGE_V2("he"), LANGUAGE_V2(null)] });
+  const material = JSON.stringify({ BASE_V3, STYLE_V1, VOICE_V3, TEXT_V1, SAFETY_V1, EXTRA_V1, SELF_GENDER_V3, REALTIME_V3, LANGUAGE_V2: [LANGUAGE_V2("he"), LANGUAGE_V2(null)] });
   return { name: PROMPT_NAME, version: PROMPT_VERSION, sha256: createHash("sha256").update(material).digest("hex") };
 }
 

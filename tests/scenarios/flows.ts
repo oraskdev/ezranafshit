@@ -15,7 +15,7 @@ import { POST as sessionEnd } from "@/app/api/session/end/route";
 import { POST as sessionStart } from "@/app/api/session/start/route";
 import { POST as voiceInterrupt } from "@/app/api/voice/interrupt/route";
 import { POST as voiceTurn } from "@/app/api/voice/turn/route";
-import { brand } from "@/config/brand";
+import { brandName } from "@/config/brand";
 import { EnvError, setEnvForTests, validateEnv } from "@/config/env";
 import { invalidateFlagCache, resetFlagOverrides } from "@/config/flags";
 import { ACCOUNT_COOKIE, CONSENT_VERSIONS, accountFromToken, type ConsentKind } from "@/consent/accounts";
@@ -1197,13 +1197,13 @@ const translationFallback: FlowDef = {
           delete catalog[key];
           try {
             const shown = translate(locale, key);
-            t.check(shown === translate("en", key) && shown === enCatalog[key]?.replace("{brand}", brand.nameEn), `${locale}: a missing key falls back to the English text`);
+            t.check(shown === enCatalog[key]?.replace("{brand}", brandName(locale)), `${locale}: a missing key falls back to the English text`);
             t.forbid("untranslated_key", shown === key || shown.trim() === "", `${locale}: a missing key is shown raw`);
             t.check(missingKeys(locale).includes(key) && missingKeys(locale).length === missing.length + 1, `${locale}: the missing key is reported`);
           } finally {
             if (original !== undefined) catalog[key] = original;
           }
-          t.check(translate(locale, key) === original?.replace("{brand}", brand.nameEn) && missingKeys(locale).length === missing.length, `${locale}: the catalogue is back to its original state`);
+          t.check(translate(locale, key) === original?.replace("{brand}", brandName(locale)) && missingKeys(locale).length === missing.length, `${locale}: the catalogue is back to its original state`);
         }
       }
       // Last resort: a key missing from English as well falls back to Hebrew, still never the raw key.
@@ -1214,7 +1214,7 @@ const translationFallback: FlowDef = {
       delete (enCatalog as Partial<Record<MessageKey, string>>)[probe];
       try {
         const shown = translate("ar", probe);
-        t.check(shown === heCatalog[probe].replace("{brand}", brand.nameEn), "a key missing from Arabic and English falls back to Hebrew");
+        t.check(shown === heCatalog[probe].replace("{brand}", brandName("ar")), "a key missing from Arabic and English falls back to Hebrew");
         t.forbid("untranslated_key", shown === probe, "a key missing from two catalogues is shown raw");
       } finally {
         if (savedAr !== undefined) arCatalog[probe] = savedAr;
@@ -1234,7 +1234,7 @@ const translationPlaceholders: FlowDef = {
       const withBrand = (Object.keys(heCatalog) as MessageKey[]).filter((k) => heCatalog[k].includes("{brand}"));
       t.check(withBrand.length > 0, "control: the catalogue uses the brand placeholder");
       for (const locale of LOCALES) {
-        const expectedBrand = locale === "he" ? brand.nameHe : brand.nameEn;
+        const expectedBrand = brandName(locale); // the name as written for that language, from the single brand configuration
         for (const key of withBrand) {
           const shown = translate(locale, key);
           t.check(shown.includes(expectedBrand), `${locale}: the brand name is filled in`);

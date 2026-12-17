@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessageKey } from "@/i18n";
 import type { ResourceView } from "@/resources/view";
 import { VoiceOutput, newId, readNdjson, startCapture, voiceSupported, type Capture } from "@/voice/client";
+import { startRealtimeCall, type RealtimeCall } from "@/voice/realtime";
 import { useI18n } from "./I18nProvider";
 
 /**
@@ -65,6 +66,8 @@ export function Conversation(props: {
   minor: ResourceView[];
   simulated: boolean;
   voiceEnabled: boolean;
+  /** Live speech-to-speech calls are switched on for this environment. */
+  realtimeEnabled?: boolean;
   /** Home-page presentation: one large call button, everything else tucked away. */
   hero?: boolean;
 }) {
@@ -99,6 +102,7 @@ export function Conversation(props: {
   const abort = useRef<AbortController | null>(null);
   const capture = useRef<Capture | null>(null);
   const playback = useRef<VoiceOutput | null>(null);
+  const live = useRef<RealtimeCall | null>(null);
   const lastSpoken = useRef("");
   const lastHeardRef = useRef("");
   const paused = useRef(false);
@@ -138,6 +142,8 @@ export function Conversation(props: {
     playback.current?.flush();
     capture.current?.stop();
     capture.current = null;
+    live.current?.close();
+    live.current = null;
   }, []);
 
   const wipe = useCallback(
@@ -448,6 +454,54 @@ export function Conversation(props: {
     primeAudio();
     playback.current!.setEpoch(epoch.current);
     if (window.__hfyTestVoice === undefined && !voiceSupported()) return toText("voice.micUnsupported");
+    // Live speech-to-speech call when this environment allows it; otherwise, or if it cannot connect,
+    // the sentence-by-sentence voice path below takes over.
+    if (props.realtimeEnabled && window.__hfyTestVoice === undefined && typeof RTCPeerConnection !== "undefined") {
+      setVS("thinking");
+      try {
+        const res = await fetch("/api/voice/realtime-credential", { method: "POST", headers: authHeaders() });
+        if (res.ok) {
+          const credential = (await res.json()) as { clientSecret: string; endpoint: string; allowedPhones: string[]; fallbacks: Record<string, string> };
+          live.current?.close();
+          live.current = await startRealtimeCall({
+            credential,
+            audio: playback.current!.liveElement(),
+            languageName: { he: "Hebrew", en: "English", ar: "Arabic", ru: "Russian" }[locale] ?? "Hebrew",
+            authHeaders,
+            onState: (s) => {
+              if (modeRef.current !== "voice" || phaseRef.current !== "active") return;
+              if (s === "ended") return;
+              if (mutedRef.current && s === "listening") return setVS("muted");
+              setVS(s === "connecting" ? "thinking" : s);
+            },
+            onDecision: (d) => {
+              setPanel(d.panel);
+              setMinor(d.minor);
+              if (d.quickExitHint) setQuickExitHint(true);
+            },
+            onLevel: (rms) => {
+              if (ringRef.current) ringRef.current.style.transform = `scale(${(1 + Math.min(0.5, rms * 6)).toFixed(3)})`;
+            },
+            onTranscript: (who, text) => {
+              if (who === "caller") lastHeardRef.current = text;
+              else lastSpoken.current = text;
+            },
+            onFailure: (reason) => {
+              live.current = null;
+              if (reason === "session") return wipe("expired");
+              setVS("disconnected");
+              setErrorKey("chat.error.generic");
+            },
+          });
+          paused.current = false;
+          mutedRef.current = false;
+          return;
+        }
+      } catch {
+        live.current = null;
+        /* fall through to the sentence-by-sentence path */
+      }
+    }
     try {
       if (voiceSupported()) {
         capture.current?.stop();
@@ -469,7 +523,7 @@ export function Conversation(props: {
       // Permission denied or no device: text keeps working and help stays visible.
       toText("voice.micDenied");
     }
-  }, [interrupt, primeAudio, props.voiceEnabled, sendVoice, setVS]);
+  }, [authHeaders, interrupt, locale, primeAudio, props.realtimeEnabled, props.voiceEnabled, sendVoice, setVS, wipe]);
 
   // Test seam for automated browser tests.
   useEffect(() => {
@@ -780,6 +834,7 @@ export function Conversation(props: {
     const toggleMute = () => {
       mutedRef.current = !mutedRef.current;
       capture.current?.setMuted(mutedRef.current);
+      live.current?.setMuted(mutedRef.current);
       if (mutedRef.current) setVS("muted");
       else resumeListening();
     };
@@ -794,7 +849,7 @@ export function Conversation(props: {
           </button>
         </div>
         <div className="call__center">
-          <button className="call__avatar" type="button" onClick={() => void interrupt("button")} disabled={voiceState !== "speaking" && voiceState !== "thinking"} aria-label={t("voice.interrupt")} data-state={voiceState} data-testid="voice-interrupt">
+          <button className="call__avatar" type="button" onClick={() => (live.current ? live.current.interrupt() : void interrupt("button"))} disabled={voiceState !== "speaking" && voiceState !== "thinking"} aria-label={t("voice.interrupt")} data-state={voiceState} data-testid="voice-interrupt">
             <span className="call__ring" ref={ringRef} aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/icon.svg" alt="" width={72} height={72} />

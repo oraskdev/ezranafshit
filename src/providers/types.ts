@@ -10,6 +10,10 @@ export type UsageUnit =
   | "safety_eval_input_tokens"
   | "safety_eval_output_tokens"
   | "realtime_session_minutes"
+  | "realtime_audio_input_tokens"
+  | "realtime_audio_output_tokens"
+  | "realtime_text_input_tokens"
+  | "realtime_text_output_tokens"
   | "retry"
   | "email_message";
 
@@ -92,7 +96,8 @@ export interface RealtimeCredential {
 export interface RealtimeProvider {
   id: string;
   simulated: boolean;
-  mintCredential(input: { instructions: string; voice: VoiceId; signal: AbortSignal }): Promise<RealtimeCredential>;
+  /** `locale` is the language the caller is expected to speak; it guides the live transcript used for safety checks. */
+  mintCredential(input: { instructions: string; voice: VoiceId; locale?: string; signal: AbortSignal }): Promise<RealtimeCredential>;
 }
 
 export class ProviderError extends Error {

@@ -101,6 +101,34 @@
       "usdPerMillion": 6.0,
       "basis": "grok-4.7 output (evaluator on the same model)",
       "source": "https://docs.x.ai/docs/models"
+    },
+    {
+      "provider": "openai",
+      "unit": "realtime_audio_input_tokens",
+      "usdPerMillion": 32.0,
+      "basis": "gpt-realtime-2.1 audio input. Quantities are reported by the caller's browser (estimate); cached input is billed lower and is over-estimated here. The live transcript of the caller is billed separately per minute and is not metered.",
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "openai",
+      "unit": "realtime_audio_output_tokens",
+      "usdPerMillion": 64.0,
+      "basis": "gpt-realtime-2.1 audio output. Quantities are reported by the caller's browser (estimate); cached input is billed lower and is over-estimated here. The live transcript of the caller is billed separately per minute and is not metered.",
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "openai",
+      "unit": "realtime_text_input_tokens",
+      "usdPerMillion": 4.0,
+      "basis": "gpt-realtime-2.1 text input. Quantities are reported by the caller's browser (estimate); cached input is billed lower and is over-estimated here. The live transcript of the caller is billed separately per minute and is not metered.",
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "provider": "openai",
+      "unit": "realtime_text_output_tokens",
+      "usdPerMillion": 24.0,
+      "basis": "gpt-realtime-2.1 text output. Quantities are reported by the caller's browser (estimate); cached input is billed lower and is over-estimated here. The live transcript of the caller is billed separately per minute and is not metered.",
+      "source": "https://developers.openai.com/api/docs/pricing"
     }
   ]
 }

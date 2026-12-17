@@ -41,6 +41,7 @@ const privacyHe: PageCopy = {
       heading: "מה כן נשמר",
       paragraphs: [
         "נתונים מצרפיים בלבד: כמה שיחות התחילו, כמה זמן נמשכו בסך הכול, באיזו שפה ובאיזה ערוץ, וכמה פעמים הוצגה עזרה. הנתונים נשמרים לפי שעה ואינם מקושרים לאדם, למכשיר או לשיחה מסוימת.",
+        "ספירת כניסות: האתר סופר בעצמו כמה פעמים נפתח כל עמוד, מאיזה אתר הגיעו (שם האתר בלבד, למשל מנוע חיפוש) ובאיזו שפה. אין באתר קוד מעקב של חברה אחרת ואין עוגיות מעקב. כדי לספור מבקר פעם אחת ביום נשמר ליממה אחת, בזיכרון זמני בלבד, קוד מעורבל שאי אפשר לשחזר ממנו את הכתובת שלך; במסד הנתונים נשמרים סכומים בלבד.",
         "כתובת ה-IP משמשת לזמן קצר להגבלת קצב בלבד, בצורה מגובבת שמתחלפת מדי יום, ואינה נשמרת ביומנים שלנו.",
         "העדפות תצוגה (שפה, ערכת צבעים, גודל טקסט, מדינה) נשמרות בעוגיות בדפדפן שלך.",
       ],
@@ -103,6 +104,7 @@ const privacyEn: PageCopy = {
       heading: "What is kept",
       paragraphs: [
         "Aggregate figures only: how many conversations started, how long they lasted in total, in which language and channel, and how often help was shown. They are stored per hour and are not linked to a person, a device or a specific conversation.",
+        "Page counts: the site itself counts how often each page is opened, which site the visit came from (the site's name only, for example a search engine) and in which language. There is no tracking code from any other company and no tracking cookie. To count a visitor once a day, a scrambled code that cannot be turned back into your address is held for one day in temporary memory only; the database keeps totals only.",
         "Your IP address is used briefly for rate limiting only, in a hashed form that rotates daily, and is not kept in our logs.",
         "Display preferences (language, colour theme, text size, country) are stored in cookies in your browser.",
       ],

@@ -192,6 +192,8 @@ export interface OpenAiAudioConfig {
   baseUrl: string;
   apiKey: string;
   model: string;
+  /** Realtime sessions only: the model that transcribes the caller for the safety check. */
+  transcriptionModel?: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -306,7 +308,7 @@ export class OpenAiRealtime implements RealtimeProvider {
     private readonly cfg: OpenAiAudioConfig,
     private readonly voices: VoiceMap,
   ) {}
-  async mintCredential(input: { instructions: string; voice: VoiceId; signal: AbortSignal }) {
+  async mintCredential(input: { instructions: string; voice: VoiceId; locale?: string; signal: AbortSignal }) {
     const f = this.cfg.fetchImpl ?? fetch;
     let res: Response;
     try {
@@ -315,7 +317,21 @@ export class OpenAiRealtime implements RealtimeProvider {
         headers: { "content-type": "application/json", authorization: `Bearer ${this.cfg.apiKey}` },
         body: JSON.stringify({
           expires_after: { anchor: "created_at", seconds: 60 },
-          session: { type: "realtime", model: this.cfg.model, instructions: input.instructions, audio: { output: { voice: this.voices[input.voice] } } },
+          session: {
+            type: "realtime",
+            model: this.cfg.model,
+            instructions: input.instructions,
+            audio: {
+              input: {
+                // A live transcript of the caller is what the safety check reads.
+                transcription: { model: this.cfg.transcriptionModel ?? "gpt-4o-mini-transcribe", ...(input.locale && /^[a-z]{2}$/.test(input.locale) ? { language: input.locale } : {}) },
+                // The model does not answer by itself: the browser asks for each reply after the safety check
+                // of what was just said. The caller can still interrupt at any moment.
+                turn_detection: { type: "semantic_vad", eagerness: "auto", create_response: false, interrupt_response: true },
+              },
+              output: { voice: this.voices[input.voice] },
+            },
+          },
         }),
         signal: input.signal,
       });

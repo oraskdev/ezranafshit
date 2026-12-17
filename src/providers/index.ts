@@ -71,6 +71,18 @@ export class RoutedLlm implements LlmProvider {
   }
 }
 
+/** Voices of the speech-to-speech model. STATUS: provisional; a native speaker must listen before any pilot. */
+export function realtimeVoiceMap(): VoiceMap {
+  const def: VoiceMap = { warm_feminine: "marin", calm_masculine: "cedar", young_adult: "alloy", mature: "sage" };
+  const raw = process.env.OPENAI_REALTIME_VOICES;
+  if (!raw) return def;
+  try {
+    return { ...def, ...(JSON.parse(raw) as Partial<VoiceMap>) };
+  } catch {
+    return def;
+  }
+}
+
 export function buildProviders(env: Env = getEnv()): Providers {
   const reasoning = process.env.OPENAI_REASONING_EFFORT || undefined;
   const llms = buildLlms(env);
@@ -95,7 +107,7 @@ export function buildProviders(env: Env = getEnv()): Providers {
   const stt: SttProvider = env.STT_PROVIDER === "openai" ? new OpenAiStt({ baseUrl: env.OPENAI_BASE_URL, apiKey: env.OPENAI_API_KEY!, model: env.OPENAI_STT_MODEL! }) : new FakeStt();
   const tts: TtsProvider = env.TTS_PROVIDER === "openai" ? new OpenAiTts({ baseUrl: env.OPENAI_BASE_URL, apiKey: env.OPENAI_API_KEY!, model: env.OPENAI_TTS_MODEL! }, voiceMap()) : new FakeTts();
   const realtime: RealtimeProvider =
-    env.OPENAI_API_KEY && env.OPENAI_REALTIME_MODEL ? new OpenAiRealtime({ baseUrl: env.OPENAI_BASE_URL, apiKey: env.OPENAI_API_KEY, model: env.OPENAI_REALTIME_MODEL }, voiceMap()) : new FakeRealtime();
+    env.OPENAI_API_KEY && env.OPENAI_REALTIME_MODEL ? new OpenAiRealtime({ baseUrl: env.OPENAI_BASE_URL, apiKey: env.OPENAI_API_KEY, model: env.OPENAI_REALTIME_MODEL, transcriptionModel: env.OPENAI_STT_MODEL }, realtimeVoiceMap()) : new FakeRealtime();
   return { llm, stt, tts, safetyEvaluator, realtime };
 }
 

@@ -7,6 +7,7 @@ import { I18nProvider } from "@/components/I18nProvider";
 import { getPrefs } from "@/lib/prefs";
 import { QuickExit } from "@/components/QuickExit";
 import { SwRegister } from "@/components/SwRegister";
+import { PageViewBeacon } from "@/components/PageViewBeacon";
 
 /** Site chrome: header with always-visible help and quick exit, environment banners, footer. */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
@@ -54,6 +55,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <p>{t("home.notTherapy")}</p>
       </footer>
       <SwRegister />
+      <PageViewBeacon />
     </I18nProvider>
   );
 }

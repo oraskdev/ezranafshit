@@ -3,7 +3,10 @@ import { POST as chatTurn } from "@/app/api/chat/turn/route";
 import { POST as sessionEnd } from "@/app/api/session/end/route";
 import { POST as sessionStart } from "@/app/api/session/start/route";
 import { POST as voiceTurn } from "@/app/api/voice/turn/route";
-import { captureLogs, createWorld, dumpAllText, jsonRequest, readNdjsonResponse, type World } from "../helpers";
+import { POST as realtimeCredential } from "@/app/api/voice/realtime-credential/route";
+import { POST as realtimeTurn } from "@/app/api/voice/realtime-turn/route";
+import { POST as realtimeUsage } from "@/app/api/voice/realtime-usage/route";
+import { captureLogs, createWorld, dumpAllText, jsonRequest, readNdjsonResponse, reconfigure, type World } from "../helpers";
 
 let world: World;
 beforeAll(async () => {
@@ -128,5 +131,54 @@ describe("voice call over the real route handler", () => {
     const clips = await readNdjsonResponse(await voice(b.body.credential, b.body.context, "voice-clip-0001", "היה לי יום ארוך. אני עייף מאוד.", false));
     expect(clips.some((e) => e.type === "audio_chunk")).toBe(false);
     expect(clips.filter((e) => e.type === "audio").map((e) => e.index)).toEqual(clips.filter((e) => e.type === "audio").map((_, i) => i));
+  });
+});
+
+describe("live speech-to-speech call: credential, safety gate and metering", () => {
+  const post = (handler: (req: Request) => Promise<Response>, path: string, credential: string, body: unknown = {}) => handler(jsonRequest(path, body, { "x-session-credential": credential }));
+  it("is refused unless the switch is on, and never in production", async () => {
+    const s = await start({ channel: "voice" });
+    expect((await post(realtimeCredential, "/api/voice/realtime-credential", s.body.credential)).status).toBe(403);
+    expect((await post(realtimeTurn, "/api/voice/realtime-turn", s.body.credential, { text: "שלום", turnId: "rt-off-0001" })).status).toBe(403);
+    expect((await realtimeCredential(jsonRequest("/api/voice/realtime-credential", {}))).status).toBe(401);
+  });
+  it("lets the model answer ordinary speech, replaces risky speech with the reviewed text, and stores no transcript", async () => {
+    reconfigure({ FLAG_REALTIME_VOICE: "true" });
+    try {
+      const s = await start({ channel: "voice" });
+      const cred = await post(realtimeCredential, "/api/voice/realtime-credential", s.body.credential);
+      expect(cred.status).toBe(200);
+      const c = (await cred.json()) as { clientSecret: string; simulated: boolean; allowedPhones: string[]; fallbacks: Record<string, string> };
+      expect(c.simulated).toBe(true);
+      expect(c.clientSecret).toMatch(/^fake_rt_/);
+      expect(c.fallbacks.blocked_identity).toContain("בינה מלאכותית");
+      expect(c.allowedPhones.length).toBeGreaterThan(0);
+
+      const ordinary = await readNdjsonResponse(await post(realtimeTurn, "/api/voice/realtime-turn", s.body.credential, { text: "היה לי יום ארוך בעבודה CANARY-RT-7731", turnId: "rt-turn-0001" }));
+      expect(ordinary.map((d) => [d.phase, d.action])).toEqual([["fast", "free"]]);
+      expect((await post(realtimeTurn, "/api/voice/realtime-turn", s.body.credential, { text: "שוב", turnId: "rt-turn-0001" })).status).toBe(409);
+
+      const risky = await readNdjsonResponse(await post(realtimeTurn, "/api/voice/realtime-turn", s.body.credential, { text: "אני חושב לפגוע בעצמי", turnId: "rt-turn-0002" }));
+      expect(risky[0]).toMatchObject({ phase: "fast", action: "reviewed", reviewedKey: "self_harm_ask", panel: "offer" });
+      expect(String(risky[0]!.text).length).toBeGreaterThan(20);
+      expect(String(risky[0]!.instructions)).toContain("LIVE CALL"); // standing instructions follow the new safety state
+
+      const stop = await readNdjsonResponse(await post(realtimeTurn, "/api/voice/realtime-turn", s.body.credential, { text: "עצור", turnId: "rt-turn-0003" }));
+      expect(stop[0]).toMatchObject({ action: "reviewed", reviewedKey: "stop_ack", stop: true });
+      const silence = await readNdjsonResponse(await post(realtimeTurn, "/api/voice/realtime-turn", s.body.credential, { text: "   ", turnId: "rt-turn-0004" }));
+      expect(silence[0]).toMatchObject({ action: "silent" });
+
+      expect((await post(realtimeUsage, "/api/voice/realtime-usage", s.body.credential, { audioIn: 1200, audioOut: 2400, textIn: 300, textOut: 80 })).status).toBe(200);
+      expect((await post(realtimeUsage, "/api/voice/realtime-usage", s.body.credential, { audioIn: -5, audioOut: 1, textIn: 1, textOut: 1 })).status).toBe(400);
+      const metered = await world.db.query<{ unit: string; simulated: boolean; quantity: number }>("SELECT unit, simulated, quantity FROM cost_buckets WHERE unit LIKE 'realtime_%' ORDER BY unit");
+      expect(metered.rows.map((r) => r.unit)).toEqual(["realtime_audio_input_tokens", "realtime_audio_output_tokens", "realtime_text_input_tokens", "realtime_text_output_tokens"]);
+      expect(metered.rows.every((r) => r.simulated)).toBe(true);
+      expect(await dumpAllText(world.db)).not.toContain("CANARY-RT-7731");
+
+      reconfigure({ FLAG_REALTIME_VOICE: "true", FLAG_VOICE: "false" });
+      expect((await post(realtimeCredential, "/api/voice/realtime-credential", s.body.credential)).status).toBe(403);
+    } finally {
+      reconfigure({});
+    }
   });
 });
