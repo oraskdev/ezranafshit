@@ -334,6 +334,7 @@ export const ru: Partial<Record<MessageKey, string>> = {
   "resources.search": "Поиск по статьям",
   "resources.none": "Подходящих статей не найдено.",
   "resources.draftNotice": "Черновик, основанный на источниках в конце страницы, ещё не проверенный специалистом.",
+  "resources.aiNote": "Написано с помощью ИИ на основе источников в конце страницы. Это общая информация, она не заменяет консультацию специалиста.",
   "resources.sources": "Источники",
   "resources.revised": "Обновлено {date}",
   "resources.readingTime": "Около {minutes} мин. чтения",

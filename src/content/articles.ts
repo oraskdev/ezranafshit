@@ -80,8 +80,15 @@ export async function allArticles(): Promise<Article[]> {
   const overlay = await reviewOverlay();
   return loadArticles().map((a) => {
     const o = overlay.get(`${a.locale}/${a.slug}`);
-    return o && o.revision === a.revision ? { ...a, status: o.status, reviewer: o.reviewer, reviewedAt: o.reviewedAt } : a;
+    if (o && o.revision === a.revision) return { ...a, status: o.status, reviewer: o.reviewer, reviewedAt: o.reviewedAt };
+    // No review record for this text: the configured default applies (the file itself is the authoring draft).
+    return a.status === "draft" ? { ...a, status: defaultStatus() } : a;
   });
+}
+
+/** Status of a guide without a review record for its current text. */
+export function defaultStatus(): ArticleStatus {
+  return getEnv().ARTICLES_DEFAULT_STATUS;
 }
 
 export function isPublic(a: Pick<Article, "status">, appEnv = getEnv().APP_ENV): boolean {
@@ -98,7 +105,7 @@ export async function setArticleStatus(input: { slug: string; locale: string; to
   if (!article) throw new Error("article_not_found");
   const db = await getDb();
   const cur = await db.query<{ status: ArticleStatus; revision: number }>("SELECT status, revision FROM article_reviews WHERE slug = $1 AND locale = $2", [input.slug, input.locale]);
-  const from: ArticleStatus = cur.rows[0] && cur.rows[0].revision === article.revision ? cur.rows[0].status : "draft";
+  const from: ArticleStatus = cur.rows[0] && cur.rows[0].revision === article.revision ? cur.rows[0].status : article.status === "draft" ? defaultStatus() : article.status;
   if (!ARTICLE_TRANSITIONS[from].includes(input.to)) throw new Error(`invalid_transition:${from}->${input.to}`);
   const reviewed = input.to === "approved" || input.to === "published";
   await db.query(

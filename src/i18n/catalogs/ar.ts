@@ -334,6 +334,7 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "resources.search": "البحث في المقالات",
   "resources.none": "لم يُعثر على مقالات مطابقة.",
   "resources.draftNotice": "مسودة مبنية على المصادر المذكورة في آخر الصفحة، ولم يراجعها مختص بعد.",
+  "resources.aiNote": "كُتب بمساعدة الذكاء الاصطناعي استناداً إلى المصادر في آخر الصفحة. معلومات عامة لا تغني عن الاستشارة المهنية.",
   "resources.sources": "المصادر",
   "resources.revised": "تم التحديث بتاريخ {date}",
   "resources.readingTime": "مدة القراءة بالدقائق: نحو {minutes}",

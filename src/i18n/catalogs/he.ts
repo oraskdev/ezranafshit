@@ -332,6 +332,7 @@ export const he = {
   "resources.search": "חיפוש במאמרים",
   "resources.none": "לא נמצאו מאמרים מתאימים.",
   "resources.draftNotice": "טיוטה שנכתבה על סמך המקורות שבסוף העמוד, וטרם נבדקה בידי איש מקצוע.",
+  "resources.aiNote": "נכתב בסיוע בינה מלאכותית על סמך המקורות שבסוף העמוד. המידע כללי ואינו תחליף לייעוץ מקצועי.",
   "resources.sources": "מקורות",
   "resources.revised": "עודכן בתאריך {date}",
   "resources.readingTime": "כ-{minutes} דקות קריאה",

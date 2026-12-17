@@ -51,6 +51,11 @@ const schema = z.object({
    * so the owner's decision to run a public pilot is recorded in docs/DECISIONS.md.
    */
   PUBLIC_PILOT: bool(false),
+  /**
+   * Status of a guide that has no review record for its current text. "published" (the owner's standing
+   * instruction since 2026-12-17) shows every guide as published unless someone withdraws it.
+   */
+  ARTICLES_DEFAULT_STATUS: z.enum(["draft", "published"]).default("draft"),
   /** Public IndexNow key (8-128 letters, digits or dashes), served at /indexnow.txt. */
   INDEXNOW_KEY: z.string().regex(/^[A-Za-z0-9-]{8,128}$/).optional(),
   /** Second factor for the admin console. On by default; production refuses to start without it. */

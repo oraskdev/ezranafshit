@@ -75,6 +75,11 @@ export default async function ArticlePage({ params }: { params: Params }) {
         <p className="muted">
           {t("resources.revised", { date: formatDate(article.revisedAt, locale) })} · {t("resources.readingTime", { minutes: article.readingMinutes })}
         </p>
+        {article.status === "published" && !article.reviewer ? (
+          <p className="muted" data-testid="ai-note">
+            {t("resources.aiNote")}
+          </p>
+        ) : null}
         {article.status !== "published" ? (
           <div className="notice notice--warn" data-testid="draft-notice">
             {t("resources.draftNotice")}

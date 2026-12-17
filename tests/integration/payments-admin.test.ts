@@ -196,6 +196,23 @@ describe("admin: identity, roles, MFA, re-authentication, audit", () => {
     // Another language is untouched.
     expect((await visibleArticles("he")).map((a) => `${a.slug}:${a.status}`).sort()).toEqual(hebrewBefore);
   });
+  it("publishes every guide without a review record when the owner makes that the default, and a withdrawal still holds", async () => {
+    const e = await signIn("editor@example.org");
+    reconfigure({ ARTICLES_DEFAULT_STATUS: "published" });
+    try {
+      const ru = await visibleArticles("ru");
+      expect(ru.length).toBeGreaterThan(20);
+      expect(ru.every((a) => a.status === "published" && a.reviewer === null)).toBe(true);
+      // Withdrawing one guide still works and is kept.
+      expect((await act(e.token, "article.transition", { slug: "anger", locale: "ru", to: "withdrawn" })).status).toBe(200);
+      expect((await visibleArticles("ru")).some((a) => a.slug === "anger")).toBe(false);
+      expect((await visibleArticles("ru")).length).toBe(ru.length - 1);
+    } finally {
+      reconfigure({});
+    }
+    // With the default left at draft, a guide without a review record is a draft again.
+    expect((await visibleArticles("he")).some((a) => a.status === "draft")).toBe(true);
+  });
   it("can run without the second factor only where the operator switched it off, and never in production", async () => {
     reconfigure({ ADMIN_MFA_REQUIRED: "false" });
     try {

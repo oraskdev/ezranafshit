@@ -334,6 +334,7 @@ export const en: Record<MessageKey, string> = {
   "resources.search": "Search articles",
   "resources.none": "No matching articles found.",
   "resources.draftNotice": "A draft based on the sources listed at the end of the page, not yet reviewed by a professional.",
+  "resources.aiNote": "Written with the help of AI, based on the sources at the end of the page. General information, not a substitute for professional advice.",
   "resources.sources": "Sources",
   "resources.revised": "Updated on {date}",
   "resources.readingTime": "About {minutes} minutes to read",

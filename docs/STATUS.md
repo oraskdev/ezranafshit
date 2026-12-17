@@ -44,7 +44,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 | Load | 100 and 1,000 virtual users locally; 10,000 and 100,000 not run |
 | Physical devices, real assistive technology | not tested by the build (headless Chromium emulation only); the owner tested calls on a phone |
 | Help directory | all entries `pending_review`; needs a named human reviewer |
-| Articles (88 pages) | AI-assisted drafts; Arabic and Russian machine-translated; none reviewed |
+| Guides (32 topics × 4 languages) | published by default at the owner's instruction (D44), each with a line saying it was written with AI assistance; Arabic and Russian machine-translated; none read by a professional yet |
 | Search visibility | public and indexable; Google needs the sitemap submitted in Search Console by the owner |
 | Search impressions | not measurable by a website; only in Google Search Console and Bing Webmaster Tools |
 | Admin second factor | off on staging at the owner's instruction; the owner password went through chat |
