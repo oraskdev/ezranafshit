@@ -34,7 +34,7 @@ const privacyHe: PageCopy = {
       heading: "עיבוד אצל ספק בינה מלאכותית",
       paragraphs: [
         "כדי לענות, ההודעות שלך (ובשיחה קולית גם הקול) נשלחות לעיבוד אצל ספק בינה מלאכותית חיצוני, שהשרתים שלו עשויים להיות מחוץ לישראל. ספקים שומרים לעיתים נתונים לזמן מוגבל לצורכי אבטחה ומניעת שימוש לרעה, בהתאם לתנאיהם. איננו מאמנים מודלים על שיחות של משתמשים.",
-        "פרטי הספק, משך השמירה אצלו והסדרי אי-שמירה ייקבעו ויפורסמו כאן לפני פתיחת השירות לציבור. עד אז השירות פועל בסביבת בדיקה בלבד.",
+        "הספק כיום הוא OpenAI, דרך ממשק התכנות שלה (API). לפי המדיניות שהיא מפרסמת, נתונים שנשלחים דרך הממשק אינם משמשים לאימון המודלים שלה, ונשמרים אצלה עד 30 יום לצורך איתור שימוש לרעה, אלא אם החוק מחייב אחרת; תמלול של דיבור אינו נשמר לצורך זה. המדיניות המלאה: https://developers.openai.com/api/docs/guides/your-data . אם נחליף ספק, נעדכן כאן לפני כן.",
       ],
     },
     {
@@ -97,7 +97,7 @@ const privacyEn: PageCopy = {
       heading: "Processing by an AI provider",
       paragraphs: [
         "To reply, your messages (and, in a voice conversation, your voice) are sent for processing to an external AI provider whose servers may be outside Israel. Providers sometimes keep data for a limited time for security and abuse prevention, under their own terms. We do not train models on user conversations.",
-        "The provider's identity, its retention period and any no-retention arrangement will be settled and published here before the service opens to the public. Until then the service runs in a test environment only.",
+        "The provider is currently OpenAI, through its programming interface (API). According to the policy it publishes, data sent through the interface is not used to train its models and is kept for up to 30 days to detect abuse, unless the law requires otherwise; speech transcription is not kept for that purpose. Full policy: https://developers.openai.com/api/docs/guides/your-data . If we change provider, we will update this page first.",
       ],
     },
     {

@@ -502,3 +502,11 @@ main.adm-main { flex: 1; min-width: 0; max-width: none; margin: 0; padding: 1rem
 .adm-list { margin: 0 0 0.9rem; padding-inline-start: 1.2rem; }
 .adm-list li { margin-block-end: 0.45rem; }
 .adm-main ol[data-testid="model-order"] li { margin-block-end: 0.4rem; }
+
+/* ----- Home page text below the call button (indexable) ----- */
+.home-below { padding-top: 0; }
+.home-info { max-width: 44rem; margin-inline: auto; margin-block: 2rem 1rem; }
+.home-info details summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
+.home-guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 0.5rem 1rem; padding-inline-start: 1.2rem; }
+.home-info { overflow-wrap: anywhere; }
+.home-guides a { display: inline-block; min-height: 2.75rem; padding-block: 0.5rem; }

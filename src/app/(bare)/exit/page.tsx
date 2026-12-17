@@ -5,7 +5,7 @@ import { getPrefs } from "@/lib/prefs";
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getPrefs();
   // Nothing in the tab, the icon or the metadata may hint at this service.
-  return { title: { absolute: translate(locale, "exit.title") }, description: "", applicationName: null, manifest: null, icons: { icon: "data:," }, openGraph: null, robots: { index: false, follow: false } };
+  return { title: { absolute: translate(locale, "exit.title") }, description: "", applicationName: null, manifest: null, icons: { icon: "data:," }, openGraph: null, twitter: null, alternates: null, robots: { index: false, follow: false } };
 }
 
 /** Neutral screen shown after a quick exit: a plain calendar with nothing that hints at this service. */

@@ -116,10 +116,33 @@ test.describe("resource centre in four languages", () => {
     await page.getByTestId("hub-list").getByRole("link").first().click();
     await expect(page).toHaveURL(/\/resources\/en\/[a-z-]+$/);
     await expect(page.getByTestId("draft-notice")).toBeVisible();
-    expect(await page.locator('link[rel="alternate"][hreflang="he-IL"]').getAttribute("href")).toMatch(/\/resources\/he\/[a-z-]+$/);
+    // What a search engine sees: the article loaded directly, with exactly one address per language.
+    const direct = await ctx.newPage();
+    await direct.goto(page.url());
+    await expect(direct.locator('link[rel="alternate"][hreflang="he-IL"]')).toHaveCount(1);
+    expect(await direct.locator('link[rel="alternate"][hreflang="he-IL"]').getAttribute("href")).toMatch(/\/resources\/he\/[a-z-]+$/);
+    expect(await direct.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/resources\/en\/[a-z-]+$/);
+    await direct.close();
     await page.getByTestId("article-languages").getByRole("link", { name: "עברית" }).click();
     await expect(page).toHaveURL(/\/resources\/he\/[a-z-]+$/);
     expect((await ctx.request.get("/resources/xx")).status()).toBe(404);
+    await ctx.close();
+  });
+});
+
+test.describe("home page for search engines", () => {
+  test("explains the service in plain text, answers common questions and links to guides in the page language", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await page.goto("/?lang=en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByTestId("home-info")).toContainText("AI system");
+    await expect(page.getByTestId("home-faq").locator("details")).toHaveCount(6);
+    await expect(page.getByTestId("home-guides").locator("a").first()).toHaveAttribute("href", /\/resources\/en\//);
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(ld.join(" ")).toContain('"FAQPage"');
+    expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toMatch(/\/brand\/og-en\.png$/);
+    expect(await page.title()).toContain("free emotional support");
     await ctx.close();
   });
 });

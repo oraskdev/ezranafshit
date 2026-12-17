@@ -9,7 +9,7 @@ import { toView } from "@/resources/view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getPrefs();
-  return { title: translate(locale, "help.title") };
+  return { title: { absolute: translate(locale, "help.metaTitle") }, description: translate(locale, "help.metaDescription") };
 }
 
 /**

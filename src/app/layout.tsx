@@ -27,7 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: { icon: brand.iconPath, apple: "/brand/icon-180.png" },
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false, nocache: true },
     alternates,
-    openGraph: { type: "website", siteName: brandName(locale), title: translate(locale, "meta.title"), description: translate(locale, "meta.description"), locale: LOCALE_META[locale].bcp47 },
+    openGraph: { type: "website", siteName: brandName(locale), title: translate(locale, "meta.title"), description: translate(locale, "meta.description"), locale: LOCALE_META[locale].bcp47, images: [{ url: `/brand/og-${locale}.png`, width: 1200, height: 630, alt: brandName(locale) }] },
+    twitter: { card: "summary_large_image", title: translate(locale, "meta.title"), description: translate(locale, "meta.description"), images: [`/brand/og-${locale}.png`] },
     formatDetection: { telephone: false },
     referrer: "no-referrer",
   };

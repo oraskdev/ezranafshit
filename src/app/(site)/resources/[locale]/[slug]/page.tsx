@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: article.title,
     description: article.summary,
     alternates: { canonical: `/resources/${article.locale}/${article.slug}`, languages },
-    openGraph: { type: "article", title: article.title, description: article.summary, locale: LOCALE_META[article.locale as keyof typeof LOCALE_META].bcp47, modifiedTime: article.revisedAt, url: `/resources/${article.locale}/${article.slug}` },
+    openGraph: { type: "article", title: article.title, description: article.summary, images: [{ url: `/brand/og-${article.locale}.png`, width: 1200, height: 630 }], locale: LOCALE_META[article.locale as keyof typeof LOCALE_META].bcp47, modifiedTime: article.revisedAt, url: `/resources/${article.locale}/${article.slug}` },
     // Unpublished texts are never indexable, in any environment.
     // Indexable when the public may read it here (published in production; any non-withdrawn text in a public pilot).
     robots: isPublic(article) && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
@@ -119,7 +119,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
           </nav>
         ) : null}
       </article>
-      {article.status === "published" ? <script type="application/ld+json" nonce={await getNonce()} dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]).replace(/</g, "\\u003c") }} /> : null}
+      {isPublic(article) && indexingAllowed() ? <script type="application/ld+json" nonce={await getNonce()} dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]).replace(/</g, "\\u003c") }} /> : null}
     </main>
   );
 }
