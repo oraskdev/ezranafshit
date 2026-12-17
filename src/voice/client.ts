@@ -1,0 +1,280 @@
+/**
+ * Browser-side voice capture: microphone stream, voice activity detection and per-utterance recording.
+ * Runs only after an explicit user gesture. Audio never touches storage; each utterance is a Blob in memory
+ * that is sent once and released.
+ */
+export interface VadOptions {
+  /** Silence that ends a turn, in ms. Longer values tolerate pauses, stutters and crying. */
+  silenceMs: number;
+  /** Speech needed before a turn is considered started, in ms. */
+  minSpeechMs: number;
+  /** Speech needed to interrupt playback (barge-in), in ms. */
+  bargeInMs: number;
+}
+export const DEFAULT_VAD: VadOptions = { silenceMs: 1200, minSpeechMs: 180, bargeInMs: 280 };
+
+export type CaptureEvent = { type: "speech_start" } | { type: "utterance"; blob: Blob; mime: string; speechMs: number } | { type: "barge_in" } | { type: "level"; rms: number };
+
+export interface Capture {
+  stop(): void;
+  setMuted(m: boolean): void;
+  /** Tells the detector that the assistant is audible, which raises the threshold against echo. */
+  setAssistantSpeaking(s: boolean): void;
+  /** Ends the current utterance now (manual "I'm done" control). */
+  flush(): void;
+  /** Discards anything recorded so far (used after an interruption). */
+  discard(): void;
+  deviceLabel(): string;
+}
+
+export function pickMime(): string {
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  if (typeof MediaRecorder === "undefined") return "";
+  return candidates.find((c) => MediaRecorder.isTypeSupported(c)) ?? "";
+}
+
+export function voiceSupported(): boolean {
+  return typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined" && pickMime() !== "";
+}
+
+export async function startCapture(onEvent: (e: CaptureEvent) => void, opts: { deviceId?: string; vad?: Partial<VadOptions> } = {}): Promise<Capture> {
+  const vad = { ...DEFAULT_VAD, ...opts.vad };
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, deviceId: opts.deviceId ? { exact: opts.deviceId } : undefined },
+  });
+  const AC: typeof AudioContext = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const ctx = new AC();
+  const source = ctx.createMediaStreamSource(stream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  source.connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const mime = pickMime();
+
+  let recorder: MediaRecorder | null = null;
+  let chunks: Blob[] = [];
+  let muted = false;
+  let assistantSpeaking = false;
+  let stopped = false;
+  let noise = 0.008;
+  let speaking = false;
+  let speechMs = 0;
+  let silenceMs = 0;
+  let aboveMs = 0;
+  let recordStartedAt = 0;
+  let keep = false;
+
+  const startRecorder = () => {
+    if (stopped || muted) return;
+    chunks = [];
+    keep = false;
+    recorder = new MediaRecorder(stream, { mimeType: mime });
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+    const mine = recorder;
+    recorder.onstop = () => {
+      const shouldKeep = keep;
+      const parts = chunks;
+      const ms = speechMs;
+      chunks = [];
+      keep = false;
+      if (shouldKeep && parts.length > 0) onEvent({ type: "utterance", blob: new Blob(parts, { type: mime.split(";")[0] }), mime, speechMs: ms });
+      if (recorder === mine) recorder = null;
+      speaking = false;
+      speechMs = 0;
+      silenceMs = 0;
+      if (!stopped && !muted) startRecorder();
+    };
+    recorder.start(250);
+    recordStartedAt = performance.now();
+  };
+  const endRecorder = (keepIt: boolean) => {
+    keep = keepIt;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+  };
+
+  startRecorder();
+  const TICK = 50;
+  const timer = window.setInterval(() => {
+    if (stopped) return;
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) sum += buf[i]! * buf[i]!;
+    const rms = Math.sqrt(sum / buf.length);
+    onEvent({ type: "level", rms });
+    if (muted) return;
+    const threshold = Math.max(0.018, noise * 3) * (assistantSpeaking ? 2.2 : 1);
+    const above = rms > threshold;
+    if (!above && !speaking) noise = noise * 0.95 + rms * 0.05;
+    if (above) {
+      aboveMs += TICK;
+      silenceMs = 0;
+      if (assistantSpeaking && aboveMs >= vad.bargeInMs) {
+        aboveMs = 0;
+        onEvent({ type: "barge_in" });
+      }
+      if (!speaking && aboveMs >= vad.minSpeechMs) {
+        speaking = true;
+        onEvent({ type: "speech_start" });
+      }
+      if (speaking) speechMs += TICK;
+    } else {
+      aboveMs = 0;
+      if (speaking) {
+        silenceMs += TICK;
+        if (silenceMs >= vad.silenceMs) endRecorder(true);
+      } else if (performance.now() - recordStartedAt > 20_000) {
+        // Nothing but silence: drop the buffer so no idle audio accumulates.
+        endRecorder(false);
+      }
+    }
+    if (speaking && performance.now() - recordStartedAt > 60_000) endRecorder(true);
+  }, TICK);
+
+  return {
+    stop() {
+      stopped = true;
+      window.clearInterval(timer);
+      keep = false;
+      try {
+        if (recorder && recorder.state !== "inactive") recorder.stop();
+      } catch {
+        /* ignore */
+      }
+      stream.getTracks().forEach((t) => t.stop());
+      void ctx.close().catch(() => undefined);
+    },
+    setMuted(m: boolean) {
+      muted = m;
+      stream.getAudioTracks().forEach((t) => (t.enabled = !m));
+      if (m) endRecorder(false);
+      else if (!recorder) startRecorder();
+    },
+    setAssistantSpeaking(s: boolean) {
+      assistantSpeaking = s;
+      aboveMs = 0;
+    },
+    flush() {
+      if (speaking || speechMs > 0) endRecorder(true);
+    },
+    discard() {
+      endRecorder(false);
+    },
+    deviceLabel() {
+      return stream.getAudioTracks()[0]?.label ?? "";
+    },
+  };
+}
+
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+/**
+ * Sequential playback queue with instant flush. Items from a stale epoch are never queued.
+ * A single <audio> element is reused for every clip: mobile browsers only allow playback on
+ * an element that was started from a user gesture, so `unlock()` must be called in the tap
+ * that starts the call.
+ */
+export class PlaybackQueue {
+  private queue: { url: string; epoch: number }[] = [];
+  private el: HTMLAudioElement | null = null;
+  private currentUrl: string | null = null;
+  private active = false;
+  private epoch = 0;
+  constructor(private readonly onState: (playing: boolean) => void) {}
+  /** Call synchronously inside a user gesture. */
+  unlock() {
+    if (!this.el) this.el = new Audio();
+    if (this.active) return;
+    this.el.src = SILENT_WAV;
+    void this.el.play().catch(() => undefined);
+  }
+  setEpoch(e: number) {
+    this.epoch = e;
+  }
+  enqueue(base64: string, mime: string, epoch: number): boolean {
+    if (epoch !== this.epoch) return false;
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    this.queue.push({ url: URL.createObjectURL(new Blob([bytes], { type: mime })), epoch });
+    if (!this.active) this.next();
+    return true;
+  }
+  private release() {
+    if (this.currentUrl) URL.revokeObjectURL(this.currentUrl);
+    this.currentUrl = null;
+  }
+  private next() {
+    this.release();
+    const item = this.queue.shift();
+    if (!item) {
+      this.active = false;
+      this.onState(false);
+      return;
+    }
+    if (item.epoch !== this.epoch) {
+      URL.revokeObjectURL(item.url);
+      this.next();
+      return;
+    }
+    if (!this.el) this.el = new Audio();
+    const audio = this.el;
+    this.active = true;
+    this.currentUrl = item.url;
+    const done = () => {
+      if (this.currentUrl === item.url) this.next();
+    };
+    audio.onended = done;
+    audio.onerror = done;
+    audio.src = item.url;
+    this.onState(true);
+    void audio.play().catch(done);
+  }
+  /** Stops audio immediately and drops everything queued. */
+  flush() {
+    for (const q of this.queue) URL.revokeObjectURL(q.url);
+    this.queue = [];
+    if (this.el) {
+      this.el.onended = null;
+      this.el.onerror = null;
+      this.el.pause();
+    }
+    this.release();
+    const was = this.active;
+    this.active = false;
+    if (was) this.onState(false);
+  }
+  get playing() {
+    return this.active;
+  }
+}
+
+/** Reads a newline-delimited JSON response body, one object per callback. */
+export async function readNdjson(res: Response, onObject: (obj: Record<string, unknown>) => void): Promise<void> {
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let idx: number;
+    while ((idx = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (line) {
+        try {
+          onObject(JSON.parse(line) as Record<string, unknown>);
+        } catch {
+          /* skip malformed line */
+        }
+      }
+    }
+  }
+}
+
+export function newId(): string {
+  const a = new Uint8Array(12);
+  crypto.getRandomValues(a);
+  return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+}

@@ -1,0 +1,56 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { brand } from "@/config/brand";
+import { getEnv, isSimulated } from "@/config/env";
+import { translate } from "@/i18n";
+import { getPrefs } from "@/lib/prefs";
+import { QuickExit } from "@/components/QuickExit";
+import { SwRegister } from "@/components/SwRegister";
+
+/** Site chrome: header with always-visible help and quick exit, environment banners, footer. */
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const { locale } = await getPrefs();
+  const env = getEnv();
+  const t = (k: Parameters<typeof translate>[1]) => translate(locale, k);
+  const simulated = isSimulated(env).parts.includes("llm");
+  const name = locale === "he" ? brand.nameHe : brand.nameEn;
+  return (
+    <>
+      <a className="skip" href="#main">
+        {t("nav.skip")}
+      </a>
+      <header className="site-header">
+        <div className="site-header__inner">
+          <Link className="brand" href="/" aria-label={`${name} – ${t("nav.home")}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={brand.iconPath} alt="" width={32} height={32} />
+            <span>{name}</span>
+          </Link>
+          <div className="header-actions">
+            <Link className="btn btn--urgent btn--small" href="/help" data-testid="header-help">
+              {t("nav.help")}
+            </Link>
+            <QuickExit />
+          </div>
+        </div>
+      </header>
+      {env.APP_ENV === "staging" ? <div className="banner" role="note">{t("banner.staging")}</div> : null}
+      {simulated ? <div className="banner" role="note" data-testid="simulated-banner">{t("banner.simulated")}</div> : null}
+      {children}
+      <footer className="site-footer">
+        <nav aria-label={t("nav.footer")}>
+          <Link href="/help">{t("nav.help")}</Link>
+          <Link href="/settings">{t("nav.settings")}</Link>
+          <Link href="/privacy">{t("nav.privacy")}</Link>
+          <Link href="/accessibility">{t("nav.accessibility")}</Link>
+          <Link href="/about">{t("nav.about")}</Link>
+          <Link href="/resources">{t("nav.resources")}</Link>
+          <Link href="/transparency">{t("nav.transparency")}</Link>
+          <Link href="/donate">{t("nav.donate")}</Link>
+        </nav>
+        <p>{t("home.notTherapy")}</p>
+      </footer>
+      <SwRegister />
+    </>
+  );
+}

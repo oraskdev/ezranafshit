@@ -26,13 +26,13 @@ const env = (name: string, fallback: string): string => {
 };
 
 export const brand: Brand = {
-  nameHe: env("BRAND_NAME_HE", "כאן בשבילך"),
-  nameEn: env("BRAND_NAME_EN", "HERE FOR YOU"),
-  shortName: env("BRAND_SHORT_NAME", "כאן בשבילך"),
+  nameHe: env("BRAND_NAME_HE", "עזרה נפשית"),
+  nameEn: env("BRAND_NAME_EN", "Ezra Nafshit"),
+  shortName: env("BRAND_SHORT_NAME", "עזרה נפשית"),
   taglineHe: env("BRAND_TAGLINE_HE", "מקום לדבר, בכל שעה"),
   taglineEn: env("BRAND_TAGLINE_EN", "A place to talk, at any hour"),
   domain: env("BRAND_DOMAIN", "ezranafshit.com"),
-  emailFromName: env("BRAND_EMAIL_FROM_NAME", "כאן בשבילך"),
+  emailFromName: env("BRAND_EMAIL_FROM_NAME", "עזרה נפשית"),
   emailFromAddress: env("BRAND_EMAIL_FROM_ADDRESS", "no-reply@ezranafshit.com"),
   contactEmail: env("BRAND_CONTACT_EMAIL", "contact@ezranafshit.com"),
   themeColor: "#3f6f8f",
