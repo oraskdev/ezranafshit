@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T17:28:56.396Z",
-  "revision": "c2328d8754b4ff28fc100385367c18e0fd67a72d",
+  "generatedAt": "2026-12-17T18:01:54.890Z",
+  "revision": "f7bf09829d832c81225c452c30a6bf293295d142",
   "branch": "claude/gracious-mayer-p4z6cz",
   "dirty": true,
   "environment": {
@@ -16,13 +16,13 @@
       "name": "typecheck",
       "command": "pnpm -s typecheck",
       "exitCode": 0,
-      "seconds": 2.7
+      "seconds": 2.1
     },
     {
       "name": "lint",
       "command": "pnpm -s lint",
       "exitCode": 0,
-      "seconds": 8.6
+      "seconds": 7.5
     },
     {
       "name": "secret-scan",
@@ -34,37 +34,37 @@
       "name": "task-ledger",
       "command": "pnpm -s tasks:check",
       "exitCode": 0,
-      "seconds": 0.5
+      "seconds": 0.4
     },
     {
       "name": "unit",
       "command": "pnpm -s test:unit",
       "exitCode": 0,
-      "seconds": 3.1
+      "seconds": 2.7
     },
     {
       "name": "integration",
       "command": "pnpm -s test:integration",
       "exitCode": 0,
-      "seconds": 9.6
+      "seconds": 8.1
     },
     {
       "name": "scenarios",
       "command": "pnpm -s test:scenarios",
       "exitCode": 0,
-      "seconds": 72.9
+      "seconds": 66.4
     },
     {
       "name": "build",
       "command": "pnpm -s build",
       "exitCode": 0,
-      "seconds": 4.7
+      "seconds": 3.8
     },
     {
       "name": "e2e",
       "command": "pnpm -s test:e2e",
       "exitCode": 0,
-      "seconds": 81.2
+      "seconds": 70.2
     }
   ]
 }
