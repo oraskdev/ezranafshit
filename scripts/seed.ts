@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { createPgDb, type Db } from "../src/db";
 import { CONSENT_VERSIONS } from "../src/consent/accounts";
 import { promptFingerprint } from "../src/conversation/prompts";
@@ -28,6 +29,21 @@ export async function seedReference(db: Db): Promise<void> {
   }
   const fp = promptFingerprint();
   await db.query("INSERT INTO prompt_versions (name, version, sha256, status) VALUES ($1,$2,$3,'draft') ON CONFLICT (name, version) DO NOTHING", [fp.name, fp.version, fp.sha256]);
+}
+
+/** Loads the dated price estimates from config/pricing-seed.json for units that have no price version yet. */
+export async function seedPrices(db: Db): Promise<number> {
+  const file = "config/pricing-seed.json";
+  if (!existsSync(file)) return 0;
+  const seed = JSON.parse(readFileSync(file, "utf8")) as { source: string; checkedOn: string; prices: { provider: string; unit: string; usdPerMillion: number }[] };
+  let added = 0;
+  for (const p of seed.prices) {
+    const existing = await db.query("SELECT 1 FROM pricing_versions WHERE provider = $1 AND unit = $2 LIMIT 1", [p.provider, p.unit]);
+    if (existing.rows.length > 0) continue;
+    await db.query("INSERT INTO pricing_versions (provider, unit, price_micro_usd, per_units, effective_from, source_url, status, created_by) VALUES ($1,$2,$3,1000000,$4::date,$5,'estimate','pricing-seed')", [p.provider, p.unit, Math.round(p.usdPerMillion * 1_000_000), seed.checkedOn, seed.source]);
+    added++;
+  }
+  return added;
 }
 
 export interface SyntheticTotals {
@@ -73,6 +89,7 @@ async function main() {
   try {
     await seedReference(db);
     console.log("reference data seeded");
+    console.log(`price estimates added: ${await seedPrices(db)}`);
     if (process.argv.includes("--synthetic")) {
       if (process.env.APP_ENV === "production") throw new Error("synthetic data is refused in production");
       const totals = await seedSynthetic(db);

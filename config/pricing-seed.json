@@ -1,0 +1,15 @@
+{
+  "note": "Dated price versions loaded as ESTIMATES when the pricing table has no row for a provider/unit. They are data, not logic: an admin replaces them in /admin/finance, and invoices reconcile them. Verify against the source page before relying on them.",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "checkedOn": "2026-12-17",
+  "checkedBy": "automated page read; human confirmation pending",
+  "prices": [
+    { "provider": "openai", "unit": "llm_input_tokens", "usdPerMillion": 2.0, "basis": "gpt-4.1 input, standard tier" },
+    { "provider": "openai", "unit": "llm_output_tokens", "usdPerMillion": 8.0, "basis": "gpt-4.1 output, standard tier" },
+    { "provider": "openai", "unit": "safety_eval_input_tokens", "usdPerMillion": 0.4, "basis": "gpt-4.1-mini input, standard tier" },
+    { "provider": "openai", "unit": "safety_eval_output_tokens", "usdPerMillion": 1.6, "basis": "gpt-4.1-mini output, standard tier" },
+    { "provider": "openai", "unit": "stt_input_tokens", "usdPerMillion": 3.0, "basis": "gpt-4o-mini-transcribe audio input" },
+    { "provider": "openai", "unit": "stt_output_tokens", "usdPerMillion": 5.0, "basis": "gpt-4o-mini-transcribe text output" },
+    { "provider": "openai", "unit": "tts_characters", "usdPerMillion": 20.0, "basis": "DERIVED, deliberately high: gpt-4o-mini-tts is billed per token (text input 0.60, audio output 12.00 per 1M tokens) and the speech endpoint returns no token usage, so characters are metered instead. Reconcile with the first invoice." }
+  ]
+}
