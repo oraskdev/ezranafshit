@@ -22,6 +22,7 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "nav.footer": "روابط إضافية",
   "banner.simulated": "بيئة اختبار: الردود هنا محاكاة وليست صادرة عن نموذج حقيقي.",
   "banner.staging": "بيئة خاصة للاختبار. يُرجى عدم إدخال معلومات شخصية حقيقية.",
+  "banner.pilot": "خدمة جديدة في مرحلة تجريبية عامة. من يُصغي هنا هو ذكاء اصطناعي، والخدمة تتحسّن باستمرار.",
   "banner.offline": "لا يوجد اتصال بالإنترنت. صفحة المساعدة المحفوظة متاحة.",
 
   "home.heading": "مكان للحديث. في أي ساعة.",
@@ -305,7 +306,7 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "resources.lead": "مقالات قصيرة عن الرفاه النفسي والعلاقات والتعامل مع الصعوبات. المعلومات عامة وليست بديلاً عن استشارة مهنية.",
   "resources.search": "البحث في المقالات",
   "resources.none": "لم يُعثر على مقالات مطابقة.",
-  "resources.draftNotice": "مسودة لم يراجعها مختص بعد. تُعرض في بيئة الاختبار فقط.",
+  "resources.draftNotice": "مسودة مبنية على المصادر المذكورة في آخر الصفحة، ولم يراجعها مختص بعد.",
   "resources.sources": "المصادر",
   "resources.revised": "تم التحديث بتاريخ {date}",
   "resources.readingTime": "مدة القراءة بالدقائق: نحو {minutes}",

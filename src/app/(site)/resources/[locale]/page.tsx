@@ -14,13 +14,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!isLocale(locale)) return { title: "404", robots: { index: false, follow: false } };
   const all = await visibleArticles();
   const mine = all.filter((a) => a.locale === locale);
-  const published = mine.some((a) => a.status === "published");
+  const readable = mine.length > 0;
   return {
     title: translate(locale, "resources.title"),
     description: translate(locale, "resources.lead"),
     alternates: { canonical: hubPath(locale), languages: languageAlternates(hubLocales(all).map((l) => ({ locale: l, path: hubPath(l) }))) },
     openGraph: { type: "website", title: translate(locale, "resources.title"), description: translate(locale, "resources.lead"), locale: LOCALE_META[locale].bcp47, url: hubPath(locale) },
-    robots: published && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
+    robots: readable && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
 

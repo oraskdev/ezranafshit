@@ -1,25 +1,31 @@
 import type { MetadataRoute } from "next";
 import { getEnv } from "@/config/env";
-import { allArticles } from "@/content/articles";
-import { articlePath, hubLocales, hubPath, languageAlternates } from "@/content/seo";
+import { allArticles, isPublic } from "@/content/articles";
+import { LOCALIZED_PAGES, articlePath, hubLocales, hubPath, indexingAllowed, languageAlternates, localizedPath } from "@/content/seo";
+import { availableLocales } from "@/i18n";
 
 export const dynamic = "force-dynamic";
 
 /** Approved public pages only. Private routes and unpublished articles never appear. Empty outside an indexable production. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const env = getEnv();
-  if (!(env.ALLOW_INDEXING && env.APP_ENV === "production")) return [];
+  if (!indexingAllowed()) return [];
   const base = env.APP_BASE_URL;
-  const pages = ["", "/help", "/about", "/privacy", "/accessibility", "/transparency"].map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly" as const }));
-  const published = (await allArticles()).filter((a) => a.status === "published");
+  const locales = availableLocales(env.APP_ENV);
   const abs = (alts: Record<string, string>) => Object.fromEntries(Object.entries(alts).map(([k, v]) => [k, `${base}${v}`]));
-  // One hub per language that has published articles, each pointing at its translations.
-  const locales = hubLocales(published);
-  const hubs = locales.map((l) => ({ url: `${base}${hubPath(l)}`, changeFrequency: "weekly" as const, alternates: { languages: abs(languageAlternates(locales.map((x) => ({ locale: x, path: hubPath(x) })))) } }));
-  const articles = published.map((a) => ({
+  // Every public page in every language, each listing its translations.
+  const pages = LOCALIZED_PAGES.filter((p) => p !== "/resources").flatMap((p) =>
+    locales.map((l) => ({ url: `${base}${localizedPath(p, l)}`, changeFrequency: "weekly" as const, alternates: { languages: abs(languageAlternates(locales.map((x) => ({ locale: x, path: localizedPath(p, x) })))) } })),
+  );
+  // Articles the public may read here: published ones in production, every non-withdrawn one in a public pilot.
+  const readable = (await allArticles()).filter((a) => isPublic(a));
+  const hubLangs = hubLocales(readable);
+  const hubs = hubLangs.map((l) => ({ url: `${base}${hubPath(l)}`, changeFrequency: "weekly" as const, alternates: { languages: abs(languageAlternates(hubLangs.map((x) => ({ locale: x, path: hubPath(x) })))) } }));
+  const articles = readable.map((a) => ({
     url: `${base}${articlePath(a.locale, a.slug)}`,
     lastModified: a.revisedAt,
-    alternates: { languages: abs(languageAlternates(published.filter((s) => s.slug === a.slug).map((s) => ({ locale: s.locale, path: articlePath(s.locale, s.slug) })))) },
+    changeFrequency: "monthly" as const,
+    alternates: { languages: abs(languageAlternates(readable.filter((s) => s.slug === a.slug).map((s) => ({ locale: s.locale, path: articlePath(s.locale, s.slug) })))) },
   }));
   return [...pages, ...hubs, ...articles];
 }

@@ -36,7 +36,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           </div>
         </div>
       </header>
-      {env.APP_ENV === "staging" ? <div className="banner" role="note">{t("banner.staging")}</div> : null}
+      {env.APP_ENV === "staging" ? <div className="banner" role="note" data-testid="env-banner">{env.PUBLIC_PILOT ? t("banner.pilot") : t("banner.staging")}</div> : null}
       {simulated ? <div className="banner" role="note" data-testid="simulated-banner">{t("banner.simulated")}</div> : null}
       {children}
       <footer className="site-footer">

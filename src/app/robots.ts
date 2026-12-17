@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getEnv } from "@/config/env";
+import { indexingAllowed } from "@/content/seo";
 
 export const dynamic = "force-dynamic";
 
 export default function robots(): MetadataRoute.Robots {
   const env = getEnv();
-  if (!(env.ALLOW_INDEXING && env.APP_ENV === "production")) return { rules: [{ userAgent: "*", disallow: "/" }] };
+  if (!indexingAllowed()) return { rules: [{ userAgent: "*", disallow: "/" }] };
   const allow = ["/", "/help", "/about", "/privacy", "/accessibility", "/resources", "/transparency", "/llms.txt"];
   const disallow = ["/api/", "/chat", "/talk", "/memory", "/contacts", "/settings", "/admin", "/donate", "/exit", "/offline"];
   // Search engines and the crawlers that AI assistants use to find and cite pages are welcome on the public

@@ -22,6 +22,7 @@ export const en: Record<MessageKey, string> = {
   "nav.footer": "More links",
   "banner.simulated": "Test environment: replies here are simulated and do not come from a real model.",
   "banner.staging": "Private test environment. Do not enter real personal information.",
+  "banner.pilot": "A new service in public pilot. The listener here is an AI, and the service keeps improving.",
   "banner.offline": "No internet connection. The saved help page is available.",
 
   "home.heading": "A place to talk. At any hour.",
@@ -305,7 +306,7 @@ export const en: Record<MessageKey, string> = {
   "resources.lead": "Short articles on emotional wellbeing, relationships and coping. The information is general and does not replace professional advice.",
   "resources.search": "Search articles",
   "resources.none": "No matching articles found.",
-  "resources.draftNotice": "Draft not yet reviewed by a professional. Shown in the test environment only.",
+  "resources.draftNotice": "A draft based on the sources listed at the end of the page, not yet reviewed by a professional.",
   "resources.sources": "Sources",
   "resources.revised": "Updated on {date}",
   "resources.readingTime": "About {minutes} minutes to read",

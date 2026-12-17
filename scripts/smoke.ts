@@ -14,6 +14,7 @@ const check = (name: string, ok: boolean, detail = "") => {
 };
 const get = (path: string, headers: Record<string, string> = auth) => fetch(base + path, { headers, redirect: "manual" });
 
+export {};
 async function main() {
   const health = await fetch(`${base}/api/health`);
   check("health endpoint answers", health.status === 200);

@@ -2,14 +2,22 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { brand, brandName } from "@/config/brand";
 import { getEnv } from "@/config/env";
-import { LOCALE_META, translate } from "@/i18n";
+import { headers } from "next/headers";
+import { LOCALIZED_PAGES, indexingAllowed, localizedPath } from "@/content/seo";
+import { LOCALE_META, availableLocales, translate } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getPrefs();
   const env = getEnv();
-  const indexable = env.ALLOW_INDEXING && env.APP_ENV === "production";
+  const indexable = indexingAllowed();
+  // Canonical and language versions for the pages that exist in every language. Articles and hubs set their own.
+  const path = (await headers()).get("x-pathname") ?? "/";
+  const localized = (LOCALIZED_PAGES as readonly string[]).includes(path);
+  const alternates = localized
+    ? { canonical: localizedPath(path, locale), languages: { ...Object.fromEntries(availableLocales(env.APP_ENV).map((l) => [LOCALE_META[l].bcp47, localizedPath(path, l)])), "x-default": path } }
+    : undefined;
   return {
     metadataBase: new URL(env.APP_BASE_URL),
     title: { default: translate(locale, "meta.title"), template: `%s · ${brandName(locale)}` },
@@ -18,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     manifest: "/manifest.webmanifest",
     icons: { icon: brand.iconPath, apple: "/brand/icon-180.png" },
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false, nocache: true },
+    alternates,
     openGraph: { type: "website", siteName: brandName(locale), title: translate(locale, "meta.title"), description: translate(locale, "meta.description"), locale: LOCALE_META[locale].bcp47 },
     formatDetection: { telephone: false },
     referrer: "no-referrer",

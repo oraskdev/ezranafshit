@@ -45,6 +45,14 @@ const schema = z.object({
 
   STAGING_BASIC_AUTH: z.string().optional(),
   ALLOW_INDEXING: bool(false),
+  /**
+   * Public pilot: a staging deployment opened to everyone (no sign-in gate) and, with ALLOW_INDEXING, to search
+   * engines. Unreviewed drafts stay visible with their draft notice. The production-only release gates do not apply,
+   * so the owner's decision to run a public pilot is recorded in docs/DECISIONS.md.
+   */
+  PUBLIC_PILOT: bool(false),
+  /** Public IndexNow key (8-128 letters, digits or dashes), served at /indexnow.txt. */
+  INDEXNOW_KEY: z.string().regex(/^[A-Za-z0-9-]{8,128}$/).optional(),
   /** Second factor for the admin console. On by default; production refuses to start without it. */
   ADMIN_MFA_REQUIRED: bool(true),
 
@@ -95,10 +103,17 @@ export function validateEnv(raw: Record<string, string | undefined>): Env {
     if (env.FIELD_ENCRYPTION_KEYS === DEV_FIELD_KEY) problems.push("FIELD_ENCRYPTION_KEYS must not be the development default");
     if (!env.APP_BASE_URL.startsWith("https://")) problems.push("APP_BASE_URL must use https");
   }
+  if (env.PUBLIC_PILOT && env.APP_ENV !== "staging") problems.push("PUBLIC_PILOT applies to staging only");
+  if (env.APP_ENV === "staging" && env.PUBLIC_PILOT) {
+    // Open to the public: the same provider rules as production.
+    if (env.LLM_PROVIDER === "fake") problems.push("LLM_PROVIDER=fake is rejected in a public pilot");
+    if (env.FLAG_VOICE && (env.STT_PROVIDER === "fake" || env.TTS_PROVIDER === "fake")) problems.push("fake speech providers are rejected in a public pilot while voice is enabled");
+    if (env.SAFETY_EVAL_PROVIDER === "fake" || env.SAFETY_EVAL_PROVIDER === "none") problems.push("a real SAFETY_EVAL_PROVIDER is required in a public pilot");
+  }
   if (env.APP_ENV === "staging") {
-    if (!env.STAGING_BASIC_AUTH || !/^[^:]{3,}:.{12,}$/.test(env.STAGING_BASIC_AUTH))
+    if (!env.PUBLIC_PILOT && (!env.STAGING_BASIC_AUTH || !/^[^:]{3,}:.{12,}$/.test(env.STAGING_BASIC_AUTH)))
       problems.push("STAGING_BASIC_AUTH (user:password, password >= 12 chars) is required for staging");
-    if (env.ALLOW_INDEXING) problems.push("ALLOW_INDEXING must be false on staging");
+    if (env.ALLOW_INDEXING && !env.PUBLIC_PILOT) problems.push("ALLOW_INDEXING must be false on a private staging site");
     if (env.FLAG_LIVE_PAYMENTS) problems.push("FLAG_LIVE_PAYMENTS must be false on staging");
   }
   if (env.APP_ENV === "production") {

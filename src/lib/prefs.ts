@@ -40,9 +40,12 @@ export async function getPrefs(): Promise<Prefs> {
   const motion = c.get("hfy_motion")?.value;
   const country = c.get("hfy_country")?.value;
   const available = availableLocales(getEnv().APP_ENV);
-  const accept = (await headers()).get("accept-language");
+  const h = await headers();
+  const accept = h.get("accept-language");
+  // Set by the edge for an article's own language or an explicit `?lang=`; it wins over a saved choice.
+  const forced = h.get("x-lang") ?? undefined;
   return {
-    locale: isLocale(locale) && available.includes(locale) ? locale : fromBrowser(accept, available),
+    locale: isLocale(forced) && available.includes(forced) ? forced : isLocale(locale) && available.includes(locale) ? locale : fromBrowser(accept, available),
     theme: theme === "light" || theme === "dark" || theme === "contrast" ? theme : "auto",
     text: text === "large" || text === "xlarge" ? text : "normal",
     motion: motion === "reduce" ? "reduce" : "auto",

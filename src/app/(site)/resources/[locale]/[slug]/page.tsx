@@ -25,7 +25,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const found = await find(params);
   if (!found) return { title: "404", robots: { index: false, follow: false } };
   const { article, siblings } = found;
-  const published = article.status === "published";
   const languages = languageAlternates(siblings.map((s) => ({ locale: s.locale, path: articlePath(s.locale, s.slug) })));
   return {
     title: article.title,
@@ -33,7 +32,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     alternates: { canonical: `/resources/${article.locale}/${article.slug}`, languages },
     openGraph: { type: "article", title: article.title, description: article.summary, locale: LOCALE_META[article.locale as keyof typeof LOCALE_META].bcp47, modifiedTime: article.revisedAt, url: `/resources/${article.locale}/${article.slug}` },
     // Unpublished texts are never indexable, in any environment.
-    robots: published && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
+    // Indexable when the public may read it here (published in production; any non-withdrawn text in a public pilot).
+    robots: isPublic(article) && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
 

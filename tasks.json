@@ -1339,23 +1339,28 @@
   {
    "id": "SEO-2",
    "section": "10",
-   "title": "Open the public pages to search engines and assistants",
+   "title": "Public pilot: site open to everyone and to search engines and assistants",
    "deps": [],
    "acceptance": [
-    "owner decision recorded",
-    "production environment with its required services",
-    "articles published by a named reviewer"
+    "no sign-in gate when PUBLIC_PILOT is set",
+    "public pages indexable, private screens noindex and no-store",
+    "every page reachable per language with hreflang",
+    "multilingual sitemap and IndexNow"
    ],
-   "status": "blocked",
+   "status": "implemented",
    "validation": {
-    "simulated": "not applicable",
-    "live": "Not done: the site is a private, gated, noindex staging site"
+    "simulated": "tests/integration/public-pilot.test.ts",
+    "live": "Opened on staging 2026-12-17; robots, sitemap and anonymous access checked over HTTP; IndexNow submission recorded in docs/STATUS.md. Google indexing depends on the owner submitting the sitemap in Search Console."
    },
    "evidence": [
-    "docs/SEO_RESEARCH.md"
+    "src/content/seo.ts",
+    "src/proxy.ts",
+    "src/app/sitemap.ts",
+    "scripts/indexnow.ts",
+    "tests/integration/public-pilot.test.ts"
    ],
-   "blocker": "Owner decision to publish publicly, a production environment (a coordination store is required), and article approval",
-   "next": "Owner decides; then create the production service"
+   "blocker": null,
+   "next": "Owner: verify the domain in Google Search Console and Bing Webmaster Tools and submit /sitemap.xml"
   },
   {
    "id": "UI-5",

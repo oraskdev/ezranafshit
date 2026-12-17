@@ -5,7 +5,7 @@ import { requireAdminPage } from "@/admin/guard";
 import { brand } from "@/config/brand";
 import { getEnv } from "@/config/env";
 import { allArticles } from "@/content/articles";
-import { indexingAllowed, seoResearch } from "@/content/seo";
+import { indexingAllowed, publicPilot, seoResearch } from "@/content/seo";
 import { LOCALES, LOCALE_META } from "@/i18n";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -27,9 +27,10 @@ export default async function SeoPage() {
   const slugs = [...new Set(articles.map((a) => a.slug))].sort();
   const count = (locale: string, status: string) => articles.filter((a) => a.locale === locale && a.status === status).length;
   const blockers: string[] = [];
-  if (env.APP_ENV !== "production") blockers.push(`הסביבה היא ${env.APP_ENV === "staging" ? "סביבת בדיקה פרטית" : env.APP_ENV}: כל האתר מאחורי כניסה ומסומן ״לא לאינדוקס״.`);
+  const pilot = publicPilot();
+  if (env.APP_ENV !== "production" && !pilot) blockers.push(`הסביבה היא ${env.APP_ENV === "staging" ? "סביבת בדיקה פרטית" : env.APP_ENV}: כל האתר מאחורי כניסה ומסומן ״לא לאינדוקס״. כדי לפתוח: PUBLIC_PILOT=true ו-ALLOW_INDEXING=true.`);
   if (!env.ALLOW_INDEXING) blockers.push("המתג ALLOW_INDEXING כבוי.");
-  if (!articles.some((a) => a.status === "published")) blockers.push("אין עדיין מאמר שפורסם. רק מאמרים שפורסמו נכנסים למפת האתר.");
+  if (!pilot && !articles.some((a) => a.status === "published")) blockers.push("אין עדיין מאמר שפורסם. בסביבת ייצור רק מאמרים שפורסמו נכנסים למפת האתר.");
   return (
     <AdminShell
       identity={identity}
@@ -44,7 +45,7 @@ export default async function SeoPage() {
     >
       <Section title="האם האתר מופיע בחיפוש" hint="״אינדוקס״ הוא הרישום של האתר במאגר של מנוע החיפוש. בלי זה האתר אינו מופיע בתוצאות.">
       {indexingAllowed() && blockers.length === 0 ? (
-        <div className="notice" data-testid="seo-indexable">האתר פתוח לאינדוקס. מאמרים שפורסמו מופיעים במפת האתר עם קישורי שפות.</div>
+        <div className="notice" data-testid="seo-indexable">האתר פתוח לאינדוקס. העמודים והמאמרים בכל השפות מופיעים במפת האתר (sitemap.xml) עם קישורי שפות.</div>
       ) : (
         <div className="notice notice--warn" data-testid="seo-blocked">
           <strong>מנועי החיפוש אינם יכולים לאנדקס את האתר כרגע.</strong>

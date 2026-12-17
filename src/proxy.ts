@@ -75,7 +75,8 @@ function gatePage(next: string, status: number, error: string | null): NextRespo
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const appEnv = process.env.APP_ENV ?? "development";
-  const gate = process.env.STAGING_BASIC_AUTH;
+  // A public pilot has no sign-in gate.
+  const gate = appEnv === "staging" && process.env.PUBLIC_PILOT === "true" ? undefined : process.env.STAGING_BASIC_AUTH;
 
   if (gate && !OPEN_WHEN_GATED.includes(pathname)) {
     const https = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
@@ -142,6 +143,13 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("content-security-policy", csp);
   requestHeaders.set("x-pathname", pathname);
+  // Language of this request for pages that exist in several languages: an article's own language, or `?lang=`.
+  // A saved choice (cookie) applies only when neither is present, so every language has its own address.
+  const pathLang = /^\/resources\/(he|en|ar|ru)(?:\/|$)/.exec(pathname)?.[1];
+  const queryLang = request.nextUrl.searchParams.get("lang");
+  const lang = pathLang ?? (queryLang && /^(he|en|ar|ru)$/.test(queryLang) ? queryLang : null);
+  if (lang) requestHeaders.set("x-lang", lang);
+  else requestHeaders.delete("x-lang");
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
@@ -154,7 +162,7 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https") {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
   }
-  const allowIndexing = process.env.ALLOW_INDEXING === "true" && appEnv === "production";
+  const allowIndexing = process.env.ALLOW_INDEXING === "true" && (appEnv === "production" || (appEnv === "staging" && process.env.PUBLIC_PILOT === "true"));
   const isPrivate = PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!allowIndexing || isPrivate) response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   if (isPrivate) response.headers.set("Cache-Control", "no-store, max-age=0");

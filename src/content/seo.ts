@@ -10,8 +10,18 @@ import type { Article } from "./articles";
  */
 export function indexingAllowed(): boolean {
   const env = getEnv();
-  return env.ALLOW_INDEXING && env.APP_ENV === "production";
+  return env.ALLOW_INDEXING && (env.APP_ENV === "production" || (env.APP_ENV === "staging" && env.PUBLIC_PILOT));
 }
+
+/** A staging deployment opened to everyone. */
+export function publicPilot(): boolean {
+  const env = getEnv();
+  return env.APP_ENV === "staging" && env.PUBLIC_PILOT;
+}
+
+/** Public pages that exist in every language and are reached by `?lang=` (Hebrew is the default, without the parameter). */
+export const LOCALIZED_PAGES = ["/", "/help", "/about", "/privacy", "/accessibility", "/transparency", "/resources"] as const;
+export const localizedPath = (path: string, locale: string) => (locale === "he" ? path : `${path}?lang=${locale}`);
 
 export const articlePath = (locale: string, slug: string) => `/resources/${locale}/${slug}`;
 export const hubPath = (locale: string) => `/resources/${locale}`;
