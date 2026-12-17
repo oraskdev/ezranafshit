@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { fail, json, readJson, sameOrigin } from "@/lib/http";
+import { cookieValue, fail, json, readJson, sameOrigin } from "@/lib/http";
+import { ADMIN_COOKIE } from "@/admin/auth";
+import { NO_COUNT_COOKIE } from "@/reporting/traffic";
 import { recordMetric } from "@/reporting/metrics";
 import { recordPageView } from "@/reporting/traffic";
 import { getEnv } from "@/config/env";
@@ -31,6 +33,8 @@ export async function POST(req: Request) {
   if (!body.ok) return body.response;
   if (body.data.type === "page_view") {
     const d = body.data;
+    // The site's own operators are not visitors: a browser that signed in to the console is never counted.
+    if (cookieValue(req, ADMIN_COOKIE) || cookieValue(req, NO_COUNT_COOKIE) === "1") return json({ ok: true });
     await recordPageView({ path: d.path, referrerHost: d.ref ?? null, utmSource: d.utm ?? null, locale: d.language ?? "he", ownHost: new URL(getEnv().APP_BASE_URL).host, address: clientAddress(req.headers), userAgent: req.headers.get("user-agent") });
     return json({ ok: true });
   }

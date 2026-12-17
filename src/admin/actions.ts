@@ -21,6 +21,7 @@ const money = z.number().int().min(0).max(1_000_000_000_00);
 export const ACTIONS = {
   "flag.set": { permission: "manage_flags", schema: z.object({ key: z.enum(FLAG_KEYS), enabled: z.boolean() }) },
   "model.priority.set": { permission: "manage_flags", schema: z.object({ first: z.enum(LLM_IDS), second: z.enum([...LLM_IDS, "none"]).default("none"), third: z.enum([...LLM_IDS, "none"]).default("none") }) },
+  "traffic.reset": { permission: "manage_flags", schema: z.object({ before: date, confirm: z.literal(true) }) },
   "budget.set": { permission: "manage_budget", schema: z.object({ month: date, provider: z.string().min(1).max(40).default("*"), capUsd: z.number().min(0).max(1_000_000) }) },
   "price.add": {
     permission: "manage_budget",
@@ -86,6 +87,13 @@ export async function runAction(name: ActionName, input: unknown, who: AdminIden
       invalidateBudgetCache();
       await log(LLM_PRIORITY_KEY, { order: order.join(">") });
       return { order };
+    }
+    case "traffic.reset": {
+      // Clears page counts before a day (inclusive of that day), for example after counting rules changed.
+      const d = parsed.data as z.infer<(typeof ACTIONS)["traffic.reset"]["schema"]>;
+      const r = await db.query("DELETE FROM traffic_daily WHERE day <= $1::date", [d.before]);
+      await log("traffic_daily", { before: d.before, rows: r.rowCount });
+      return { removedRows: r.rowCount };
     }
     case "budget.set": {
       const d = parsed.data as z.infer<(typeof ACTIONS)["budget.set"]["schema"]>;

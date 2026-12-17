@@ -197,6 +197,38 @@ test.describe("design D identity", () => {
   });
 });
 
+test.describe("visitor counting", () => {
+  test("counts a page only after a sign of a person, never for an automated browser", async ({ browser }) => {
+    const ctx = await newClient(browser, { viewport: { width: 1000, height: 800 } });
+    const page = await ctx.newPage();
+    let posted = 0;
+    page.on("request", (r) => {
+      if (r.url().endsWith("/api/events") && (r.postData() ?? "").includes("page_view")) posted++;
+    });
+    // Playwright sets navigator.webdriver, like other automation: no count even after interaction.
+    await page.goto("/about");
+    await page.mouse.move(200, 200);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(400);
+    expect(posted).toBe(0);
+    // A person's browser (webdriver off): nothing until they interact, then exactly one count.
+    const human = await ctx.newPage();
+    await human.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+    human.on("request", (r) => {
+      if (r.url().endsWith("/api/events") && (r.postData() ?? "").includes("page_view")) posted++;
+    });
+    await human.goto("/about");
+    await human.waitForTimeout(800);
+    expect(posted).toBe(0);
+    await human.mouse.move(300, 300);
+    await human.mouse.wheel(0, 200);
+    await expect.poll(() => posted).toBe(1);
+    await human.waitForTimeout(300);
+    expect(posted).toBe(1);
+    await ctx.close();
+  });
+});
+
 test.describe("home page for search engines", () => {
   test("explains the service in plain text, answers common questions and links to guides in the page language", async ({ browser }) => {
     const ctx = await newClient(browser);

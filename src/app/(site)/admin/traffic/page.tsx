@@ -1,7 +1,9 @@
+import { can } from "@/admin/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdminPage } from "@/admin/guard";
 import { trafficReport, type TrafficReport } from "@/reporting/traffic";
+import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { TrafficChart } from "@/components/admin/TrafficChart";
 import { localeRows, pageRows, sourceRows } from "@/components/admin/traffic-rows";
@@ -84,7 +86,8 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
         <ul>
           <li><strong>האתר סופר בעצמו.</strong> אין עוגיות, אין קוד מעקב של חברה חיצונית, ולא נשמר מזהה קבוע של אדם. כדי לא לספור אותו מבקר פעמיים באותו יום נשמר סימון מוצפן, והוא נמחק אחרי יממה.</li>
           <li><strong>מבקר נספר פעם אחת ביום.</strong> מי שחוזר למחרת נספר שוב, ולכן סכום של כמה ימים אינו מספר האנשים השונים.</li>
-          <li><strong>צפייה בעמוד</strong> נספרת בכל פעם שעמוד נפתח. רובוטים וסורקים אוטומטיים אינם נספרים.</li>
+          <li><strong>צפייה בעמוד</strong> נספרת רק כשאדם הגיב לעמוד: נגע, גלל, לחץ, הקליד או הזיז עכבר. כך לא נספרים סורקים של מנועי חיפוש ושל עוזרי בינה מלאכותית, שפותחים עמודים בלי לגעת בהם, וגם לא דפדפן שמופעל אוטומטית. מי שפתח עמוד ויצא בלי לגעת בו לא נספר.</li>
+          <li><strong>הביקורים שלך לא נספרים.</strong> דפדפן שנכנס לפאנל הניהול לא נספר שנה שלמה, גם אחרי יציאה.</li>
           <li><strong>כניסה ישירה</strong> היא הקלדה של הכתובת, סימנייה, או אפליקציה שאינה מוסרת מאיפה הגיעו.</li>
           <li>
             <strong>חשיפות וקליקים במנועי חיפוש</strong> (כמה פעמים האתר הוצג בתוצאות של גוגל או בינג, וכמה לחצו עליו) הם נתון שאתר אינו יכול לספור בעצמו. הם מופיעים רק אצל מנועי החיפוש:{" "}
@@ -92,6 +95,11 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
           </li>
         </ul>
       </aside>
+      {can(identity.role, "manage_flags") ? (
+        <Section title="איפוס הספירה" hint="מוחק את כל הספירות עד היום שנבחר, כולל. שימושי אחרי שינוי באופן הספירה. אי אפשר לשחזר.">
+          <ActionForm action="traffic.reset" submit="איפוס הספירות עד התאריך" fields={[{ name: "before", label: "עד תאריך (כולל)", type: "date", value: new Date().toISOString().slice(0, 10) }, { name: "confirm", label: "", type: "hidden", value: true }]} />
+        </Section>
+      ) : null}
     </AdminShell>
   );
 }

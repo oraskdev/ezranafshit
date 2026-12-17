@@ -39,6 +39,18 @@ describe("first-party traffic counts", () => {
     expect(looksAutomated("Googlebot/2.1")).toBe(true);
     expect(looksAutomated(null)).toBe(true);
     expect(looksAutomated(UA)).toBe(false);
+    for (const ua of [
+      "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
+      "Mozilla/5.0 (compatible; GoogleOther)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)",
+      "Mozilla/5.0 (compatible; PetalBot;+https://webmaster.petalsearch.com/site/petalbot)",
+      "facebookexternalhit/1.1",
+      "WhatsApp/2.23.20.0",
+    ])
+      expect(looksAutomated(ua), ua).toBe(true);
+    for (const ua of [UA, "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"]) expect(looksAutomated(ua), ua).toBe(false);
   });
   it("counts a visitor once a day, every view, and stores totals only", async () => {
     const day1 = new Date("2026-12-10T09:00:00Z");
@@ -73,6 +85,11 @@ describe("first-party traffic counts", () => {
     const row = await world.db.query<{ views: number; visitors: number }>("SELECT views, visitors FROM traffic_daily WHERE path = '/about' AND source = 'bing' AND locale = 'ru'");
     expect(row.rows[0]).toMatchObject({ views: 1, visitors: 1 });
     expect((await events(jsonRequest("/api/events", { type: "page_view" }, { "user-agent": UA }))).status).toBe(400);
+    // A browser that signed in to the admin console is never counted.
+    const before = (await world.db.query<{ v: number }>("SELECT COALESCE(SUM(views),0)::int AS v FROM traffic_daily")).rows[0]!.v;
+    for (const cookie of ["hfy_admin=sometoken", "hfy_nocount=1"])
+      expect((await events(jsonRequest("/api/events", { type: "page_view", path: "/help", language: "he" }, { "user-agent": UA, "x-forwarded-for": "198.51.100.78", cookie }))).status).toBe(200);
+    expect((await world.db.query<{ v: number }>("SELECT COALESCE(SUM(views),0)::int AS v FROM traffic_daily")).rows[0]!.v).toBe(before);
     expect((await events(jsonRequest("/api/events", { type: "help_click", language: "he" }, { "user-agent": UA }))).status).toBe(200);
   });
 });

@@ -10,6 +10,9 @@ import { getKv } from "@/session/store";
  * store, and expires with the day, so yesterday's hashes cannot be recomputed or linked to today's. The database
  * receives totals only: day, page, source, language, views, visitors.
  */
+/** Set on a browser that signed in to the admin console: its visits are not counted, even after signing out. */
+export const NO_COUNT_COOKIE = "hfy_nocount";
+
 export const KNOWN_PAGES = ["/", "/help", "/about", "/privacy", "/accessibility", "/transparency", "/resources", "/settings", "/donate"] as const;
 
 /** Public pages keep their path; conversation and account screens collapse into one label; nothing else is kept. */
@@ -61,8 +64,15 @@ export function classifySource(input: { referrerHost?: string | null; utmSource?
   return `site:${host}`;
 }
 
+/**
+ * Crawlers, page renderers of search engines and assistants, link previews, monitors and scripts. Many renderers
+ * run a full browser (so they execute the page's code) and do not say "bot", hence the long list.
+ */
+const AUTOMATED =
+  /bot\b|bot\/|crawl|spider|slurp|headless|preview|monitor|uptime|lighthouse|pagespeed|gtmetrix|pingdom|google-(inspectiontool|read-aloud|extended|safety|site-verification|structured-data|adwords)|googleother|feedfetcher|apis-google|mediapartners|storebot|adsbot|bingpreview|yeti\/|petal|yandex|baidu|sogou|bytespider|ccbot|chatgpt-user|oai-searchbot|gptbot|claude-user|claude-searchbot|anthropic|perplexity|cohere|amazonbot|applebot|duckassist|diffbot|semrush|ahrefs|mj12|dotbot|dataforseo|facebookexternalhit|meta-externalagent|whatsapp|telegram|discord|slack|skype|embedly|quora link|ia_archiver|archive\.org|scrapy|httpclient|go-http|okhttp|java\/|axios|curl|wget|python|node-fetch|undici|phantomjs|puppeteer|playwright|selenium|webdriver|electron/i;
+
 export function looksAutomated(userAgent: string | null): boolean {
-  return !userAgent || /bot|crawl|spider|slurp|headless|preview|monitor|uptime|curl|wget|python|node-fetch|lighthouse/i.test(userAgent);
+  return !userAgent || AUTOMATED.test(userAgent);
 }
 
 const dayOf = (d: Date) => d.toISOString().slice(0, 10);
