@@ -13,7 +13,7 @@ import { getKv } from "@/session/store";
 /** Set on a browser that signed in to the admin console: its visits are not counted, even after signing out. */
 export const NO_COUNT_COOKIE = "hfy_nocount";
 
-export const KNOWN_PAGES = ["/", "/help", "/about", "/privacy", "/accessibility", "/transparency", "/resources", "/settings", "/donate"] as const;
+export const KNOWN_PAGES = ["/", "/help", "/why-ai", "/about", "/privacy", "/accessibility", "/transparency", "/resources", "/settings", "/donate"] as const;
 
 /** Public pages keep their path; conversation and account screens collapse into one label; nothing else is kept. */
 export function normalizePath(raw: string): string {

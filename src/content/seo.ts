@@ -20,7 +20,7 @@ export function publicPilot(): boolean {
 }
 
 /** Public pages that exist in every language and are reached by `?lang=` (Hebrew is the default, without the parameter). */
-export const LOCALIZED_PAGES = ["/", "/help", "/about", "/privacy", "/accessibility", "/transparency", "/resources"] as const;
+export const LOCALIZED_PAGES = ["/", "/help", "/why-ai", "/about", "/privacy", "/accessibility", "/transparency", "/resources"] as const;
 export const localizedPath = (path: string, locale: string) => (locale === "he" ? path : `${path}?lang=${locale}`);
 
 export const articlePath = (locale: string, slug: string) => `/resources/${locale}/${slug}`;

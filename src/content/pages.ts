@@ -146,24 +146,24 @@ const privacyEn: PageCopy = {
 const aboutHe: PageCopy = {
   title: "אודות",
   intro: "זהו מקום לדבר, בכל שעה. מי שמקשיב הוא מערכת בינה מלאכותית.",
-  draftNotice: "השירות נמצא בשלב בדיקה פרטי וטרם נפתח לציבור.",
+  draftNotice: "השירות פתוח לציבור בשלב הרצה, ומשתפר כל הזמן.",
   sections: [
     { heading: "מה זה כן", paragraphs: ["הקשבה חמה וללא שיפוטיות, בכתב או בקול, בחינם, בלי הרשמה ובלי צורך למסור שם או טלפון.", "מקום לפרוק, לחשוב בקול ולהרגיש קצת פחות לבד ברגע קשה."] },
     { heading: "מה זה לא", paragraphs: ["זה אינו טיפול נפשי, אינו שירות רפואי ואינו תחליף לאנשי מקצוע או לאנשים קרובים.", "אין כאן מוקדן אנושי. השירות אינו מוקד חירום, אינו מנוטר על ידי בני אדם ואינו יכול להזעיק עזרה בשמך.", "הבינה המלאכותית יכולה לטעות. היא אינה מאבחנת ואינה ממליצה על תרופות."] },
     { heading: "למי זה מיועד", paragraphs: ["בשלב הראשון: לבני 18 ומעלה שנמצאים בישראל. עמוד העזרה, עם דרכי פנייה לגורמי סיוע אנושיים, פתוח לכולם."] },
-    { heading: "מימון", paragraphs: ["השירות ניתן בחינם ונשען על תרומות ומענקים. תורמים ונותני חסות אינם מקבלים גישה למידע על משתמשים, ואין פרסומות בשיחות. היקף השירות מוגבל בתקציב, ואיננו מבטיחים זמינות בלתי מוגבלת."] },
+    { heading: "מימון", paragraphs: ["השירות ניתן באהבה ובמימון יוצרי האתר, והוא תמיד יישאר בחינם. היקף הפעילות עשוי להשתנות בהתאם לתקציב הזמין. אין פרסומות בשיחות, ואיש אינו מקבל גישה למידע על משתמשים."] },
   ],
 };
 
 const aboutEn: PageCopy = {
   title: "About",
   intro: "This is a place to talk, at any hour. The listener is an AI system.",
-  draftNotice: "The service is in a private testing phase and has not opened to the public.",
+  draftNotice: "The service is open to the public in a pilot phase and keeps improving.",
   sections: [
     { heading: "What it is", paragraphs: ["Warm, non-judgmental listening, in writing or by voice, free, without sign-up and without giving a name or phone number.", "A place to let things out, think aloud and feel a little less alone in a hard moment."] },
     { heading: "What it is not", paragraphs: ["It is not therapy, not a medical service, and not a substitute for professionals or for the people close to you.", "There is no human operator. The service is not an emergency line, is not monitored by people and cannot summon help on your behalf.", "The AI can be wrong. It does not diagnose and does not recommend medication."] },
     { heading: "Who it is for", paragraphs: ["In the first phase: people aged 18 and over who are in Israel. The help page, with ways to reach human support services, is open to everyone."] },
-    { heading: "Funding", paragraphs: ["The service is free and relies on donations and grants. Donors and sponsors get no access to information about users, and there is no advertising in conversations. The service is limited by its budget, and we do not promise unlimited availability."] },
+    { heading: "Funding", paragraphs: ["This service is given with love and funded by the site's creators, and it will always remain free. The scope of activity may change according to the available budget. There is no advertising in conversations, and no one gets access to information about users."] },
   ],
 };
 
@@ -189,10 +189,64 @@ const a11yEn: PageCopy = {
   ],
 };
 
+/** Why this service uses an AI: the owner's reasoning (2026-12-17), in four languages. */
+const whyHe: PageCopy = {
+  title: "למה בינה מלאכותית?",
+  intro: "לא כל מי שצריך הקשבה מוכן לדבר עם אדם. האתר הזה נבנה בשבילם.",
+  draftNotice: "מי שמקשיב כאן הוא מערכת בינה מלאכותית, לא אדם. היא אינה טיפול ואינה מוקד חירום.",
+  sections: [
+    { heading: "כשקשה לדבר עם אדם", paragraphs: ["יש דברים שקשה להגיד בקול לאדם אחר. בושה, מבוכה, פחד ממה שיחשבו, או החשש שמישהו יזהה אותנו, עוצרים הרבה אנשים מלפנות לעזרה, גם כשהם צריכים אותה.", "כאן אין אדם בצד השני. לא צריך להזדהות, לא צריך להירשם ולא צריך למסור שם או טלפון. אפשר לדבר או לכתוב, בכל שעה, ולעצור בכל רגע."] },
+    { heading: "הקשבה שלא מתעייפת", paragraphs: ["אנשים שמתנדבים לעזור עושים עבודה חשובה ומסורה, והם גם בני אדם: נושא טעון יכול לגעת בהם, להעייף אותם או להישמע בקול שלהם.", "בינה מלאכותית לא נבהלת, לא נבוכה, לא מתעייפת ולא ממהרת. היא לא מביאה לשיחה רגשות משלה, ומקשיבה באותה סבלנות גם בשתיים בלילה וגם בפעם העשירית."] },
+    { heading: "לא במקום אנשים", paragraphs: ["אנחנו לא כאן במקום ער״ן או קווי סיוע אנושיים אחרים. אנחנו כאן בשביל מי שלא יכול או לא רוצה לפנות אליהם, ובשביל הרגע שלפני.", "כשזה מתאים, השיחה כאן תעודד לפנות גם לאנשים: לקרובים, לאנשי מקצוע או לקווי הסיוע. הם מופיעים תמיד בעמוד העזרה, בלחיצה אחת."] },
+    { heading: "מה נשמר", paragraphs: ["אנחנו לא מקליטים את השיחה ולא שומרים אותה. שיחה בלי חשבון נמחקת אצלנו כשמסיימים.", "כדי לענות, הטקסט או הקול עוברים לעיבוד אצל ספק הבינה המלאכותית, שלפי המדיניות שהוא מפרסם שומר אותם עד 30 יום לאיתור שימוש לרעה ואינו משתמש בהם לאימון. הפרטים המלאים בעמוד הפרטיות."] },
+    { heading: "מה בינה מלאכותית לא יכולה", paragraphs: ["היא לא אדם, היא יכולה לטעות, והיא לא יכולה להזעיק עזרה או להתקשר לאף אחד בשבילכם. היא גם לא מאבחנת ולא מחליפה טיפול.", "אם יש סכנה מיידית לחיים, פנו מיד למוקד חירום. מספרים מאומתים נמצאים בעמוד העזרה."] },
+  ],
+};
+
+const whyEn: PageCopy = {
+  title: "Why an AI?",
+  intro: "Not everyone who needs to be heard is ready to talk to a person. This site was built for them.",
+  draftNotice: "The listener here is an AI system, not a person. It is not therapy and not an emergency service.",
+  sections: [
+    { heading: "When talking to a person is hard", paragraphs: ["Some things are hard to say out loud to another person. Shame, embarrassment, fear of what others will think, or worry that someone will recognise us keep many people from asking for help, even when they need it.", "Here there is no person on the other side. You do not need to identify yourself, register or give a name or phone number. You can talk or write at any hour, and stop at any moment."] },
+    { heading: "Listening that does not get tired", paragraphs: ["People who volunteer to help do important, devoted work, and they are human too: a heavy topic can touch them, tire them or show in their voice.", "An AI does not get shocked, embarrassed, tired or impatient. It brings no feelings of its own into the conversation, and listens with the same patience at two in the morning and the tenth time around."] },
+    { heading: "Not instead of people", paragraphs: ["We are not here to replace ERAN or other human help lines. We are here for people who cannot or do not want to turn to them, and for the moment before.", "When it fits, the conversation here will encourage reaching out to people too: someone close, a professional or a help line. They are always one tap away on the help page."] },
+    { heading: "What is kept", paragraphs: ["We do not record the conversation and we do not keep it. A conversation without an account is erased on our side when you finish.", "To reply, the text or voice is processed by the AI provider, which according to its published policy keeps it for up to 30 days to detect abuse and does not use it for training. Full details are on the privacy page."] },
+    { heading: "What an AI cannot do", paragraphs: ["It is not a person, it can make mistakes, and it cannot call for help or phone anyone for you. It does not diagnose and does not replace therapy.", "If there is immediate danger to life, contact an emergency service now. Verified numbers are on the help page."] },
+  ],
+};
+
+const whyAr: PageCopy = {
+  title: "لماذا الذكاء الاصطناعي؟",
+  intro: "ليس كل من يحتاج إلى من يُصغي إليه مستعداً للحديث مع إنسان. هذا الموقع بُني من أجلهم.",
+  draftNotice: "من يُصغي هنا نظام ذكاء اصطناعي وليس إنساناً. هو ليس علاجاً وليس خدمة طوارئ.",
+  sections: [
+    { heading: "عندما يصعب الحديث مع إنسان", paragraphs: ["هناك أمور يصعب قولها بصوت عالٍ لإنسان آخر. الخجل والحرج والخوف مما سيظنه الآخرون، أو القلق من أن يتعرّف علينا أحد، تمنع كثيرين من طلب المساعدة حتى عندما يحتاجونها.", "هنا لا يوجد إنسان في الطرف الآخر. لا حاجة إلى التعريف بنفسك أو التسجيل أو إعطاء اسم أو رقم هاتف. يمكنك التحدث أو الكتابة في أي ساعة، والتوقف في أي لحظة."] },
+    { heading: "إصغاء لا يتعب", paragraphs: ["الأشخاص الذين يتطوعون للمساعدة يقومون بعمل مهم ومخلص، وهم بشر أيضاً: موضوع ثقيل قد يمسّهم أو يتعبهم أو يظهر في أصواتهم.", "الذكاء الاصطناعي لا يُصدم ولا يُحرج ولا يتعب ولا يستعجل. لا يُدخل مشاعره الخاصة إلى المحادثة، ويُصغي بالصبر نفسه في الثانية فجراً وفي المرة العاشرة."] },
+    { heading: "ليس بدلاً من الناس", paragraphs: ["لسنا هنا بدلاً من «عيران» أو خطوط المساعدة البشرية الأخرى. نحن هنا لمن لا يستطيع أو لا يريد التوجه إليها، وللحظة التي تسبق ذلك.", "عندما يكون ذلك مناسباً، ستشجعكم المحادثة هنا على التوجه إلى الناس أيضاً: إلى المقرّبين أو المختصين أو خطوط المساعدة. وهي موجودة دائماً في صفحة المساعدة بضغطة واحدة."] },
+    { heading: "ما الذي يُحفظ", paragraphs: ["نحن لا نسجّل المحادثة ولا نحفظها. المحادثة دون حساب تُمحى لدينا عند انتهائها.", "للرد، يُرسل النص أو الصوت للمعالجة لدى مزوّد الذكاء الاصطناعي، الذي يحفظه بحسب سياسته المنشورة حتى 30 يوماً لكشف إساءة الاستخدام ولا يستخدمه للتدريب. التفاصيل الكاملة في صفحة الخصوصية."] },
+    { heading: "ما لا يستطيعه الذكاء الاصطناعي", paragraphs: ["هو ليس إنساناً، وقد يخطئ، ولا يستطيع طلب المساعدة أو الاتصال بأحد نيابةً عنكم. ولا يشخّص ولا يحلّ محل العلاج.", "إذا كان هناك خطر فوري على الحياة، توجّهوا فوراً إلى خدمة الطوارئ. الأرقام الموثّقة في صفحة المساعدة."] },
+  ],
+};
+
+const whyRu: PageCopy = {
+  title: "Почему искусственный интеллект?",
+  intro: "Не каждый, кому нужно, чтобы его выслушали, готов говорить с человеком. Этот сайт создан для них.",
+  draftNotice: "Здесь вас слушает система искусственного интеллекта, а не человек. Это не терапия и не экстренная служба.",
+  sections: [
+    { heading: "Когда трудно говорить с человеком", paragraphs: ["Есть вещи, которые трудно сказать вслух другому человеку. Стыд, неловкость, страх того, что подумают другие, или опасение, что нас узнают, удерживают многих от обращения за помощью, даже когда она нужна.", "Здесь на другой стороне нет человека. Не нужно представляться, регистрироваться, называть имя или телефон. Можно говорить или писать в любое время и остановиться в любой момент."] },
+    { heading: "Слушание, которое не устаёт", paragraphs: ["Люди, которые помогают добровольно, делают важную и самоотверженную работу, и они тоже люди: тяжёлая тема может их задеть, утомить или прозвучать в их голосе.", "Искусственный интеллект не пугается, не смущается, не устаёт и не торопится. Он не приносит в разговор собственных чувств и слушает с тем же терпением и в два часа ночи, и в десятый раз."] },
+    { heading: "Не вместо людей", paragraphs: ["Мы здесь не вместо ЭРАН и других линий помощи, где отвечают люди. Мы здесь для тех, кто не может или не хочет к ним обращаться, и для момента до этого.", "Когда это уместно, разговор здесь будет поощрять обратиться и к людям: к близким, к специалистам или на линии помощи. Они всегда в одном нажатии, на странице помощи."] },
+    { heading: "Что сохраняется", paragraphs: ["Мы не записываем разговор и не храним его. Разговор без учётной записи стирается у нас, когда вы его заканчиваете.", "Чтобы ответить, текст или голос обрабатываются у поставщика ИИ, который, согласно опубликованной им политике, хранит их до 30 дней для выявления злоупотреблений и не использует для обучения. Подробности на странице конфиденциальности."] },
+    { heading: "Чего искусственный интеллект не может", paragraphs: ["Это не человек, он может ошибаться и не может вызвать помощь или позвонить кому-то за вас. Он не ставит диагнозов и не заменяет терапию.", "Если есть непосредственная угроза жизни, сразу обратитесь в экстренную службу. Проверенные номера есть на странице помощи."] },
+  ],
+};
+
 const PAGES = {
   privacy: { he: privacyHe, en: privacyEn },
   about: { he: aboutHe, en: aboutEn },
   accessibility: { he: a11yHe, en: a11yEn },
+  whyAi: { he: whyHe, en: whyEn, ar: whyAr, ru: whyRu },
 } as const;
 
 export type StaticPage = keyof typeof PAGES;

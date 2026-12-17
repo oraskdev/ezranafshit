@@ -56,6 +56,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <Link href={lp("/settings")}>{t("nav.settings")}</Link>
           <Link href={lp("/privacy")}>{t("nav.privacy")}</Link>
           <Link href={lp("/accessibility")}>{t("nav.accessibility")}</Link>
+          <Link href={lp("/why-ai")}>{t("nav.whyAi")}</Link>
           <Link href={lp("/about")}>{t("nav.about")}</Link>
           <Link href={lp("/resources")}>{t("nav.resources")}</Link>
           <Link href={lp("/transparency")}>{t("nav.transparency")}</Link>

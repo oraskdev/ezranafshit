@@ -236,7 +236,7 @@ test.describe("home page for search engines", () => {
     await page.goto("/?lang=en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByTestId("home-info")).toContainText("AI system");
-    await expect(page.getByTestId("home-faq").locator("details")).toHaveCount(6);
+    await expect(page.getByTestId("home-faq").locator("details")).toHaveCount(7);
     await expect(page.getByTestId("home-guides").locator("a").first()).toHaveAttribute("href", /\/resources\/en\//);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.join(" ")).toContain('"FAQPage"');

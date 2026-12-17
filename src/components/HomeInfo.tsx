@@ -6,7 +6,7 @@ import { translate, type Locale, type MessageKey } from "@/i18n";
  * Plain, indexable text under the call button: what the service is, popular guides and short answers to the
  * questions people ask before they start. Server-rendered, no script.
  */
-export const HOME_FAQ = [1, 2, 3, 4, 5, 6] as const;
+export const HOME_FAQ = [7, 1, 2, 3, 4, 5, 6] as const;
 
 export function HomeInfo({ locale, guides }: { locale: Locale; guides: Pick<Article, "slug" | "locale" | "title" | "summary">[] }) {
   const t = (k: string) => translate(locale, k as MessageKey);
@@ -15,6 +15,9 @@ export function HomeInfo({ locale, guides }: { locale: Locale; guides: Pick<Arti
       <h2 id="home-info-title">{t("home.info.title")}</h2>
       <p>{t("home.info.p1")}</p>
       <p>{t("home.info.p2")}</p>
+      <p>
+        <Link href={locale === "he" ? "/why-ai" : `/why-ai?lang=${locale}`}>{t("nav.whyAi")}</Link>
+      </p>
       {guides.length > 0 ? (
         <>
           <h2>{t("home.guides.title")}</h2>

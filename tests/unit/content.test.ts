@@ -116,6 +116,15 @@ describe("resource-centre drafts", () => {
       expect(pageCopy(page, "en").fallback).toBe(false);
       expect(pageCopy(page, "he").copy.sections.length).toBeGreaterThan(2);
     }
+    // Why an AI: written in all four languages, honest about what is kept and about not replacing human help.
+    for (const locale of ["he", "en", "ar", "ru"] as const) {
+      const { copy, fallback } = pageCopy("whyAi", locale);
+      expect(fallback, locale).toBe(false);
+      const all = [copy.intro, copy.draftNotice, ...copy.sections.flatMap((x) => x.paragraphs)].join(" ");
+      expect(extractPhoneLike(all), locale).toEqual([]);
+      expect(all, locale).toMatch(/30/); // the provider's retention is stated, not hidden
+    }
+    expect(pageCopy("whyAi", "he").copy.sections.map((x) => x.paragraphs.join(" ")).join(" ")).toContain("לא כאן במקום ער״ן");
     const privacy = pageCopy("privacy", "he").copy.sections.map((s) => s.paragraphs.join(" ")).join(" ");
     expect(privacy).not.toMatch(/אנונימי(?:ות)? מוחלט(?:ת)? מובטח/);
     expect(pageCopy("privacy", "he").copy.intro).toContain("איננו מבטיחים");
