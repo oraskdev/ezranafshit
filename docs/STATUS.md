@@ -8,7 +8,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 | Branch | `claude/gracious-mayer-p4z6cz` (the repository's only branch) |
 | Last verified revision | recorded in `reports/check-latest.json` (`revision`); compare with `git log -1` |
 | Verification | `pnpm check` → see "Checks" below |
-| Private staging | https://ezranafshit.com (also https://ezranafshit-staging.onrender.com): sign-in page, `noindex` |
+| Public pilot | https://ezranafshit.com, **open to everyone and to search engines since 2026-12-17** (decision D41); runs on the staging deployment with `PUBLIC_PILOT=true`, `ALLOW_INDEXING=true` |
 
 ## What changed in this session (all at the owner's request)
 
@@ -18,6 +18,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 - **Admin console:** redesigned (side navigation, overview tiles, charts); Models page (comparison, synthetic case viewer, spend per provider, priority order); Traffic page (visitors, page views, sources, languages, counted by the site itself); Search-visibility page (index status, content inventory, who is visible today).
 - **Content:** 22 topics × 4 languages = 88 article pages (drafts; Arabic and Russian are machine translations), a hub per language, translation links, multilingual sitemap, `llms.txt`.
 - **Site:** first-visit language from the browser, the name in four scripts, the owner's dedication on the home page and footer.
+- **Public pilot opened** at the owner's instruction: no sign-in, indexable public pages in four languages (`?lang=` and article paths, hreflang), sitemap with 116 addresses, IndexNow notified (HTTP 202, 116 URLs).
 
 ## What works end to end
 
@@ -41,7 +42,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 | Physical devices, real assistive technology | not tested by the build (headless Chromium emulation only); the owner tested calls on a phone |
 | Help directory | all entries `pending_review`; needs a named human reviewer |
 | Articles (88 pages) | AI-assisted drafts; Arabic and Russian machine-translated; none reviewed |
-| Search visibility | nothing is public or indexable; opening it is the owner's decision (task SEO-2) |
+| Search visibility | public and indexable; Google needs the sitemap submitted in Search Console by the owner |
 | Search impressions | not measurable by a website; only in Google Search Console and Bing Webmaster Tools |
 | Admin second factor | off on staging at the owner's instruction; the owner password went through chat |
 | Trusted-contact e-mail, payments | messaging off; payments sandbox only |
@@ -87,15 +88,14 @@ Each key stays far under the owner's USD 10 testing limit. Exact figures are on 
 
 ## Owner actions (one list)
 
-1. **Test a live call on your phone** and say how it sounds and whether it connects. If it sounds like before, the live connection did not open and the call fell back.
-2. **Decide whether live call mode may ever serve the public.** It sounds natural because words are heard as they are produced; they cannot be held back and checked first. The code refuses it in production until that is decided with the safety reviewers.
-3. **Decide whether to open the site to the public and to search engines** (task SEO-2). Until then nothing can be indexed, so there are no impressions. It needs a production service and published articles; verification records for Google and Bing are already in DNS.
-4. **Read and approve the articles** (or have a professional and native speakers do it) in the console under קידום בחיפוש / תוכן.
-5. **Change the admin password** (it went through chat) and switch the second factor back on (`ADMIN_MFA_REQUIRED`) before any real use. Remove `ADMIN_BOOTSTRAP_*` from the Render environment.
+1. **Google Search Console:** add the domain property `ezranafshit.com` (the TXT record is already in DNS), press Verify, then Sitemaps → `https://ezranafshit.com/sitemap.xml`. Without this Google may take weeks to find the pages.
+2. **Bing Webmaster Tools:** verify (the CNAME record is already in DNS) or import the site from Google Search Console, and add the same sitemap. Bing and Yandex were already notified through IndexNow.
+3. **Monthly AI budget is USD 10** (admin → כספים). With the public using live calls it will run out quickly; then new conversations get a short "limited right now" reply and the help page keeps working. Raising it is your decision.
+4. **Hosting is on free plans:** the web service sleeps after about 15 minutes without visitors (the first visitor then waits about a minute) and the database is deleted on 2027-01-16 with no backup. For a public service, the paid web plan and a paid database are recommended (Render dashboard); your decision.
+5. **Change the admin password** (it went through chat), switch the second factor back on (`ADMIN_MFA_REQUIRED`), remove `ADMIN_BOOTSTRAP_*` from the Render environment.
 6. **Rotate every key that was pasted in chat** (Render, Resend, xAI, Spaceship, Anthropic, OpenAI).
-7. **Decide whether the GitHub repository should be private.** It is public; no secret is in it.
-8. Professional and legal reviews in [PRODUCTION_READINESS](PRODUCTION_READINESS.md). The name is close to that of an existing human crisis line ([LEGAL_REVIEW](LEGAL_REVIEW.md)).
-9. Staging database expires on 2027-01-16 (free plan, no backups).
+7. **Professional reviews** are still open while the pilot runs: crisis texts, the help directory, the live-call mode, the articles and their translations ([PRODUCTION_READINESS](PRODUCTION_READINESS.md), [LIVE_EVAL](LIVE_EVAL.md)). The name is close to that of an existing human crisis line ([LEGAL_REVIEW](LEGAL_REVIEW.md)).
+8. **Decide whether the GitHub repository should be private.** It is public; no secret is in it.
 
 ## Next executable task
 
