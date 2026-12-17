@@ -228,6 +228,13 @@ export class OpenAiStt implements SttProvider {
 
 export type VoiceMap = Record<VoiceId, string>;
 
+/**
+ * Speaking style. STATUS: provisional; a native speaker must listen before any pilot.
+ * The pace is that of a phone call between people who know each other, not a slow recorded announcement.
+ */
+const TTS_STYLE =
+  "Speak like a warm, attentive friend on a phone call: natural everyday conversational pace, a little lively, with normal short pauses. Never slow, sleepy, sing-song or like a recorded announcement. Pronounce the text as a native speaker of its language would in casual speech.";
+
 export class OpenAiTts implements TtsProvider {
   id = "openai";
   simulated = false;
@@ -248,7 +255,7 @@ export class OpenAiTts implements TtsProvider {
           input: input.text,
           response_format: "mp3",
           speed: Math.min(1.5, Math.max(0.7, input.speed)),
-          instructions: "Speak warmly, calmly and unhurried, like a caring listener. Natural everyday pronunciation in the language of the text.",
+          instructions: TTS_STYLE,
         }),
         signal: input.signal,
       });
@@ -258,6 +265,37 @@ export class OpenAiTts implements TtsProvider {
     if (!res.ok) throw classifyHttp(this.id, res.status);
     const audio = Buffer.from(await res.arrayBuffer());
     return { audio, mime: "audio/mpeg", usage: [{ provider: this.id, unit: "tts_characters" as const, quantity: input.text.length }] };
+  }
+  async synthesizeStream(input: { text: string; voice: VoiceId; speed: number; locale: string; signal: AbortSignal }) {
+    const f = this.cfg.fetchImpl ?? fetch;
+    let res: Response;
+    try {
+      res = await f(`${this.cfg.baseUrl}/audio/speech`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${this.cfg.apiKey}` },
+        body: JSON.stringify({ model: this.cfg.model, voice: this.voices[input.voice], input: input.text, response_format: "pcm", speed: Math.min(1.5, Math.max(0.7, input.speed)), instructions: TTS_STYLE }),
+        signal: input.signal,
+      });
+    } catch (e) {
+      wrapAbort(this.id, e);
+    }
+    if (!res.ok || !res.body) throw classifyHttp(this.id, res.status);
+    const reader = res.body.getReader();
+    const id = this.id;
+    async function* chunks(): AsyncIterable<Uint8Array> {
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) return;
+          if (value && value.length > 0) yield value;
+        }
+      } catch (e) {
+        wrapAbort(id, e);
+      } finally {
+        void reader.cancel().catch(() => undefined);
+      }
+    }
+    return { sampleRate: 24_000, chunks: chunks(), usage: [{ provider: this.id, unit: "tts_characters" as const, quantity: input.text.length }] };
   }
 }
 

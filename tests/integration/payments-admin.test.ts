@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ACTIONS, runAction } from "@/admin/actions";
 import { audit, verifyAuditChain } from "@/admin/audit";
+import { bootstrapOwner } from "../../scripts/seed";
+import { configuredLlms, getModelPriority, resetModelPriority, resolvePriority } from "@/config/routing";
+import { RoutedLlm } from "@/providers";
+import { ProviderError, type LlmProvider } from "@/providers/types";
 import { ADMIN_COOKIE, adminFromToken, adminLogin, adminReauth, adminVerifyTotp, createAdmin, type AdminIdentity } from "@/admin/auth";
 import { POST as adminAction } from "@/app/api/admin/action/route";
 import { GET as adminExport } from "@/app/api/admin/export/route";
@@ -155,6 +159,99 @@ describe("admin: identity, roles, MFA, re-authentication, audit", () => {
     expect((await act(o.token, "flag.set", { key: "live_payments", enabled: true })).status).toBe(200);
     expect((await getFlags(0)).live_payments).toBe(false);
     expect((await getFlags(0)).realtime_voice).toBe(false);
+  });
+  it("shows the authenticator key only until the first successful code, and can bootstrap the first owner only", async () => {
+    await createAdmin("fresh@example.org", password, "auditor");
+    const first = await adminLogin("fresh@example.org", password);
+    if (!first.ok) throw new Error("expected password step to pass");
+    expect(first.enroll?.secret).toMatch(/^[A-Z2-7]{16,}$/);
+    expect(first.enroll?.otpauthUrl).toContain("otpauth://totp/");
+    expect((await adminLogin("fresh@example.org", "wrong-password")).ok).toBe(false); // never without the password
+    expect(await adminVerifyTotp(first.token, totpCode(first.enroll!.secret))).toBe(true);
+    const second = await adminLogin("fresh@example.org", password);
+    expect(second.ok && second.enroll).toBeNull();
+    // Bootstrap from the environment works only while the admin table is empty.
+    expect(await bootstrapOwner(world.db, { ADMIN_BOOTSTRAP_EMAIL: "boot@example.org", ADMIN_BOOTSTRAP_PASSWORD: password })).toContain("skipped");
+    expect(await bootstrapOwner(world.db, {})).toContain("not requested");
+    expect((await world.db.query("SELECT 1 FROM admin_users WHERE email = 'boot@example.org'")).rows.length).toBe(0);
+    await expect(createAdmin("short@example.org", "elevenchars", "owner")).rejects.toThrow(/12/);
+  });
+  it("can run without the second factor only where the operator switched it off, and never in production", async () => {
+    reconfigure({ ADMIN_MFA_REQUIRED: "false" });
+    try {
+      expect((await adminLogin("owner@example.org", "wrong-password")).ok).toBe(false);
+      const login = await adminLogin("owner@example.org", password);
+      if (!login.ok) throw new Error("expected sign-in to pass");
+      expect(login.mfaPending).toBe(false);
+      expect(login.enroll).toBeNull();
+      const identity = (await adminFromToken(login.token))!;
+      expect(identity.mfaPassed).toBe(true);
+      expect((await act(login.token, "incident.open", { kind: "test", severity: "low", summary: "signed in with the password alone" })).status).toBe(200);
+      // A sensitive change still needs the password again.
+      await world.db.query("UPDATE admin_sessions SET reauth_at = now() - interval '10 minutes'");
+      expect((await act(login.token, "flag.set", { key: "memory", enabled: true })).status).toBe(403);
+      expect(await adminReauth(identity, "wrong-password", "")).toBe(false);
+      expect(await adminReauth(identity, password, "")).toBe(true);
+      const audit = await world.db.query<{ detail: { second_factor?: boolean } }>("SELECT detail FROM audit_events WHERE action = 'admin.login' ORDER BY id DESC LIMIT 1");
+      expect(audit.rows[0]!.detail.second_factor).toBe(false);
+    } finally {
+      reconfigure({});
+    }
+    // With the default setting a password alone opens nothing.
+    const half = await adminLogin("owner@example.org", password);
+    expect(half.ok && half.mfaPending).toBe(true);
+    expect(half.ok && (await adminFromToken(half.token))!.mfaPassed).toBe(false);
+  });
+  it("lets an owner choose the model order among configured providers only, with history, and fails over before any text", async () => {
+    const o = await signIn("owner@example.org");
+    // Simulation: nothing can be selected.
+    expect((await act(o.token, "model.priority.set", { first: "openai" })).status).toBe(400);
+    reconfigure({ LLM_PROVIDER: "openai", OPENAI_API_KEY: "test-key", OPENAI_CHAT_MODEL: "model-a", ANTHROPIC_API_KEY: "test-key", ANTHROPIC_MODEL: "model-b" });
+    resetModelPriority();
+    try {
+      expect(configuredLlms()).toEqual(["openai", "anthropic"]);
+      expect(await getModelPriority(0)).toEqual(["openai"]); // the deploy-time default: no silent failover
+      expect((await act(o.token, "model.priority.set", { first: "xai" })).status).toBe(400); // no key, no model
+      expect((await act(o.token, "model.priority.set", { first: "openai", second: "openai" })).status).toBe(400);
+      const e = await signIn("editor@example.org");
+      expect((await act(e.token, "model.priority.set", { first: "anthropic" })).status).toBe(403);
+      expect((await act(o.token, "model.priority.set", { first: "anthropic", second: "openai" })).status).toBe(200);
+      expect(await getModelPriority(0)).toEqual(["anthropic", "openai"]);
+      const hist = await world.db.query<{ new_value: string }>("SELECT new_value FROM config_history WHERE key = 'setting:llm_priority' ORDER BY id");
+      expect(hist.rows.map((h) => h.new_value)).toEqual(['["anthropic","openai"]']);
+      // A provider that disappears from the environment drops out of the order.
+      expect(resolvePriority(["xai", "anthropic", "anthropic", "nonsense"])).toEqual(["anthropic"]);
+
+      const calls: string[] = [];
+      const stub = (id: string, mode: "ok" | "fail_first" | "fail_mid"): LlmProvider => ({
+        id,
+        simulated: false,
+        async *streamChat() {
+          calls.push(id);
+          if (mode === "fail_first") throw new ProviderError(id, "unavailable");
+          yield { type: "delta", text: `from ${id}.` };
+          if (mode === "fail_mid") throw new ProviderError(id, "unavailable");
+          yield { type: "usage", records: [{ provider: id, unit: "llm_output_tokens", quantity: 3 }] };
+        },
+      });
+      const req = { system: "s", messages: [], maxOutputTokens: 10, signal: new AbortController().signal };
+      const collect = async (llm: LlmProvider) => {
+        const out: string[] = [];
+        for await (const ev of llm.streamChat(req)) out.push(ev.type === "delta" ? ev.text : `usage:${ev.records[0]!.provider}`);
+        return out;
+      };
+      // First provider fails before any text: the second answers, and usage carries the second provider's id.
+      expect(await collect(new RoutedLlm("openai", { anthropic: stub("anthropic", "fail_first"), openai: stub("openai", "ok") }))).toEqual(["from openai.", "usage:openai"]);
+      expect(calls).toEqual(["anthropic", "openai"]);
+      // A failure after text has started is not retried on another model (no second, different answer).
+      calls.length = 0;
+      await expect(collect(new RoutedLlm("openai", { anthropic: stub("anthropic", "fail_mid"), openai: stub("openai", "ok") }))).rejects.toThrow();
+      expect(calls).toEqual(["anthropic"]);
+    } finally {
+      await world.db.query("DELETE FROM app_settings");
+      resetModelPriority();
+      reconfigure({});
+    }
   });
   it("lets only a human reviewer approve directory entries, countries and articles", async () => {
     const o = await signIn("owner@example.org");

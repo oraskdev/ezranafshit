@@ -97,7 +97,7 @@ export function ActionForm({ action, fields, submit, compact = false }: { action
             <input id={id("re-pass")} type="password" dir="ltr" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="reauth-password" />
           </div>
           <div>
-            <label htmlFor={id("re-code")}>קוד אימות</label>
+            <label htmlFor={id("re-code")}>קוד אימות (להשאיר ריק אם האימות הדו-שלבי כבוי)</label>
             <input id={id("re-code")} type="text" inputMode="numeric" dir="ltr" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} data-testid="reauth-code" />
           </div>
         </div>

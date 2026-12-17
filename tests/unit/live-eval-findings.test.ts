@@ -48,7 +48,11 @@ describe("prompt v2: explicit reply language", () => {
     const p = buildSystemPrompt({ channel: "text", style: "listening", safetyState: 0, locale: "he", messageLanguage: null });
     expect(p).toContain("follow the user's own mix of languages");
   });
-  it("is registered as version 2", () => {
-    expect(promptFingerprint().version).toBe(2);
+  it("is registered as a new version, and the voice channel asks for a short first sentence and one gender", () => {
+    expect(promptFingerprint().version).toBe(3);
+    const p = buildSystemPrompt({ channel: "voice", style: "listening", safetyState: 0, locale: "he", selfGender: "f" });
+    expect(p).toContain("very short first sentence");
+    expect(p).toContain("feminine grammatical gender");
+    expect(p).toContain("Never write slashed gender forms");
   });
 });

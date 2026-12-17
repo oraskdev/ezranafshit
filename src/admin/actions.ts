@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FLAG_KEYS, invalidateFlagCache } from "@/config/flags";
+import { LLM_IDS, LLM_PRIORITY_KEY, configuredLlms, invalidateModelPriority, type LlmId } from "@/config/routing";
 import { getPack } from "@/countries";
 import { ARTICLE_TRANSITIONS, setArticleStatus, type ArticleStatus } from "@/content/articles";
 import { promptFingerprint } from "@/conversation/prompts";
@@ -19,6 +20,7 @@ const money = z.number().int().min(0).max(1_000_000_000_00);
 
 export const ACTIONS = {
   "flag.set": { permission: "manage_flags", schema: z.object({ key: z.enum(FLAG_KEYS), enabled: z.boolean() }) },
+  "model.priority.set": { permission: "manage_flags", schema: z.object({ first: z.enum(LLM_IDS), second: z.enum([...LLM_IDS, "none"]).default("none"), third: z.enum([...LLM_IDS, "none"]).default("none") }) },
   "budget.set": { permission: "manage_budget", schema: z.object({ month: date, provider: z.string().min(1).max(40).default("*"), capUsd: z.number().min(0).max(1_000_000) }) },
   "price.add": {
     permission: "manage_budget",
@@ -68,6 +70,21 @@ export async function runAction(name: ActionName, input: unknown, who: AdminIden
       invalidateFlagCache();
       await log(d.key, { enabled: d.enabled });
       return { key: d.key, enabled: d.enabled };
+    }
+    case "model.priority.set": {
+      const d = parsed.data as z.infer<(typeof ACTIONS)["model.priority.set"]["schema"]>;
+      const order = [d.first, d.second, d.third].filter((v): v is LlmId => v !== "none");
+      if (new Set(order).size !== order.length) throw new ActionError("duplicate_provider");
+      const configured = configuredLlms();
+      // Only providers that have a key and a model can be chosen. Simulation is never selectable.
+      if (order.some((id) => !configured.includes(id))) throw new ActionError("provider_not_configured");
+      const prev = await db.query<{ value: unknown }>("SELECT value FROM app_settings WHERE key = $1", [LLM_PRIORITY_KEY]);
+      await db.query("INSERT INTO app_settings (key, value, updated_by) VALUES ($1,$2::jsonb,$3) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()", [LLM_PRIORITY_KEY, JSON.stringify(order), who.email]);
+      await db.query("INSERT INTO config_history (key, old_value, new_value, changed_by) VALUES ($1,$2,$3,$4)", [`setting:${LLM_PRIORITY_KEY}`, prev.rows[0] ? JSON.stringify(prev.rows[0].value) : null, JSON.stringify(order), who.email]);
+      invalidateModelPriority();
+      invalidateBudgetCache();
+      await log(LLM_PRIORITY_KEY, { order: order.join(">") });
+      return { order };
     }
     case "budget.set": {
       const d = parsed.data as z.infer<(typeof ACTIONS)["budget.set"]["schema"]>;

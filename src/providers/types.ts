@@ -60,6 +60,16 @@ export interface TtsProvider {
   id: string;
   simulated: boolean;
   synthesize(input: { text: string; voice: VoiceId; speed: number; locale: string; signal: AbortSignal }): Promise<TtsResult>;
+  /**
+   * Optional low-latency path: raw 16-bit little-endian mono PCM at `sampleRate`, yielded while the
+   * provider is still synthesising, so playback can start before the sentence is complete.
+   */
+  synthesizeStream?(input: { text: string; voice: VoiceId; speed: number; locale: string; signal: AbortSignal }): Promise<TtsStream>;
+}
+export interface TtsStream {
+  sampleRate: number;
+  chunks: AsyncIterable<Uint8Array>;
+  usage: UsageRecord[];
 }
 
 export interface SafetyVerdict {

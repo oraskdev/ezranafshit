@@ -50,23 +50,48 @@ describe("translation catalogs", () => {
 
 describe("resource-centre drafts", () => {
   const articles = loadArticles();
-  it("has one substantive Hebrew draft per required topic", () => {
-    expect(articles.filter((a) => a.locale === "he").map((a) => a.slug).sort()).toEqual([...TOPICS].sort());
+  const slugsOf = (locale: string) => articles.filter((a) => a.locale === locale).map((a) => a.slug);
+  it("has a substantive, sourced draft for every required topic in Hebrew, and for every listed article in any language", () => {
+    for (const topic of TOPICS) expect(slugsOf("he"), topic).toContain(topic);
+    expect(articles.length).toBeGreaterThanOrEqual(TOPICS.length);
     for (const a of articles) {
-      expect(a.body.split(/\s+/).length, a.slug).toBeGreaterThan(450);
-      expect(a.sources.length, a.slug).toBeGreaterThanOrEqual(3);
-      for (const s of a.sources) expect(s.url).toMatch(/^https:\/\//);
-      expect(a.revisedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const id = `${a.locale}/${a.slug}`;
+      expect(["he", "en", "ar", "ru"], id).toContain(a.locale);
+      expect(a.slug, id).toMatch(/^[a-z0-9-]{1,60}$/);
+      expect(a.body.split(/\s+/).length, id).toBeGreaterThan(450);
+      expect(a.sources.length, id).toBeGreaterThanOrEqual(3);
+      for (const s of a.sources) expect(s.url, id).toMatch(/^https:\/\//);
+      expect(a.revisedAt, id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(a.title.length, id).toBeGreaterThan(5);
+      expect(a.summary.length, id).toBeGreaterThan(40);
+    }
+    // No two files claim the same address.
+    const ids = articles.map((a) => `${a.locale}/${a.slug}`);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it("offers a translation only of an article that exists in Hebrew, in the reader's own script", () => {
+    const script: Record<string, RegExp> = { he: /[\u05D0-\u05EA]/g, ar: /[\u0621-\u064A]/g, ru: /[\u0430-\u044F\u0451]/gi, en: /[a-z]/gi };
+    for (const a of articles) {
+      const id = `${a.locale}/${a.slug}`;
+      expect(slugsOf("he"), id).toContain(a.slug);
+      const letters = (a.body.match(/\p{L}/gu) ?? []).length;
+      expect((a.body.match(script[a.locale]!) ?? []).length / letters, id).toBeGreaterThan(0.8);
     }
   });
   it("keeps every draft unreviewed, unattributed to invented people, and free of phone numbers", () => {
     for (const a of articles) {
-      expect(a.status, a.slug).toBe("draft");
-      expect(a.reviewer).toBeNull();
-      expect(extractPhoneLike(a.body), a.slug).toEqual([]);
-      expect(a.body).not.toMatch(/<[a-z!/]/i);
-      expect(a.body).toContain("](/help)");
-      for (const rel of a.related) expect(TOPICS).toContain(rel);
+      const id = `${a.locale}/${a.slug}`;
+      expect(a.status, id).toBe("draft");
+      expect(a.reviewer, id).toBeNull();
+      expect(extractPhoneLike(a.body), id).toEqual([]);
+      expect(a.body, id).not.toMatch(/<[a-z!/]/i);
+      expect(a.body, id).toContain("](/help)");
+      // Related articles and internal links stay inside the same language and point at real articles.
+      for (const rel of a.related) expect(slugsOf(a.locale), `${id} -> ${rel}`).toContain(rel);
+      for (const m of a.body.matchAll(/\]\(\/resources\/([a-z]{2})\/([a-z0-9-]+)\)/g)) {
+        expect(m[1], `${id} link`).toBe(a.locale);
+        expect(slugsOf(a.locale), `${id} -> ${m[2]}`).toContain(m[2]);
+      }
     }
   });
   it("only publishes published articles in production and never withdrawn ones", () => {

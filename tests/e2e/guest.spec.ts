@@ -17,14 +17,19 @@ test.describe("guest conversation", () => {
     // Text -> voice in the same session (context kept), driven through the test seam.
     await page.getByTestId("switch-voice").click();
     await expect(page.getByTestId("voice-state")).toHaveAttribute("data-state", "listening");
+    // A call is a black screen with a talking mouth and a red hang-up button: no transcript, no text box.
+    await expect(page.getByTestId("call-hangup")).toBeVisible();
+    await expect(page.getByTestId("conversation-log")).toHaveCount(0);
+    await expect(page.getByTestId("composer-input")).toHaveCount(0);
     await page.evaluate(() => window.__hfyTestVoice!.say("זה בעיקר בערבים"));
-    await expect(page.getByTestId("voice-heard")).toContainText("זה בעיקר בערבים");
+    await expect.poll(() => page.evaluate(() => window.__hfyTestVoice!.lastHeard())).toContain("זה בעיקר בערבים");
     await expect.poll(() => page.evaluate(() => window.__hfyTestVoice!.audioPlayed())).toBeGreaterThan(0);
-    await expect(page.getByTestId("conversation-log")).toContainText(CANARY); // earlier text is still there
+    await expect(page.locator("body")).not.toContainText("זה בעיקר בערבים"); // what was said in the call is never shown
 
     // Voice -> text.
     await page.getByTestId("switch-text").click();
     await expect(page.getByTestId("conversation")).toHaveAttribute("data-mode", "text");
+    await expect(page.getByTestId("conversation-log")).toContainText(CANARY); // earlier text is still there
     await say(page, "תודה שהקשבת");
 
     // Nothing private in any browser storage or cache.
@@ -169,7 +174,17 @@ test.describe("voice", () => {
 
     // Saying "stop" ends speech immediately with a short acknowledgement and no generated reply.
     await page.evaluate(() => window.__hfyTestVoice!.say("עצור"));
-    await expect(page.getByTestId("conversation-log")).toContainText("אני כאן אם יתחשק להמשיך");
+    await expect.poll(() => page.evaluate(() => window.__hfyTestVoice!.lastSpoken())).toContain("אני כאן אם יתחשק להמשיך");
+
+    // The help list opens inside the call, with dialer links, without leaving it.
+    await page.getByTestId("call-help").click();
+    await expect(page.getByTestId("help-panel").locator('a[href^="tel:"]').first()).toBeVisible();
+
+    // The red button ends the call and returns to the site's home screen.
+    await page.getByTestId("call-hangup").click();
+    await expect(page.getByTestId("gate-start")).toBeVisible();
+    await expect(page.getByTestId("call-hangup")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
     await ctx.close();
   });
 

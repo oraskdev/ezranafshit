@@ -36,12 +36,12 @@ export async function seedReference(db: Db): Promise<void> {
 export async function seedPrices(db: Db): Promise<number> {
   const file = "config/pricing-seed.json";
   if (!existsSync(file)) return 0;
-  const seed = JSON.parse(readFileSync(file, "utf8")) as { source: string; checkedOn: string; prices: { provider: string; unit: string; usdPerMillion: number }[] };
+  const seed = JSON.parse(readFileSync(file, "utf8")) as { source: string; checkedOn: string; prices: { provider: string; unit: string; usdPerMillion: number; source?: string }[] };
   let added = 0;
   for (const p of seed.prices) {
     const existing = await db.query("SELECT 1 FROM pricing_versions WHERE provider = $1 AND unit = $2 LIMIT 1", [p.provider, p.unit]);
     if (existing.rows.length > 0) continue;
-    await db.query("INSERT INTO pricing_versions (provider, unit, price_micro_usd, per_units, effective_from, source_url, status, created_by) VALUES ($1,$2,$3,1000000,$4::date,$5,'estimate','pricing-seed')", [p.provider, p.unit, Math.round(p.usdPerMillion * 1_000_000), seed.checkedOn, seed.source]);
+    await db.query("INSERT INTO pricing_versions (provider, unit, price_micro_usd, per_units, effective_from, source_url, status, created_by) VALUES ($1,$2,$3,1000000,$4::date,$5,'estimate','pricing-seed')", [p.provider, p.unit, Math.round(p.usdPerMillion * 1_000_000), seed.checkedOn, p.source ?? seed.source]);
     added++;
   }
   return added;
@@ -52,7 +52,7 @@ export async function seedPrices(db: Db): Promise<number> {
  * empty and both ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD are set in the service environment.
  * The authenticator key is shown in the browser at the first sign-in. Remove both variables afterwards.
  */
-export async function bootstrapOwner(db: Db, env: NodeJS.ProcessEnv = process.env): Promise<string> {
+export async function bootstrapOwner(db: Db, env: Record<string, string | undefined> = process.env): Promise<string> {
   const email = env.ADMIN_BOOTSTRAP_EMAIL;
   const password = env.ADMIN_BOOTSTRAP_PASSWORD;
   if (!email || !password) return "owner bootstrap: not requested";

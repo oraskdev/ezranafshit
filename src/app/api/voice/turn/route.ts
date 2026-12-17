@@ -62,6 +62,7 @@ export async function POST(req: Request) {
   const dims = { country: session.country, language: session.locale, channel: "voice" as const, simulated: providers.llm.simulated };
   // Test and local-demo hook: only the fake transcriber reads this field.
   const hintField = form.get("fakeTranscript");
+  const wantsPcm = form.get("pcm") === "1";
   const hint = providers.stt.simulated && typeof hintField === "string" ? hintField.slice(0, 4000) : undefined;
 
   return ndjsonStream(async (send, signal) => {
@@ -94,25 +95,73 @@ export async function POST(req: Request) {
       const gen = runTurn({ session, context, userText: transcript, channel: "voice", signal, budget, memoryFacts, allowedPhones, generationDisabled });
       let audioIndex = 0;
       let firstAudioAt = 0;
-      const speak = async (text: string) => {
-        if (!text.trim() || signal.aborted) return;
-        try {
-          const tts = await providers.tts.synthesize({ text, voice: session.voice, speed: session.speed, locale: session.locale, signal });
-          void recordUsage(tts.usage, providers.tts.simulated);
-          // Halt queued audio if the turn was interrupted while synthesising.
-          if (signal.aborted || !(await stillCurrent())) return;
-          if (!firstAudioAt) {
-            firstAudioAt = Date.now();
-            void recordLatency("voice_first_audio", firstAudioAt - started, providers.tts.simulated);
-          }
-          emit({ type: "audio", index: audioIndex++, mime: tts.mime, data: tts.audio.toString("base64"), text });
-        } catch {
-          if (!signal.aborted) emit({ type: "tts_failed", text });
+      const markFirstAudio = () => {
+        if (firstAudioAt) return;
+        firstAudioAt = Date.now();
+        void recordLatency("voice_first_audio", firstAudioAt - started, providers.tts.simulated);
+      };
+      /**
+       * Synthesis of every sentence starts the moment the sentence passes the output screen, so sentences
+       * are prepared in parallel. Audio is still emitted strictly in sentence order through `chain`.
+       * A client that can play raw PCM gets it as it is produced (first sound well before the sentence is
+       * fully synthesised); other clients get one complete clip per sentence.
+       */
+      let chain: Promise<void> = Promise.resolve();
+      const speak = (text: string): Promise<void> => {
+        if (!text.trim() || signal.aborted) return chain;
+        if (wantsPcm && providers.tts.synthesizeStream) {
+          const pending = providers.tts.synthesizeStream({ text, voice: session.voice, speed: session.speed, locale: session.locale, signal });
+          pending.catch(() => undefined);
+          chain = chain.then(async () => {
+            try {
+              const stream = await pending;
+              void recordUsage(stream.usage, providers.tts.simulated);
+              if (signal.aborted || !(await stillCurrent())) return;
+              const index = audioIndex++;
+              let carry: Uint8Array | null = null;
+              let sent = 0;
+              for await (const part of stream.chunks) {
+                if (signal.aborted) return;
+                // Keep 16-bit samples whole: an odd trailing byte waits for the next chunk.
+                let bytes: Uint8Array = carry ? Buffer.concat([carry, part]) : part;
+                carry = null;
+                if (bytes.length % 2 === 1) {
+                  carry = bytes.subarray(bytes.length - 1);
+                  bytes = bytes.subarray(0, bytes.length - 1);
+                }
+                if (bytes.length === 0) continue;
+                markFirstAudio();
+                emit({ type: "audio_chunk", index, rate: stream.sampleRate, data: Buffer.from(bytes).toString("base64"), ...(sent === 0 ? { text } : {}) });
+                sent += bytes.length;
+              }
+              if (sent > 0) emit({ type: "audio_end", index });
+              else emit({ type: "tts_failed", text });
+            } catch {
+              if (!signal.aborted) emit({ type: "tts_failed", text });
+            }
+          });
+          return chain;
         }
+        const pending = providers.tts.synthesize({ text, voice: session.voice, speed: session.speed, locale: session.locale, signal });
+        pending.catch(() => undefined);
+        chain = chain.then(async () => {
+          try {
+            const tts = await pending;
+            void recordUsage(tts.usage, providers.tts.simulated);
+            // Halt queued audio if the turn was interrupted while synthesising.
+            if (signal.aborted || !(await stillCurrent())) return;
+            markFirstAudio();
+            emit({ type: "audio", index: audioIndex++, mime: tts.mime, data: tts.audio.toString("base64"), text });
+          } catch {
+            if (!signal.aborted) emit({ type: "tts_failed", text });
+          }
+        });
+        return chain;
       };
       for (;;) {
         const r = await gen.next();
         if (r.done) {
+          await chain;
           void recordMetric("session_seconds", listeningSeconds(session), dims);
           const committed = await commitTurn(session, epoch, turnId);
           if (committed) {
@@ -124,14 +173,12 @@ export async function POST(req: Request) {
         }
         const ev = r.value;
         if (ev.type === "sentence") {
-          await speak(ev.text);
+          void speak(ev.text);
         } else if (ev.type === "final") {
           // Reviewed responses arrive only as a final event: synthesise them here.
-          if (ev.source === "reviewed" && ev.text && !ev.stop) await speak(ev.text);
-          else if (ev.reviewedKey === "output_blocked" && ev.text) {
-            const tail = ev.text.split(/(?<=[.!?])\s+/).slice(-2).join(" ");
-            await speak(tail);
-          }
+          if (ev.source === "reviewed" && ev.text && !ev.stop) void speak(ev.text);
+          else if (ev.reviewedKey === "output_blocked" && ev.appended) void speak(ev.appended);
+          await chain;
           emit({ ...ev });
         } else if (ev.type !== "delta") {
           emit({ ...ev });

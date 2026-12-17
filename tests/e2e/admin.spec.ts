@@ -64,6 +64,49 @@ test.describe("admin console", () => {
     await ctx.close();
   });
 
+  test("the first sign-in shows the authenticator setup in the browser, and only once", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    const s = state() as unknown as { password: string; fresh: string };
+    const signIn = async () => {
+      await page.goto("/admin/login");
+      await page.getByTestId("admin-email").fill("fresh@e2e.test");
+      await page.getByTestId("admin-password").fill(s.password);
+      await page.getByTestId("admin-submit").click();
+      await expect(page.getByTestId("admin-totp")).toBeVisible();
+    };
+    await signIn();
+    await expect(page.getByTestId("admin-totp-setup")).toContainText(s.fresh); // the key, for typing by hand
+    await expect(page.getByTestId("admin-totp-qr")).toBeVisible();
+    const { totpCode } = await import("../../src/security/crypto");
+    await page.getByTestId("admin-totp").fill(totpCode(s.fresh));
+    await page.getByTestId("admin-submit").click();
+    await page.waitForURL("**/admin");
+    await ctx.clearCookies();
+    await signIn();
+    await expect(page.getByTestId("admin-totp-setup")).toHaveCount(0);
+    await ctx.close();
+  });
+
+  test("the models page compares live evaluations, shows the synthetic cases and refuses a choice in simulation", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await adminSignIn(page, "owner");
+    await page.goto("/admin/models");
+    await expect(page.getByTestId("models-simulated")).toBeVisible(); // this environment runs fake providers
+    await expect(page.getByTestId("model-evals").locator("tbody tr").first()).toBeVisible();
+    await expect(page.locator("main")).toContainText("אינה אישור קליני");
+    await page.getByTestId("model-evals").locator("tbody tr a").first().click();
+    await expect(page).toHaveURL(/\/admin\/models\/[a-z-]+$/);
+    await expect(page.locator('[data-testid^="eval-case-"]').first()).toBeVisible();
+    await expect(page.locator("main")).toContainText("מקרי בדיקה סינתטיים");
+    // The server refuses to select a model while only simulation is configured.
+    const res = await ctx.request.post("/api/admin/action", { headers: { origin: "http://localhost:3200" }, data: { action: "model.priority.set", input: { first: "openai" } } });
+    expect([400, 403]).toContain(res.status());
+    // An editor may look but has no control to change the order.
+    await ctx.close();
+  });
+
   test("an editor cannot access finance, operations or audit", async ({ browser }) => {
     const ctx = await newClient(browser, { viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();

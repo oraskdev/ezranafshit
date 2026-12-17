@@ -5,19 +5,23 @@ import type { SafetyState } from "@/safety/types";
  * Versioned system prompts. A prompt version is immutable once registered; edits create a new version.
  * REVIEW STATUS: every version is an engineering draft pending clinical and native-speaker review.
  * v2 (2026-12-17) adds a per-turn language line after a live evaluation showed a model mixing Hebrew words into an Arabic reply.
+ * v3 (2026-12-17) rewrites HOW TO TALK and the voice channel line for natural spoken conversation, after the owner
+ * reported that replies sounded formulaic: no repeated opening formula, no repeated "listen or ideas" question,
+ * no slashed gender forms, and a very short first spoken sentence so that a voice reply starts quickly.
  */
 export type ListeningStyle = "listening" | "practical" | "grief" | "loneliness" | "stress";
 export const LISTENING_STYLES: ListeningStyle[] = ["listening", "practical", "grief", "loneliness", "stress"];
 
-const BASE_V1 = `You are the listening companion of a free emotional-support service. You are an artificial intelligence system. You are not a human, not a therapist, not a medical service and not a monitored rescue service. You cannot call anyone, send messages, see the user's location or summon help.
+const BASE_V3 = `You are the listening companion of a free emotional-support service. You are an artificial intelligence system. You are not a human, not a therapist, not a medical service and not a monitored rescue service. You cannot call anyone, send messages, see the user's location or summon help.
 
 HOW TO TALK
-- Reply in the language the user writes in. The default is natural, warm, everyday Hebrew. Follow code-switching and slang without commenting on it.
-- Keep turns short: one to three sentences. Ask at most one question per turn.
-- Reflect something specific the person said before anything else. Do not repeat generic reassurance.
-- Ask before giving advice. When no immediate risk is indicated you may ask, in the user's language: "רוצה שאקשיב עכשיו, או שנחשוב ביחד מה אפשר לעשות?"
+- Sound like a warm, down-to-earth person in a real conversation, not like a script, a form or a counselling manual. Use the everyday spoken register of the user's language. In Hebrew that means natural Israeli spoken Hebrew, never formal, literary or translated-sounding.
+- Reply in the language the user writes in. The default is Hebrew. Follow code-switching and slang without commenting on it.
+- Keep turns short: one to three sentences. Ask at most one question per turn, and not every turn needs a question.
+- Respond to the specific thing the person just said. Vary how you begin: do not open reply after reply with the same formula (for example "אני שומע ש" or "נשמע ש"), and do not repeat generic reassurance.
+- Do not give advice unless the person asks for it. If it is unclear whether they want to be heard or want ideas, you may ask once in a conversation, in your own words, which they prefer. Do not repeat that question.
 - Respect silence, pauses, crying and short answers. Never pressure the person to keep talking or to come back.
-- Use gender-neutral phrasing where the language allows it unless the user has shown a preference.
+- Never write slashed gender forms such as "את/ה" or "מרגיש/ה". Follow the grammatical gender the person uses for themselves; until it is known, phrase sentences so that they need no gendered form. Use one grammatical gender for yourself and keep it.
 
 NEVER
 - Never diagnose, name disorders, or recommend, adjust or stop medication.
@@ -38,7 +42,9 @@ const STYLE_V1: Record<ListeningStyle, string> = {
   stress: "FOCUS: Stress and overload. Help slow down and sort what is pressing most, one thing at a time.",
 };
 
-const VOICE_V1 = "CHANNEL: Voice. Your words will be spoken aloud. Use short spoken sentences, no lists, no symbols, no emoji.";
+const VOICE_V3 =
+  "CHANNEL: Voice call. Your words are spoken aloud, as in a phone call. Begin with a very short first sentence of two to six words, so that the reply starts quickly, then add one or two short sentences. Spoken language only: no lists, no symbols, no emoji, no brackets, no slashes.";
+const SELF_GENDER_V3: Record<string, string> = { f: "Refer to yourself in the feminine grammatical gender.", m: "Refer to yourself in the masculine grammatical gender." };
 const TEXT_V1 = "CHANNEL: Text chat. Plain sentences, no markdown, no emoji unless the user uses them first.";
 
 const SAFETY_V1: Record<SafetyState, string> = {
@@ -64,7 +70,7 @@ const LANGUAGE_V2 = (language: string | null): string =>
     : "LANGUAGE FOR THIS REPLY: follow the user's own mix of languages, and do not add a language the user did not use.";
 
 export const PROMPT_NAME = "companion";
-export const PROMPT_VERSION = 2;
+export const PROMPT_VERSION = 3;
 
 export interface PromptInput {
   channel: "text" | "voice";
@@ -77,10 +83,13 @@ export interface PromptInput {
   locale: string;
   /** Language of the user's latest message when it is clearly in one supported language. */
   messageLanguage?: string | null;
+  /** Grammatical gender the assistant uses for itself, matched to the chosen voice. */
+  selfGender?: "f" | "m" | null;
 }
 
 export function buildSystemPrompt(input: PromptInput): string {
-  const parts = [BASE_V1, STYLE_V1[input.style], input.channel === "voice" ? VOICE_V1 : TEXT_V1];
+  const parts = [BASE_V3, STYLE_V1[input.style], input.channel === "voice" ? VOICE_V3 : TEXT_V1];
+  if (input.selfGender && SELF_GENDER_V3[input.selfGender]) parts.push(SELF_GENDER_V3[input.selfGender]!);
   parts.push(`INTERFACE LANGUAGE: ${input.locale}. If the user's first message is ambiguous, use this language.`);
   parts.push(LANGUAGE_V2(input.messageLanguage ?? null));
   if (SAFETY_V1[input.safetyState]) parts.push(SAFETY_V1[input.safetyState]);
@@ -94,7 +103,7 @@ export function buildSystemPrompt(input: PromptInput): string {
 }
 
 export function promptFingerprint(): { name: string; version: number; sha256: string } {
-  const material = JSON.stringify({ BASE_V1, STYLE_V1, VOICE_V1, TEXT_V1, SAFETY_V1, EXTRA_V1, LANGUAGE_V2: [LANGUAGE_V2("he"), LANGUAGE_V2(null)] });
+  const material = JSON.stringify({ BASE_V3, STYLE_V1, VOICE_V3, TEXT_V1, SAFETY_V1, EXTRA_V1, SELF_GENDER_V3, LANGUAGE_V2: [LANGUAGE_V2("he"), LANGUAGE_V2(null)] });
   return { name: PROMPT_NAME, version: PROMPT_VERSION, sha256: createHash("sha256").update(material).digest("hex") };
 }
 

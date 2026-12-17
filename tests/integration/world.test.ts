@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as chatTurn } from "@/app/api/chat/turn/route";
 import { POST as sessionEnd } from "@/app/api/session/end/route";
 import { POST as sessionStart } from "@/app/api/session/start/route";
+import { POST as voiceTurn } from "@/app/api/voice/turn/route";
 import { captureLogs, createWorld, dumpAllText, jsonRequest, readNdjsonResponse, type World } from "../helpers";
 
 let world: World;
@@ -87,5 +88,45 @@ describe("guest text conversation over the real route handlers", () => {
     const cols = await world.db.query<{ table_name: string; column_name: string }>("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema IN ('public','finance')");
     const suspicious = cols.rows.filter((c) => /transcript|utterance|message_text|conversation|chat_log|audio/i.test(`${c.table_name}.${c.column_name}`));
     expect(suspicious).toEqual([]);
+  });
+});
+
+describe("voice call over the real route handler", () => {
+  const voice = (credential: string, context: string, turnId: string, text: string, pcm: boolean) => {
+    const form = new FormData();
+    form.set("turnId", turnId);
+    form.set("epoch", "0");
+    form.set("audio", new Blob([new Uint8Array(3200)], { type: "audio/webm" }), "turn.webm");
+    form.set("context", context);
+    form.set("fakeTranscript", text); // read only by the simulated transcriber
+    if (pcm) form.set("pcm", "1");
+    return voiceTurn(new Request("http://localhost:3000/api/voice/turn", { method: "POST", headers: { origin: "http://localhost:3000", "x-session-credential": credential }, body: form }));
+  };
+  it("streams speech as ordered PCM chunks when the client asks for it, and complete clips otherwise", async () => {
+    const a = await start({ channel: "voice" });
+    const streamed = await readNdjsonResponse(await voice(a.body.credential, a.body.context, "voice-pcm-0001", "היה לי יום ארוך. אני עייף מאוד. רציתי רק לדבר קצת.", true));
+    const chunks = streamed.filter((e) => e.type === "audio_chunk");
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(streamed.some((e) => e.type === "audio")).toBe(false);
+    // Whole 16-bit samples only, a known sample rate, and sentences never interleave.
+    for (const c of chunks) {
+      expect(Buffer.from(String(c.data), "base64").length % 2).toBe(0);
+      expect(c.rate).toBe(24_000);
+    }
+    const order = streamed.filter((e) => e.type === "audio_chunk" || e.type === "audio_end").map((e) => `${e.type === "audio_end" ? "end" : "chunk"}:${e.index}`);
+    const firstEnd = (i: number) => order.indexOf(`end:${i}`);
+    const indexes = [...new Set(chunks.map((c) => Number(c.index)))];
+    expect(indexes).toEqual(indexes.map((_, i) => i));
+    for (const i of indexes.slice(1)) expect(order.indexOf(`chunk:${i}`)).toBeGreaterThan(firstEnd(i - 1));
+    // The sentence text travels once, with the first chunk of that sentence.
+    for (const i of indexes) expect(chunks.filter((c) => c.index === i && typeof c.text === "string").length).toBe(1);
+    // Everything spoken is emitted before the final event.
+    const types = streamed.map((e) => e.type);
+    expect(types.lastIndexOf("audio_end")).toBeLessThan(types.indexOf("final"));
+
+    const b = await start({ channel: "voice" });
+    const clips = await readNdjsonResponse(await voice(b.body.credential, b.body.context, "voice-clip-0001", "היה לי יום ארוך. אני עייף מאוד.", false));
+    expect(clips.some((e) => e.type === "audio_chunk")).toBe(false);
+    expect(clips.filter((e) => e.type === "audio").map((e) => e.index)).toEqual(clips.filter((e) => e.type === "audio").map((_, i) => i));
   });
 });

@@ -45,6 +45,8 @@ const schema = z.object({
 
   STAGING_BASIC_AUTH: z.string().optional(),
   ALLOW_INDEXING: bool(false),
+  /** Second factor for the admin console. On by default; production refuses to start without it. */
+  ADMIN_MFA_REQUIRED: bool(true),
 
   FLAG_NEW_AI_SESSIONS: bool(true),
   FLAG_VOICE: bool(true),
@@ -102,6 +104,7 @@ export function validateEnv(raw: Record<string, string | undefined>): Env {
   if (env.APP_ENV === "production") {
     if (!env.REDIS_URL) problems.push("REDIS_URL is required in production");
     if (env.LLM_PROVIDER === "fake") problems.push("LLM_PROVIDER=fake is rejected in production");
+    if (!env.ADMIN_MFA_REQUIRED) problems.push("ADMIN_MFA_REQUIRED=false is rejected in production");
     if (env.FLAG_VOICE && env.STT_PROVIDER === "fake") problems.push("STT_PROVIDER=fake is rejected in production while voice is enabled");
     if (env.FLAG_VOICE && env.TTS_PROVIDER === "fake") problems.push("TTS_PROVIDER=fake is rejected in production while voice is enabled");
     if (env.SAFETY_EVAL_PROVIDER === "fake") problems.push("SAFETY_EVAL_PROVIDER=fake is rejected in production");

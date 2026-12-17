@@ -7,6 +7,7 @@ const ROLE_HE: Record<string, string> = { owner: "בעלים", operations: "תפ
 const NAV: { href: string; label: string; permission: Permission }[] = [
   { href: "/admin", label: "לוח מחוונים", permission: "view_dashboard" },
   { href: "/admin/finance", label: "כספים ותקציב", permission: "view_finance" },
+  { href: "/admin/models", label: "מודלים", permission: "view_dashboard" },
   { href: "/admin/operations", label: "תפעול ומתגים", permission: "manage_flags" },
   { href: "/admin/safety", label: "בטיחות ומאגר סיוע", permission: "review_resources" },
   { href: "/admin/content", label: "תוכן", permission: "review_content" },

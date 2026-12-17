@@ -17,8 +17,9 @@ export default async function globalSetup() {
   const password = "e2e-admin-password-123";
   const owner = await createAdmin("owner@e2e.test", password, "owner", db);
   const editor = await createAdmin("editor@e2e.test", password, "content_reviewer", db);
+  const fresh = await createAdmin("fresh@e2e.test", password, "auditor", db); // never signed in before the setup test
   mkdirSync("test-results", { recursive: true });
-  writeFileSync("test-results/.e2e-state.json", JSON.stringify({ password, owner: owner.totpSecret, editor: editor.totpSecret, totals }));
+  writeFileSync("test-results/.e2e-state.json", JSON.stringify({ password, owner: owner.totpSecret, editor: editor.totpSecret, fresh: fresh.totpSecret, totals }));
   await db.close();
   setDbForTests(undefined);
 }

@@ -28,6 +28,7 @@
     "load": "tsx scripts/load.ts",
     "bench:voice": "tsx scripts/bench-voice.ts",
     "eval:live": "tsx scripts/eval-live.ts",
+    "eval:summary": "tsx scripts/eval-summary.ts",
     "retention": "tsx scripts/retention.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
     "tasks:check": "tsx scripts/tasks-check.ts",

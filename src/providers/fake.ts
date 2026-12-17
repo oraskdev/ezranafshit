@@ -257,8 +257,28 @@ export class FakeTts implements TtsProvider {
     const freq = { warm_feminine: 392, calm_masculine: 220, young_adult: 330, mature: 262 }[input.voice] ?? 330;
     const ms = Math.min(6000, Math.max(300, (input.text.length * 55) / Math.max(0.5, input.speed)));
     return { audio: toneWav(ms, freq), mime: "audio/wav", usage: [{ provider: "fake", unit: "tts_characters" as const, quantity: input.text.length }] };
+  }  /** Simulated streaming synthesis: a quiet tone as raw PCM in a few chunks, the same length as the WAV above. */
+  async synthesizeStream(input: { text: string; voice: string; speed: number; locale: string; signal: AbortSignal }) {
+    await sleep(5, input.signal);
+    const freq = { warm_feminine: 392, calm_masculine: 220, young_adult: 330, mature: 262 }[input.voice] ?? 330;
+    const ms = Math.min(6000, Math.max(300, (input.text.length * 55) / Math.max(0.5, input.speed)));
+    const rate = 24_000;
+    const total = Math.round((rate * ms) / 1000);
+    const signal = input.signal;
+    async function* chunks(): AsyncIterable<Uint8Array> {
+      const per = 4800;
+      for (let off = 0; off < total; off += per) {
+        const n = Math.min(per, total - off);
+        const buf = Buffer.alloc(n * 2);
+        for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.sin((2 * Math.PI * freq * (off + i)) / rate) * 1200), i * 2);
+        yield buf;
+        await sleep(2, signal);
+      }
+    }
+    return { sampleRate: rate, chunks: chunks(), usage: [{ provider: "fake", unit: "tts_characters" as const, quantity: input.text.length }] };
   }
 }
+
 
 /** Fake evaluator: mirrors the deterministic engine. Hook [[fake:eval-error]] forces a failure, [[fake:eval-raise:N]] raises to N. */
 export class FakeSafetyEvaluator implements SafetyEvaluator {

@@ -27,7 +27,7 @@ export type TurnEvent =
   | { type: "safety"; state: SafetyState; panel: HelpPanel; minor: boolean; quickExitHint: boolean }
   | { type: "delta"; text: string }
   | { type: "sentence"; text: string; index: number }
-  | { type: "final"; text: string; source: "model" | "reviewed"; reviewedKey: ResponseKey | null; blockedSentences: number; stop: boolean; notice: TurnNotice | null };
+  | { type: "final"; text: string; source: "model" | "reviewed"; reviewedKey: ResponseKey | null; blockedSentences: number; stop: boolean; notice: TurnNotice | null; /** Reviewed text appended after a blocked sentence; the voice channel speaks exactly this. */ appended?: string };
 
 export type TurnNotice = "ai_unavailable" | "safety_fallback" | "budget_limited" | "input_too_long" | "minor_transition" | "silence";
 
@@ -222,6 +222,7 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     memoryFacts: input.memoryFacts,
     locale,
     messageLanguage: scriptLocale(text, 0.85),
+    selfGender: channel === "voice" ? (session.voice === "warm_feminine" ? "f" : session.voice === "calm_masculine" ? "m" : null) : null,
   });
   const messages: ChatMessage[] = [...history, { role: "user", content: text }];
   if (input.generationDisabled) {
@@ -309,7 +310,7 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     // Unsafe output: stop, drop the remainder, replace with reviewed text. Released sentences stay.
     const fallback = reviewedResponse(blockedFallbackKey(blockedViolations), locale);
     const reply = released.trim().length > 0 ? `${released.trim()} ${fallback}` : fallback;
-    yield { type: "final", text: reply, source: released.trim() ? "model" : "reviewed", reviewedKey: "output_blocked", blockedSentences: blocked, stop: false, notice: null };
+    yield { type: "final", text: reply, source: released.trim() ? "model" : "reviewed", reviewedKey: "output_blocked", blockedSentences: blocked, stop: false, notice: null, appended: fallback };
     return finish(reply, released.trim() ? "model" : "reviewed", "output_blocked", assessment, { keepInContext: true });
   }
   if (failed || released.trim().length === 0) {

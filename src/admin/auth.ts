@@ -1,3 +1,4 @@
+import { getEnv } from "@/config/env";
 import { getDb, type Queryable } from "@/db";
 import { decryptField, encryptField, hashPassword, hashToken, newTotpSecret, randomToken, verifyPassword, verifyTotp } from "@/security/crypto";
 import { brand } from "@/config/brand";
@@ -67,6 +68,11 @@ function otpauthUrl(email: string, secret: string): string {
   return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(brand.nameEn)}&digits=6&period=30`;
 }
 
+/** False only where the operator set ADMIN_MFA_REQUIRED=false. Production refuses to start in that state. */
+export function adminMfaRequired(): boolean {
+  return getEnv().ADMIN_MFA_REQUIRED;
+}
+
 export interface TotpEnrollment {
   secret: string;
   otpauthUrl: string;
@@ -96,7 +102,7 @@ export type LoginFailure = "invalid_credentials" | "locked" | "disabled";
  * `enroll` is set only until the first successful code: the authenticator key is shown in the browser
  * after a correct password, so it never has to travel by e-mail, chat or a terminal.
  */
-export async function adminLogin(email: string, password: string, q?: Queryable): Promise<{ ok: true; token: string; expiresAt: Date; enroll: TotpEnrollment | null } | { ok: false; reason: LoginFailure }> {
+export async function adminLogin(email: string, password: string, q?: Queryable): Promise<{ ok: true; token: string; expiresAt: Date; enroll: TotpEnrollment | null; mfaPending: boolean } | { ok: false; reason: LoginFailure }> {
   const db = q ?? (await getDb());
   const norm = email.trim().toLowerCase();
   const r = await db.query<{ id: string; password_hash: string; status: string; failed_attempts: number; locked_until: string | null; role: Role; totp_confirmed: boolean; totp_secret_enc: string | null }>(
@@ -118,6 +124,13 @@ export async function adminLogin(email: string, password: string, q?: Queryable)
   }
   const token = randomToken(32);
   const expiresAt = new Date(Date.now() + ADMIN_SESSION_HOURS * 3_600_000);
+  if (!adminMfaRequired()) {
+    // The operator switched the second factor off for this environment: the password alone signs in.
+    await db.query("INSERT INTO admin_sessions (admin_id, token_hash, expires_at, mfa_passed, reauth_at) VALUES ($1,$2,$3,true,now())", [user.id, hashToken(token), expiresAt.toISOString()]);
+    await db.query("UPDATE admin_users SET failed_attempts = 0, locked_until = NULL, last_login_at = now() WHERE id = $1", [user.id]);
+    await audit({ actor: norm, actorRole: user.role, action: "admin.login", detail: { second_factor: false } }, db);
+    return { ok: true, token, expiresAt, enroll: null, mfaPending: false };
+  }
   await db.query("INSERT INTO admin_sessions (admin_id, token_hash, expires_at) VALUES ($1,$2,$3)", [user.id, hashToken(token), expiresAt.toISOString()]);
   let enroll: TotpEnrollment | null = null;
   if (!user.totp_confirmed && user.totp_secret_enc) {
@@ -125,7 +138,7 @@ export async function adminLogin(email: string, password: string, q?: Queryable)
     enroll = { secret, otpauthUrl: otpauthUrl(norm, secret) };
     await audit({ actor: norm, actorRole: user.role, action: "admin.totp_setup_shown" }, db);
   }
-  return { ok: true, token, expiresAt, enroll };
+  return { ok: true, token, expiresAt, enroll, mfaPending: true };
 }
 
 async function totpSecretFor(db: Queryable, adminId: string): Promise<{ secret: string; email: string; role: Role } | null> {
@@ -176,9 +189,10 @@ export async function adminFromToken(token: string | null | undefined, q?: Query
 export async function adminReauth(identity: AdminIdentity, password: string, code: string, q?: Queryable): Promise<boolean> {
   const db = q ?? (await getDb());
   const r = await db.query<{ password_hash: string }>("SELECT password_hash FROM admin_users WHERE id = $1", [identity.id]);
-  const t = await totpSecretFor(db, identity.id);
-  if (!r.rows[0] || !t) return false;
-  if (!(await verifyPassword(password, r.rows[0].password_hash)) || !verifyTotp(t.secret, code)) {
+  const mfa = adminMfaRequired();
+  const t = mfa ? await totpSecretFor(db, identity.id) : null;
+  if (!r.rows[0] || (mfa && !t)) return false;
+  if (!(await verifyPassword(password, r.rows[0].password_hash)) || (mfa && !verifyTotp(t!.secret, code))) {
     await db.query("UPDATE admin_users SET failed_attempts = failed_attempts + 1, locked_until = CASE WHEN failed_attempts + 1 >= $1::int THEN now() + ($2::text || ' minutes')::interval ELSE locked_until END WHERE id = $3", [MAX_FAILED, String(LOCK_MINUTES), identity.id]);
     await audit({ actor: identity.email, actorRole: identity.role, action: "admin.reauth_failed" }, db);
     return false;

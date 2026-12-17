@@ -34,9 +34,10 @@ export function AdminLogin() {
         if (step === "password") {
           const res = await post("/api/admin/login", { email, password });
           if (res.ok) {
-            const data = (await res.json().catch(() => ({}))) as { enroll?: { secret: string; otpauthUrl: string } | null };
-            setEnroll(data.enroll ?? null);
+            const data = (await res.json().catch(() => ({}))) as { next?: string; enroll?: { secret: string; otpauthUrl: string } | null };
             setPassword("");
+            if (data.next === "done") return window.location.assign("/admin");
+            setEnroll(data.enroll ?? null);
             setStep("totp");
           }
           else setError(res.status === 429 ? "יותר מדי ניסיונות. נסו שוב מאוחר יותר." : "הפרטים אינם נכונים או שהחשבון נעול.");

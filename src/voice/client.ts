@@ -11,7 +11,11 @@ export interface VadOptions {
   /** Speech needed to interrupt playback (barge-in), in ms. */
   bargeInMs: number;
 }
-export const DEFAULT_VAD: VadOptions = { silenceMs: 1200, minSpeechMs: 180, bargeInMs: 280 };
+/**
+ * `silenceMs` is the largest single part of the wait after a person stops talking. 700 ms keeps a call
+ * conversational; a pause longer than that inside a sentence simply becomes two turns.
+ */
+export const DEFAULT_VAD: VadOptions = { silenceMs: 700, minSpeechMs: 180, bargeInMs: 280 };
 
 export type CaptureEvent = { type: "speech_start" } | { type: "utterance"; blob: Blob; mime: string; speechMs: number } | { type: "barge_in" } | { type: "level"; rms: number };
 
@@ -245,6 +249,148 @@ export class PlaybackQueue {
   }
   get playing() {
     return this.active;
+  }
+}
+
+/**
+ * Plays raw 16-bit mono PCM as it arrives, so speech starts before a sentence is fully synthesised.
+ * Chunks are scheduled back to back on one AudioContext. `unlock()` must run inside the tap that starts
+ * the call. Chunks from a stale epoch are never scheduled.
+ */
+export class PcmPlayer {
+  private ctx: AudioContext | null = null;
+  private nextAt = 0;
+  private sources = new Set<AudioBufferSourceNode>();
+  private epoch = 0;
+  private active = false;
+  private idleTimer: number | null = null;
+  constructor(private readonly onState: (playing: boolean) => void) {}
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AC: typeof AudioContext | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state !== "running") void this.ctx.resume().catch(() => undefined);
+    } catch {
+      this.ctx = null;
+    }
+  }
+  /** True when streamed audio can actually be heard; otherwise the caller asks for complete clips. */
+  get ready(): boolean {
+    return this.ctx !== null && this.ctx.state === "running";
+  }
+  setEpoch(e: number) {
+    this.epoch = e;
+  }
+  push(base64: string, rate: number, epoch: number): boolean {
+    const ctx = this.ctx;
+    if (!ctx || epoch !== this.epoch) return false;
+    const bin = atob(base64);
+    const n = bin.length >> 1;
+    if (n === 0) return true;
+    const buffer = ctx.createBuffer(1, n, rate > 0 ? rate : 24_000);
+    const out = buffer.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+      out[i] = (v >= 0x8000 ? v - 0x10000 : v) / 0x8000;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    const at = Math.max(ctx.currentTime + 0.04, this.nextAt);
+    src.start(at);
+    this.nextAt = at + buffer.duration;
+    this.sources.add(src);
+    src.onended = () => {
+      this.sources.delete(src);
+      if (this.sources.size > 0) return;
+      // A short grace period bridges the gap between chunks and between sentences.
+      if (this.idleTimer !== null) window.clearTimeout(this.idleTimer);
+      this.idleTimer = window.setTimeout(() => {
+        this.idleTimer = null;
+        if (this.sources.size === 0 && this.active) {
+          this.active = false;
+          this.onState(false);
+        }
+      }, 350);
+    };
+    if (!this.active) {
+      this.active = true;
+      this.onState(true);
+    }
+    return true;
+  }
+  flush() {
+    if (this.idleTimer !== null) window.clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+    for (const s of this.sources) {
+      s.onended = null;
+      try {
+        s.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    this.sources.clear();
+    this.nextAt = 0;
+    const was = this.active;
+    this.active = false;
+    if (was) this.onState(false);
+  }
+  close() {
+    this.flush();
+    void this.ctx?.close().catch(() => undefined);
+    this.ctx = null;
+  }
+  get playing() {
+    return this.active;
+  }
+}
+
+/** Both ways of playing the assistant's voice behind one switch: streamed PCM when available, complete clips otherwise. */
+export class VoiceOutput {
+  private readonly clips: PlaybackQueue;
+  private readonly pcm: PcmPlayer;
+  private last = false;
+  constructor(private readonly onState: (playing: boolean) => void) {
+    const merged = () => {
+      const now = this.clips.playing || this.pcm.playing;
+      if (now === this.last) return;
+      this.last = now;
+      this.onState(now);
+    };
+    this.clips = new PlaybackQueue(merged);
+    this.pcm = new PcmPlayer(merged);
+  }
+  unlock() {
+    this.clips.unlock();
+    this.pcm.unlock();
+  }
+  get pcmReady() {
+    return this.pcm.ready;
+  }
+  setEpoch(e: number) {
+    this.clips.setEpoch(e);
+    this.pcm.setEpoch(e);
+  }
+  enqueue(base64: string, mime: string, epoch: number) {
+    return this.clips.enqueue(base64, mime, epoch);
+  }
+  pushPcm(base64: string, rate: number, epoch: number) {
+    return this.pcm.push(base64, rate, epoch);
+  }
+  flush() {
+    this.clips.flush();
+    this.pcm.flush();
+  }
+  close() {
+    this.clips.flush();
+    this.pcm.close();
+  }
+  get playing() {
+    return this.clips.playing || this.pcm.playing;
   }
 }
 

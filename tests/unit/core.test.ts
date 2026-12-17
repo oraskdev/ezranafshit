@@ -29,6 +29,10 @@ const prod = {
 };
 
 describe("environment validation fails closed", () => {
+  it("refuses a production console without a second factor", () => {
+    expect(() => validateEnv({ ...prod, ADMIN_MFA_REQUIRED: "false" })).toThrow(EnvError);
+    expect(validateEnv({ ...prod }).ADMIN_MFA_REQUIRED).toBe(true);
+  });
   it("accepts a complete production configuration", () => {
     expect(validateEnv(prod).APP_ENV).toBe("production");
   });

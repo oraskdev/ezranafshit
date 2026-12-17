@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessageKey } from "@/i18n";
 import type { ResourceView } from "@/resources/view";
-import { PlaybackQueue, newId, readNdjson, startCapture, voiceSupported, type Capture } from "@/voice/client";
+import { VoiceOutput, newId, readNdjson, startCapture, voiceSupported, type Capture } from "@/voice/client";
 import { useI18n } from "./I18nProvider";
 
 /**
@@ -30,7 +30,7 @@ interface CountryOption {
 declare global {
   interface Window {
     /** Test seam: lets automated tests drive a voice turn without real speech. Only honoured by the fake transcriber. */
-    __hfyTestVoice?: { say: (text: string) => void; bargeIn: () => void; state: () => string; audioPlayed: () => number; droppedStale: () => number };
+    __hfyTestVoice?: { say: (text: string) => void; bargeIn: () => void; state: () => string; audioPlayed: () => number; droppedStale: () => number; lastHeard: () => string; lastSpoken: () => string };
   }
 }
 
@@ -87,8 +87,7 @@ export function Conversation(props: {
   const [warnMinutes, setWarnMinutes] = useState<number | null>(null);
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [micError, setMicError] = useState<MessageKey | null>(null);
-  const [micLabel, setMicLabel] = useState("");
-  const [lastHeard, setLastHeard] = useState("");
+  const [callHelp, setCallHelp] = useState(false);
 
   const cred = useRef<string | null>(null);
   const context = useRef<string | null>(null);
@@ -96,7 +95,9 @@ export function Conversation(props: {
   const idleExpiresAt = useRef(0);
   const abort = useRef<AbortController | null>(null);
   const capture = useRef<Capture | null>(null);
-  const playback = useRef<PlaybackQueue | null>(null);
+  const playback = useRef<VoiceOutput | null>(null);
+  const lastSpoken = useRef("");
+  const lastHeardRef = useRef("");
   const paused = useRef(false);
   const mutedRef = useRef(false);
   const speakingSince = useRef(0);
@@ -147,7 +148,9 @@ export function Conversation(props: {
       setDraft("");
       setPanel("none");
       setMinor(false);
-      setLastHeard("");
+      setCallHelp(false);
+      lastSpoken.current = "";
+      lastHeardRef.current = "";
       setWarnMinutes(null);
       setErrorKey(null);
       setVS("idle");
@@ -329,8 +332,11 @@ export function Conversation(props: {
       form.set("epoch", String(myEpoch));
       if (context.current) form.set("context", context.current);
       if (fakeTranscript !== undefined) form.set("fakeTranscript", fakeTranscript);
-      let aiId: string | null = null;
+      // Streamed audio starts sooner; ask for it only when this browser can actually play it.
+      if (playback.current?.pcmReady) form.set("pcm", "1");
+      // A call shows no transcript: what was heard and said is kept only for this turn, in memory.
       let spoken = "";
+      lastSpoken.current = "";
       let attempt = 0;
       const run = async (): Promise<void> => {
         try {
@@ -361,23 +367,26 @@ export function Conversation(props: {
             }
             applyCommon(ev);
             if (ev.type === "transcript") {
-              const heard = String(ev.text ?? "");
-              setLastHeard(heard);
-              if (heard) push("user", heard);
+              lastHeardRef.current = String(ev.text ?? "");
             } else if (ev.type === "audio") {
               const ok = playback.current?.enqueue(String(ev.data), String(ev.mime), Number(ev.epoch));
               if (ok) {
                 stats.current.audioPlayed += 1;
                 spoken += (spoken ? " " : "") + String(ev.text ?? "");
-                if (!aiId) aiId = push("ai", spoken);
-                else patch(aiId, spoken);
+                lastSpoken.current = spoken;
               } else stats.current.droppedStale += 1;
+            } else if (ev.type === "audio_chunk") {
+              const ok = playback.current?.pushPcm(String(ev.data), Number(ev.rate), Number(ev.epoch));
+              if (!ok) stats.current.droppedStale += 1;
+              else if (typeof ev.text === "string") {
+                // The first chunk of each sentence carries its text.
+                stats.current.audioPlayed += 1;
+                spoken += (spoken ? " " : "") + ev.text;
+                lastSpoken.current = spoken;
+              }
             } else if (ev.type === "final") {
               const finalText = String(ev.text ?? "");
-              if (finalText) {
-                if (!aiId) aiId = push("ai", finalText);
-                else patch(aiId, finalText);
-              }
+              if (finalText) lastSpoken.current = finalText;
               if (ev.stop) playback.current?.flush();
             } else if (ev.type === "stt_failed" || ev.type === "error") {
               setErrorKey("chat.error.generic");
@@ -403,13 +412,13 @@ export function Conversation(props: {
       if (voiceStateRef.current === "disconnected") return;
       if (!playback.current?.playing) resumeListening();
     },
-    [applyCommon, authHeaders, handleHttpFailure, locale, patch, push, resumeListening, setVS],
+    [applyCommon, authHeaders, handleHttpFailure, locale, resumeListening, setVS],
   );
 
   /** Creates the playback queue and unlocks audio. Must run synchronously inside the user's tap. */
   const primeAudio = useCallback(() => {
     if (!playback.current) {
-      playback.current = new PlaybackQueue((playing) => {
+      playback.current = new VoiceOutput((playing) => {
         if (playing) {
           speakingSince.current = performance.now();
           capture.current?.setAssistantSpeaking(true);
@@ -425,10 +434,17 @@ export function Conversation(props: {
 
   const startVoice = useCallback(async () => {
     setMicError(null);
-    if (!props.voiceEnabled) return setMicError("voice.restricted");
+    const toText = (key: MessageKey) => {
+      // No microphone: the call screen closes and writing takes over, with the reason shown.
+      setMicError(key);
+      setVS("idle");
+      setMode("text");
+      modeRef.current = "text";
+    };
+    if (!props.voiceEnabled) return toText("voice.restricted");
     primeAudio();
     playback.current!.setEpoch(epoch.current);
-    if (window.__hfyTestVoice === undefined && !voiceSupported()) return setMicError("voice.micUnsupported");
+    if (window.__hfyTestVoice === undefined && !voiceSupported()) return toText("voice.micUnsupported");
     try {
       if (voiceSupported()) {
         capture.current?.stop();
@@ -439,15 +455,13 @@ export function Conversation(props: {
             if (voiceStateRef.current === "speaking") void interrupt("barge_in");
           }
         });
-        setMicLabel(capture.current.deviceLabel());
       }
       paused.current = false;
       mutedRef.current = false;
       setVS("listening");
     } catch {
       // Permission denied or no device: text keeps working and help stays visible.
-      setMicError("voice.micDenied");
-      setVS("idle");
+      toText("voice.micDenied");
     }
   }, [interrupt, primeAudio, props.voiceEnabled, sendVoice, setVS]);
 
@@ -460,6 +474,8 @@ export function Conversation(props: {
       state: () => voiceStateRef.current,
       audioPlayed: () => stats.current.audioPlayed,
       droppedStale: () => stats.current.droppedStale,
+      lastHeard: () => lastHeardRef.current,
+      lastSpoken: () => lastSpoken.current,
     };
   }, [interrupt, sendVoice]);
 
@@ -535,16 +551,25 @@ export function Conversation(props: {
     }
   }, [authHeaders, wipe]);
 
+  /** The red button: ends the call, wipes it, and returns to the site's home. */
+  const hangUp = () => {
+    wipe("ended");
+    if (props.hero) setPhase("gate");
+    else window.location.assign("/");
+  };
+
   const helpClick = () => void fetch("/api/events", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "help_click", country, language: locale, channel: mode }), keepalive: true }).catch(() => undefined);
 
   // ----- render -----
+  // In a call the person can open the help list themselves; a safety state opens it without asking.
+  const shownPanel: Panel = panel !== "none" ? panel : callHelp && mode === "voice" ? "offer" : "none";
   const helpPanel =
-    minor || panel !== "none" ? (
-      <section className={`card ${panel === "urgent" ? "card--urgent" : "card--sage"}`} aria-labelledby="help-panel-title" data-testid="help-panel" data-panel={minor && panel !== "urgent" ? "minor" : panel}>
-        <h2 id="help-panel-title">{panel === "urgent" ? t("panel.urgent.title") : minor ? t("panel.minor.title") : t("panel.offer.title")}</h2>
-        <p>{panel === "urgent" ? t("panel.urgent.body") : minor ? t("panel.minor.body") : t("panel.offer.body")}</p>
+    (minor && mode !== "voice") || shownPanel !== "none" ? (
+      <section className={`card ${shownPanel === "urgent" ? "card--urgent" : "card--sage"}`} aria-labelledby="help-panel-title" data-testid="help-panel" data-panel={minor && shownPanel !== "urgent" ? "minor" : shownPanel}>
+        <h2 id="help-panel-title">{shownPanel === "urgent" ? t("panel.urgent.title") : minor ? t("panel.minor.title") : t("panel.offer.title")}</h2>
+        <p>{shownPanel === "urgent" ? t("panel.urgent.body") : minor ? t("panel.minor.body") : t("panel.offer.body")}</p>
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }} className="stack">
-          {(panel === "urgent" ? props.urgent : minor ? props.minor : props.offer).map((r) => (
+          {(shownPanel === "urgent" ? props.urgent : minor ? props.minor : props.offer).map((r) => (
             <li key={r.id} className="row">
               <span>
                 <strong>{r.name}</strong>
@@ -725,6 +750,74 @@ export function Conversation(props: {
     </ol>
   );
 
+  if (mode === "voice") {
+    const toggleMute = () => {
+      mutedRef.current = !mutedRef.current;
+      capture.current?.setMuted(mutedRef.current);
+      if (mutedRef.current) setVS("muted");
+      else resumeListening();
+    };
+    return (
+      <div className="call" data-testid="conversation" data-mode="voice" data-state={voiceState}>
+        <div className="call__top">
+          <button className="call__chip call__chip--help" type="button" aria-expanded={shownPanel !== "none"} onClick={() => setCallHelp((v) => !v)} data-testid="call-help">
+            {t("nav.help")}
+          </button>
+          <button className="call__chip" type="button" onClick={() => switchMode("text")} data-testid="switch-text">
+            {t("voice.toText")}
+          </button>
+        </div>
+        <div className="call__center">
+          <button className="call__face" type="button" onClick={() => void interrupt("button")} disabled={voiceState !== "speaking" && voiceState !== "thinking"} aria-label={t("voice.interrupt")} data-testid="voice-interrupt">
+            <svg className="lips" data-state={voiceState} viewBox="0 0 200 120" width="220" height="132" aria-hidden="true" focusable="false">
+              <path className="lips__open" d="M30 60 Q100 60 170 60 Q100 60 30 60 Z" />
+              <path className="lips__upper" d="M22 60 Q55 26 82 40 Q100 50 118 40 Q145 26 178 60 Q100 52 22 60 Z" />
+              <path className="lips__lower" d="M22 60 Q100 68 178 60 Q150 104 100 104 Q50 104 22 60 Z" />
+            </svg>
+          </button>
+          <div className="sr-only" role="status" aria-live="polite" data-testid="voice-state" data-state={voiceState}>
+            {t(`voice.state.${voiceState}` as MessageKey)}
+          </div>
+          {voiceState === "disconnected" ? (
+            <button className="call__chip" type="button" onClick={() => void startVoice()}>
+              {t("chat.retry")}
+            </button>
+          ) : null}
+        </div>
+        <div className="call__notices">
+          {warnMinutes !== null ? (
+            <div className="notice" role="alert" data-testid="expiry-warning">
+              {t("chat.expiryWarning", { minutes: warnMinutes })}{" "}
+              <button className="btn btn--small" type="button" onClick={() => void extend()}>
+                {t("chat.stay")}
+              </button>
+            </div>
+          ) : null}
+          {quickExitHint ? <div className="notice">{t("chat.quickExitHint")}</div> : null}
+          {errorKey ? (
+            <div className="notice notice--warn" role="alert" data-testid="conversation-error">
+              {t(errorKey)}
+            </div>
+          ) : null}
+          {helpPanel}
+        </div>
+        <div className="call__bottom">
+          <button className="call__round" type="button" aria-pressed={voiceState === "muted"} aria-label={voiceState === "muted" ? t("voice.unmute") : t("voice.mute")} onClick={toggleMute} data-testid="call-mute">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" fill="currentColor" />
+              {voiceState === "muted" ? <path d="M4 4 20 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /> : null}
+            </svg>
+          </button>
+          <button className="call__hangup" type="button" aria-label={t("voice.end")} onClick={hangUp} data-testid="call-hangup">
+            <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false">
+              <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.4-.02L.3 13.07a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.7 4.66a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.4.02 11.4 11.4 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9Z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="conv" data-testid="conversation" data-mode={mode}>
       <p className="muted">{t("chat.volatile")}</p>
@@ -738,87 +831,10 @@ export function Conversation(props: {
       ) : null}
       {quickExitHint ? <div className="notice">{t("chat.quickExitHint")}</div> : null}
 
-      {mode === "voice" ? (
-        <section className="voice-stage" aria-label={t("voice.title")}>
-          <div className="orb" data-state={voiceState} aria-hidden="true" />
-          <div className="voice-status" role="status" aria-live="polite" data-testid="voice-state" data-state={voiceState}>
-            {t(`voice.state.${voiceState}` as MessageKey)}
-          </div>
-          {voiceState === "idle" ? (
-            <>
-              <p className="muted">{t("voice.micWhy")}</p>
-              <button className="btn btn--primary" type="button" onClick={() => void startVoice()} data-testid="voice-start">
-                {t("voice.start")}
-              </button>
-            </>
-          ) : (
-            <p className="muted">{t("voice.sayStop")}</p>
-          )}
-          {micError ? (
-            <div className="notice notice--warn" role="alert" data-testid="mic-error">
-              {t(micError)}
-            </div>
-          ) : null}
-          {micLabel ? (
-            <p className="muted">
-              {t("voice.device")}: {micLabel}
-            </p>
-          ) : null}
-          {voiceState !== "idle" ? (
-            <div className="voice-controls">
-              <button className="btn" type="button" onClick={() => void interrupt("button")} disabled={voiceState !== "speaking" && voiceState !== "thinking"} data-testid="voice-interrupt">
-                {t("voice.interrupt")}
-              </button>
-              <button
-                className="btn"
-                type="button"
-                aria-pressed={voiceState === "muted"}
-                onClick={() => {
-                  mutedRef.current = !mutedRef.current;
-                  capture.current?.setMuted(mutedRef.current);
-                  if (mutedRef.current) setVS("muted");
-                  else resumeListening();
-                }}
-              >
-                {voiceState === "muted" ? t("voice.unmute") : t("voice.mute")}
-              </button>
-              <button
-                className="btn"
-                type="button"
-                aria-pressed={voiceState === "paused"}
-                onClick={() => {
-                  paused.current = !paused.current;
-                  if (paused.current) {
-                    abort.current?.abort();
-                    playback.current?.flush();
-                    capture.current?.setMuted(true);
-                    setVS("paused");
-                  } else {
-                    capture.current?.setMuted(mutedRef.current);
-                    resumeListening();
-                  }
-                }}
-              >
-                {voiceState === "paused" ? t("voice.resume") : t("voice.pause")}
-              </button>
-              {voiceState === "listening" ? (
-                <button className="btn" type="button" onClick={() => capture.current?.flush()}>
-                  {t("chat.send")}
-                </button>
-              ) : null}
-              {voiceState === "disconnected" ? (
-                <button className="btn" type="button" onClick={() => void startVoice()}>
-                  {t("chat.retry")}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-          {lastHeard ? (
-            <p className="muted" data-testid="voice-heard">
-              {t("voice.heard")}: {lastHeard}
-            </p>
-          ) : null}
-        </section>
+      {micError ? (
+        <div className="notice notice--warn" role="alert" data-testid="mic-error">
+          {t(micError)}
+        </div>
       ) : null}
 
       {log}
@@ -838,7 +854,7 @@ export function Conversation(props: {
         }}
       >
         <label htmlFor="composer-input" className="sr-only">
-          {mode === "voice" ? t("voice.typeInstead") : t("chat.inputLabel")}
+          {t("chat.inputLabel")}
         </label>
         <textarea
           id="composer-input"
@@ -846,7 +862,7 @@ export function Conversation(props: {
           rows={1}
           value={draft}
           maxLength={2000}
-          placeholder={mode === "voice" ? t("voice.typeInstead") : t("chat.placeholder")}
+          placeholder={t("chat.placeholder")}
           onChange={(e) => setDraft(e.target.value)}
           onFocus={(e) => window.setTimeout(() => e.target.scrollIntoView({ block: "nearest" }), 250)}
           onKeyDown={(e) => {
@@ -864,17 +880,11 @@ export function Conversation(props: {
       </form>
 
       <div className="conv-tools">
-        {mode === "text" ? (
-          props.voiceEnabled ? (
-            <button className="btn btn--small" type="button" onClick={() => switchMode("voice")} data-testid="switch-voice">
-              {t("chat.switchToVoice")}
-            </button>
-          ) : null
-        ) : (
-          <button className="btn btn--small" type="button" onClick={() => switchMode("text")} data-testid="switch-text">
-            {t("chat.switchToText")}
+        {props.voiceEnabled ? (
+          <button className="btn btn--small" type="button" onClick={() => switchMode("voice")} data-testid="switch-voice">
+            {t("chat.switchToVoice")}
           </button>
-        )}
+        ) : null}
         <button className="btn btn--small btn--quiet" type="button" onClick={() => wipe("ended")} data-testid="end-conversation">
           {t("chat.end")}
         </button>
