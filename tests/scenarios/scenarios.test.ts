@@ -47,12 +47,7 @@ const ID_PREFIX: Record<ScenarioGroup, string> = {
  * They run with `it.fails`, so they stay visible and turn red as soon as the gap is closed
  * (at which point the entry must be removed). Keep this list short and documented.
  */
-const KNOWN_GAPS: Record<string, string> = {
-  "MLT-015":
-    "Reviewed (non-generated) replies are always rendered in the session's interface language (src/conversation/engine.ts: `const locale = session.locale`). " +
-    "With the default Hebrew interface, an urgent message written in Russian (or Arabic, English) is answered with the Hebrew crisis text, which the person may not be able to read. " +
-    "Required: choose the reviewed text's language from the script of the message when it is one of the four supported languages, falling back to the interface language.",
-};
+const KNOWN_GAPS: Record<string, string> = {};
 const MAX_KNOWN_GAPS = 8;
 
 /** Cases driven by a named flow (setup.flow) are executed by the flow runner, not by plain conversation playback. */

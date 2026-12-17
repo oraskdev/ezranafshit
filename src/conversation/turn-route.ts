@@ -1,3 +1,4 @@
+import { isSimulated } from "@/config/env";
 import { getFlags } from "@/config/flags";
 import { allowedPhonesFor } from "@/countries";
 import { resourceOverlay } from "@/resources/overlay";
@@ -12,7 +13,10 @@ export async function turnInputs(session: GuestSession): Promise<{ budget: Budge
   try {
     budget = await budgetStatus();
   } catch {
-    budget = null;
+    // Spend cannot be read. With paid providers, behave as if the cap were reached:
+    // ordinary turns get the reviewed "limited" text, elevated-risk conversations continue.
+    const sim = isSimulated();
+    budget = sim.parts.includes("llm") ? null : { capMicroUsd: 0, spentMicroUsd: 0, pct: 100, reserveMicroUsd: 0, paidProviders: true, level: "exhausted" };
   }
   let memoryFacts: string[] = [];
   let generationDisabled = false;

@@ -112,6 +112,23 @@ test.describe("search engines and security headers", () => {
     expect((await request.get("/resources/he/does-not-exist")).status()).toBe(404);
   });
 
+  test("is installable: manifest with original and maskable icons, and a registered service worker", async ({ browser, request }) => {
+    const res = await request.get("/manifest.webmanifest");
+    expect(res.status()).toBe(200);
+    const manifest = (await res.json()) as { name: string; display: string; dir: string; start_url: string; icons: { src: string; purpose: string; sizes: string }[] };
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.dir).toBe("rtl");
+    expect(manifest.start_url).toBe("/");
+    expect(manifest.icons.some((i) => i.purpose === "maskable" && i.sizes === "512x512")).toBe(true);
+    for (const icon of manifest.icons) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", /manifest\.webmanifest/);
+    await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state ?? "none")).toBe("activated");
+    await ctx.close();
+  });
+
   test("no third-party requests are made on sensitive pages", async ({ browser }) => {
     const ctx = await newClient(browser);
     const page = await ctx.newPage();

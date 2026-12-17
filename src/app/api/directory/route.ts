@@ -3,7 +3,7 @@ import { resourceOverlay } from "@/resources/overlay";
 
 export const dynamic = "force-dynamic";
 
-/** Public directory read. No authentication, no cookies, cacheable. */
+/** Public directory read. No authentication, no cookies. Not cached: review decisions must show immediately. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const code = (url.searchParams.get("country") ?? "IL").toUpperCase().slice(0, 2);
@@ -16,5 +16,5 @@ export async function GET(req: Request) {
     countries: listCountries().map((c) => ({ code: c.code, name: c.name, status: overlay.countryStatus?.[c.code] ?? c.status })),
     generatedAt: new Date().toISOString(),
   };
-  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
+  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }

@@ -2,6 +2,9 @@ import { allowedPhonesFor } from "@/countries";
 import { getProviders, type Providers } from "@/providers";
 import { isProviderError, type ChatMessage, type UsageRecord } from "@/providers/types";
 import { assess, mergeEvaluator, panelFor } from "@/safety/engine";
+import { replyLocale } from "@/safety/normalize";
+import { getEnv } from "@/config/env";
+import { availableLocales } from "@/i18n";
 import { screenOutput, splitSentences } from "@/safety/output";
 import { reviewedResponse, routeReviewed, type ResponseKey } from "@/safety/responses";
 import type { HelpPanel, SafetyAssessment, SafetyState } from "@/safety/types";
@@ -81,8 +84,12 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
   const dims = { country: session.country, language: session.locale, channel, simulated };
   const usage: UsageRecord[] = [];
   const started = Date.now();
-  const locale = session.locale;
   const text = input.userText.trim();
+  // Reviewed texts answer in the language the person just used, when it is a supported one;
+  // otherwise in the interface language.
+  // A language whose texts are still unreviewed machine drafts is never used in production.
+  const detected = replyLocale(text, session.locale);
+  const locale = (availableLocales(getEnv().APP_ENV) as string[]).includes(detected) ? detected : session.locale;
   const history = input.context.messages;
 
   const finish = async (reply: string, source: "model" | "reviewed", key: ResponseKey | null, assessment: SafetyAssessment, opts: { keepInContext: boolean }): Promise<TurnOutcome> => {

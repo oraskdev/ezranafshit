@@ -1,4 +1,4 @@
-# HERE FOR YOU / כאן בשבילך
+# Ezra Nafshit / עזרה נפשית
 
 Free AI listening service, Israel first, Hebrew RTL. Not therapy, not a medical service, not a monitored rescue service.
 

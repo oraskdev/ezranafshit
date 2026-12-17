@@ -1,13 +1,13 @@
 import { getFlags } from "@/config/flags";
 import { runTurn } from "@/conversation/engine";
 import { turnInputs } from "@/conversation/turn-route";
-import { bearer, fail, logEvent, ndjsonStream, requireGuest, sameOrigin } from "@/lib/http";
+import { fail, logEvent, ndjsonStream, requireGuest, sameOrigin } from "@/lib/http";
 import { getProviders } from "@/providers";
 import { recordLatency, recordMetric, recordUsage } from "@/reporting/metrics";
 import { RATE_RULES, rateLimit } from "@/security/ratelimit";
 import { ContextError, openContext, sealContext } from "@/session/context";
-import { acquireTurnLock, listeningSeconds, releaseTurnLock } from "@/session/service";
-import { authenticateGuest, saveGuestSession, sessionExpiry } from "@/session/store";
+import { acquireOwnedTurnLock, commitTurn, listeningSeconds, releaseOwnedTurnLock } from "@/session/service";
+import { loadGuestSession, sessionExpiry } from "@/session/store";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +55,8 @@ export async function POST(req: Request) {
     if (e instanceof ContextError) return fail("bad_request", 400, { detail: "context_rejected" });
     throw e;
   }
-  if (!(await acquireTurnLock(session.id))) return fail("turn_in_progress", 409);
+  const lockToken = await acquireOwnedTurnLock(session.id);
+  if (!lockToken) return fail("turn_in_progress", 409);
   const providers = getProviders();
   const { budget, memoryFacts, allowedPhones, generationDisabled } = await turnInputs(session);
   const dims = { country: session.country, language: session.locale, channel: "voice" as const, simulated: providers.llm.simulated };
@@ -68,8 +69,9 @@ export async function POST(req: Request) {
     let seq = 0;
     const emit = (obj: Record<string, unknown>) => send({ ...obj, epoch, seq: seq++ });
     const stillCurrent = async () => {
-      const fresh = await authenticateGuest(bearer(req));
-      return fresh.ok && fresh.session.epoch === epoch;
+      const fresh = await loadGuestSession(session.id);
+      const ok = fresh !== null && fresh.epoch === epoch;
+      return ok;
     };
     const started = Date.now();
     try {
@@ -111,16 +113,12 @@ export async function POST(req: Request) {
       for (;;) {
         const r = await gen.next();
         if (r.done) {
-          session.turnCount += 1;
-          session.recentTurnIds = [...session.recentTurnIds, turnId].slice(-20);
-          session.seq += 1;
-          // The epoch may have been bumped by an interruption; keep the newer value.
-          const fresh = await authenticateGuest(bearer(req));
-          if (fresh.ok) session.epoch = Math.max(session.epoch, fresh.session.epoch);
-          void recordMetric("session_seconds", listeningSeconds(session), { country: session.country, language: session.locale, channel: "voice", simulated: session.simulated });
-          await saveGuestSession(session);
-          const exp = sessionExpiry(session);
-          emit({ type: "context", context: sealContext(session, r.value.context), idleExpiresAt: exp.idleExpiresAt, hardExpiresAt: exp.hardExpiresAt });
+          void recordMetric("session_seconds", listeningSeconds(session), dims);
+          const committed = await commitTurn(session, epoch, turnId);
+          if (committed) {
+            const exp = sessionExpiry(committed.stored);
+            emit({ type: "context", context: sealContext(committed.stored, r.value.context), idleExpiresAt: exp.idleExpiresAt, hardExpiresAt: exp.hardExpiresAt });
+          }
           void recordMetric("voice_turn", 1, dims);
           break;
         }
@@ -146,7 +144,7 @@ export async function POST(req: Request) {
         emit({ type: "error", code: "internal" });
       }
     } finally {
-      await releaseTurnLock(session.id);
+      await releaseOwnedTurnLock(session.id, lockToken);
     }
   }, req.signal);
 }

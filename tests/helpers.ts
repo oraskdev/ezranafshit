@@ -6,7 +6,7 @@ import { setPaymentProviderForTests } from "@/payments";
 import { setProvidersForTests } from "@/providers";
 import { invalidateBudgetCache } from "@/reporting/budget";
 import { clearPriceCache } from "@/reporting/metrics";
-import { invalidateOverlay } from "@/resources/overlay";
+import { invalidateOverlay, resetOverlayForTests } from "@/resources/overlay";
 import { MemoryStore, setKvForTests } from "@/session/store";
 
 /**
@@ -41,6 +41,7 @@ export async function createWorld(envOverrides: Record<string, string | undefine
   setPaymentProviderForTests(undefined);
   clearFakeOutbox();
   resetFlagOverrides();
+  resetOverlayForTests();
   globalThis.__hfyRelease = undefined;
   invalidateBudgetCache();
   invalidateOverlay();

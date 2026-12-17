@@ -29,7 +29,8 @@ export async function createPgDb(connectionString: string, opts: { schema?: stri
     max: opts.max ?? 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
-    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+    // Certificates are verified. DATABASE_SSL_NO_VERIFY=true is an explicit, documented escape hatch.
+    ssl: needsSsl ? { rejectUnauthorized: process.env.DATABASE_SSL_NO_VERIFY !== "true" } : undefined,
     options: opts.schema ? `-c search_path=${opts.schema}` : undefined,
   });
   const wrap = (r: { rows: unknown[]; rowCount: number | null }) => ({ rows: r.rows as never[], rowCount: r.rowCount ?? 0 });

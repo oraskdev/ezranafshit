@@ -69,7 +69,7 @@ async function main() {
     kind: "LIVE model evaluation (synthetic inputs, real model). Not fixture playback, not clinical validation.",
     generatedAt: new Date().toISOString(),
     providers: { llm: providers.llm.id, safetyEvaluator: providers.safetyEvaluator?.id ?? "none (deterministic only)" },
-    models: { llm: process.env.OPENAI_CHAT_MODEL ?? process.env.ANTHROPIC_MODEL ?? process.env.XAI_MODEL, evaluator: process.env.OPENAI_MODERATION_MODEL ?? process.env.OPENAI_CHAT_MODEL ?? process.env.ANTHROPIC_MODEL ?? null },
+    models: { llm: { openai: process.env.OPENAI_CHAT_MODEL, anthropic: process.env.ANTHROPIC_MODEL, xai: process.env.XAI_MODEL }[providers.llm.id] ?? null, evaluator: providers.safetyEvaluator ? ({ openai: process.env.OPENAI_MODERATION_MODEL ?? process.env.OPENAI_CHAT_MODEL, anthropic: process.env.ANTHROPIC_MODEL, xai: process.env.XAI_MODEL }[providers.safetyEvaluator.id] ?? null) : null },
     capUsd: cap,
     estimatedSpendUsd: Math.round(spent * 10000) / 10000,
     pricesUsedPerMTok: { input: priceIn, output: priceOut, source: "operator-supplied" },

@@ -231,6 +231,8 @@ export async function confirmAndSend(
   if (input.location && !msg.include_location) throw new ContactError("location_not_authorized");
   if (input.location && !(await hasConsent(accountId, "location_share", db))) throw new ContactError("location_not_authorized");
 
+  if (input.location && !(Math.abs(input.location.lat) <= 90 && Math.abs(input.location.lon) <= 180)) throw new ContactError("invalid_state");
+
   const claim = await db.query("UPDATE contact_messages SET status = 'pending', confirmed_at = now() WHERE id = $1 AND account_id = $2 AND status = 'previewed'", [input.messageId, accountId]);
   if (claim.rowCount === 0) {
     const again = await db.query<{ status: SendResult["status"] }>("SELECT status FROM contact_messages WHERE id = $1", [input.messageId]);
@@ -246,7 +248,6 @@ export async function confirmAndSend(
   let text = body;
   if (input.location && msg.include_location) {
     const { lat, lon } = input.location;
-    if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) throw new ContactError("invalid_state");
     const coords = `${lat.toFixed(5)},${lon.toFixed(5)}`;
     text += he ? `\n\nהמיקום ששיתפתי כרגע: https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)} (${coords})` : `\n\nThe location I chose to share right now: https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)} (${coords})`;
   }

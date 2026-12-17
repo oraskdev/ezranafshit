@@ -262,6 +262,8 @@ export const en: Record<MessageKey, string> = {
   "contacts.result.canceled": "Sending was cancelled. Nothing was sent.",
   "contacts.notEmergency": "This is not a way to reach emergency services. In an emergency, call the emergency number.",
   "contacts.verify.ok": "Thank you. You confirmed being a trusted contact. From now on you may receive a short message from the person who added you.",
+  "contacts.verify.ask": "Someone who knows you asked to add you as a trusted contact. Confirming lets them occasionally send you a short message that they wrote and approved themselves.",
+  "contacts.verify.confirm": "I confirm",
   "contacts.verify.fail": "This link is not valid or has already been used.",
 
   "donate.title": "Donate",

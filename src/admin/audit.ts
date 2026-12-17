@@ -23,6 +23,18 @@ export async function audit(input: AuditInput, q?: Queryable): Promise<void> {
   }
   const sorted = canonical(detail);
   const db = q ?? (await getDb());
+  // The unique index on prev_hash rejects a second writer on the same predecessor; it retries on the new tail.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await append(db, input, sorted);
+      return;
+    } catch (e) {
+      if (attempt >= 4 || !/audit_events_prev_hash_key|unique/i.test(String((e as Error).message))) throw e;
+    }
+  }
+}
+
+async function append(db: Queryable, input: AuditInput, sorted: Record<string, unknown>): Promise<void> {
   const prev = await db.query<{ hash: string }>("SELECT hash FROM audit_events ORDER BY id DESC LIMIT 1");
   const prevHash = prev.rows[0]?.hash ?? "genesis";
   const createdAt = new Date().toISOString();

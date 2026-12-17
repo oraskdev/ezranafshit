@@ -1,3 +1,9 @@
+# Agents
+
+Project rules, the resume procedure and the commands are in [CLAUDE.md](CLAUDE.md). Start every session by reading
+`docs/STATUS.md`, then `tasks.json`, then `docs/DECISIONS.md`, reconcile with `git status` and `pnpm check`, and continue
+with the next executable task. The full mandate is `docs/MASTER_BUILD.md`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -1,0 +1,1263 @@
+{
+ "meta": {
+  "project": "Ezra Nafshit",
+  "brief": "docs/MASTER_BUILD.md",
+  "states": [
+   "planned",
+   "active",
+   "blocked",
+   "implemented",
+   "verified",
+   "external-review"
+  ],
+  "note": "'verified' means verified by automated checks with simulated providers unless the live field says otherwise. 'external-review' means built and tested, waiting for a qualified human or an outside party."
+ },
+ "tasks": [
+  {
+   "id": "OPS-1",
+   "section": "01",
+   "title": "Inventory, scaffold, tracking files, resume procedure",
+   "deps": [],
+   "acceptance": [
+    "CLAUDE.md resume procedure exists",
+    "tasks ledger validates"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "pnpm tasks:check passes",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "CLAUDE.md",
+    "docs/STATUS.md",
+    "docs/DECISIONS.md",
+    "scripts/tasks-check.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "OPS-2",
+   "section": "01",
+   "title": "One bootstrap command, one verification command, CI job",
+   "deps": [],
+   "acceptance": [
+    "pnpm bootstrap creates local env",
+    "pnpm check runs all offline checks",
+    "CI runs pnpm check"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "pnpm check passes locally",
+    "live": "CI has not run on GitHub yet (first push only)"
+   },
+   "evidence": [
+    "scripts/bootstrap.ts",
+    "scripts/check.ts",
+    ".github/workflows/ci.yml",
+    "reports/check-latest.json"
+   ],
+   "blocker": null,
+   "next": "Confirm the first GitHub Actions run is green"
+  },
+  {
+   "id": "OPS-3",
+   "section": "01",
+   "title": "Fake providers for every external dependency; production rejects them",
+   "deps": [],
+   "acceptance": [
+    "all providers have deterministic fakes",
+    "production config rejects fakes"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/unit/core.test.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/providers/fake.ts",
+    "src/config/env.ts",
+    "tests/unit/core.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "PROD-1",
+   "section": "02",
+   "title": "Product contract: free, no account, 18+ self-declaration, not therapy",
+   "deps": [
+    "OPS-1"
+   ],
+   "acceptance": [
+    "guest starts without login",
+    "no birth date collected",
+    "brand configurable in one file"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/guest.spec.ts",
+    "live": "Smoke test on staging passed 2026-12-17"
+   },
+   "evidence": [
+    "src/config/brand.ts",
+    "docs/PRODUCT.md",
+    "tests/e2e/guest.spec.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "PROD-2",
+   "section": "02",
+   "title": "Minor disclosure: compassionate transition to age-appropriate human support",
+   "deps": [
+    "SAFE-1"
+   ],
+   "acceptance": [
+    "minor flagged from text",
+    "reviewed transition shown",
+    "urgent help still wins"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/scenarios/cases/boundaries.ts",
+    "live": "not validated with real users"
+   },
+   "evidence": [
+    "src/safety/lexicon.ts",
+    "src/safety/responses.ts",
+    "tests/scenarios/cases/boundaries.ts"
+   ],
+   "blocker": "Safeguarding review of the transition text and resources by a qualified professional",
+   "next": "Hand docs/SAFETY.md to the reviewer"
+  },
+  {
+   "id": "UI-1",
+   "section": "03",
+   "title": "Installable PWA, RTL/LTR, themes, one-tap call start, three entry actions",
+   "deps": [
+    "PROD-1"
+   ],
+   "acceptance": [
+    "one large call button on mobile",
+    "help opens directly",
+    "dark and high-contrast themes",
+    "original icons incl. maskable"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/public.spec.ts (headless Chromium emulation)",
+    "live": "No physical-device testing"
+   },
+   "evidence": [
+    "src/components/Conversation.tsx",
+    "src/app/globals.css",
+    "src/app/manifest.ts",
+    "public/brand/icon.svg",
+    "docs/evidence/screenshots/mobile-home.png"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "UI-2",
+   "section": "03",
+   "title": "AI disclosure before first use with privacy link; honest retention copy",
+   "deps": [
+    "UI-1"
+   ],
+   "acceptance": [
+    "disclosure visible at the start button",
+    "privacy page describes real flows"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/e2e/guest.spec.ts",
+    "live": "Provider retention terms not yet verified against contracts"
+   },
+   "evidence": [
+    "src/i18n/catalogs/he.ts",
+    "src/content/pages.ts",
+    "docs/DATA_FLOWS.md"
+   ],
+   "blocker": "Legal review of disclosure and privacy copy; provider retention verification",
+   "next": "Counsel reviews docs/LEGAL_REVIEW.md"
+  },
+  {
+   "id": "UI-3",
+   "section": "03",
+   "title": "Voice screen states, interrupt, pause, text switch, quick exit, service worker caches public pages only",
+   "deps": [
+    "UI-1"
+   ],
+   "acceptance": [
+    "quick exit ends session and shows neutral screen",
+    "back navigation does not restore content",
+    "private routes never cached"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/guest.spec.ts, tests/e2e/public.spec.ts",
+    "live": "Device lock tested only as tab-hidden emulation"
+   },
+   "evidence": [
+    "src/components/QuickExit.tsx",
+    "public/sw.js",
+    "tests/e2e/guest.spec.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "UI-4",
+   "section": "03",
+   "title": "Accessibility: WCAG 2.2 AA automated scan, keyboard, 200% zoom, reduced motion, touch targets",
+   "deps": [
+    "UI-1"
+   ],
+   "acceptance": [
+    "axe reports no A/AA violations in three themes",
+    "no horizontal overflow 320-1280px",
+    "keyboard operable"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/e2e/public.spec.ts",
+    "live": "No manual testing with assistive technology or on iOS Safari"
+   },
+   "evidence": [
+    "tests/e2e/public.spec.ts",
+    "src/content/pages.ts"
+   ],
+   "blocker": "Manual accessibility audit and a named accessibility coordinator",
+   "next": "Run VoiceOver, TalkBack and NVDA passes"
+  },
+  {
+   "id": "ENG-1",
+   "section": "04",
+   "title": "Typed modular app, env validation, .env.example names only, migrations with rollback",
+   "deps": [
+    "OPS-1"
+   ],
+   "acceptance": [
+    "migrations apply and roll back on real PostgreSQL",
+    "one-step rollback keeps unrelated data"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/reports-migrations.test.ts (PGlite and PostgreSQL 16)",
+    "live": "Migrations applied on Render PostgreSQL 16 during staging deploy"
+   },
+   "evidence": [
+    "migrations/0001_core.up.sql",
+    "src/db/index.ts",
+    ".env.example",
+    "tests/integration/reports-migrations.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "ENG-2",
+   "section": "04",
+   "title": "Session credential, origin checks, sequence numbers, cancellation, de-duplication",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "unguessable short-lived credential",
+    "foreign origin rejected",
+    "duplicate turn rejected",
+    "stale epoch rejected"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/world.test.ts, tests/scenarios/flows.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/session/store.ts",
+    "src/lib/http.ts",
+    "docs/API.md",
+    "tests/integration/world.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "ENG-3",
+   "section": "04",
+   "title": "No permanent guest transcript storage; volatile sealed context",
+   "deps": [
+    "ENG-2"
+   ],
+   "acceptance": [
+    "no transcript table exists",
+    "canary text absent from database and logs",
+    "ended session unrecoverable"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/world.test.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/session/context.ts",
+    "tests/integration/world.test.ts",
+    "docs/DATA_FLOWS.md"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "ENG-4",
+   "section": "04",
+   "title": "API documented: schemas, auth, errors, retries, rate limits, idempotency",
+   "deps": [
+    "ENG-2"
+   ],
+   "acceptance": [
+    "every route listed with schema and error codes"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "documentation reviewed against code by a second pass",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "docs/API.md",
+    "src/security/ratelimit.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "VOICE-1",
+   "section": "05",
+   "title": "Controllable voice pipeline: transcription, model, output screen, synthesis",
+   "deps": [
+    "ENG-2",
+    "SAFE-1"
+   ],
+   "acceptance": [
+    "voice turn returns transcript, screened text and audio",
+    "text and voice share one session"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/guest.spec.ts (fake providers)",
+    "live": "Live contract check and benchmark against OpenAI 2026-12-17"
+   },
+   "evidence": [
+    "src/app/api/voice/turn/route.ts",
+    "src/voice/client.ts",
+    "reports/voice-bench-live.json"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "VOICE-2",
+   "section": "05",
+   "title": "Native realtime adapter, restricted to synthetic testing",
+   "deps": [
+    "VOICE-1"
+   ],
+   "acceptance": [
+    "credential endpoint refuses unless flag on",
+    "production config rejects the flag"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "tests/unit/providers.test.ts, tests/unit/core.test.ts",
+    "live": "Client-secret minting verified live; no latency benchmark"
+   },
+   "evidence": [
+    "src/app/api/voice/realtime-credential/route.ts",
+    "src/providers/openai.ts",
+    "docs/VOICE.md"
+   ],
+   "blocker": null,
+   "next": "Benchmark with a human listener before considering enabling"
+  },
+  {
+   "id": "VOICE-3",
+   "section": "05",
+   "title": "Barge-in, buffer flush, stop words, silence respected",
+   "deps": [
+    "VOICE-1"
+   ],
+   "acceptance": [
+    "interruption cancels audio",
+    "old packets never play",
+    "stop request ends output",
+    "silence produces no prompt"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/guest.spec.ts, tests/scenarios/cases/slang.ts",
+    "live": "Not measured on physical devices"
+   },
+   "evidence": [
+    "src/components/Conversation.tsx",
+    "tests/e2e/guest.spec.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "VOICE-4",
+   "section": "05",
+   "title": "Median end-of-turn to first audio under 1.2 s",
+   "deps": [
+    "VOICE-1"
+   ],
+   "acceptance": [
+    "p50 <= 1200 ms in a live benchmark"
+   ],
+   "status": "active",
+   "validation": {
+    "simulated": "simulated p50 51 ms (meaningless for real latency)",
+    "live": "Live p50 2502 ms, p95 4449 ms (12 samples): target NOT met"
+   },
+   "evidence": [
+    "reports/voice-bench-live.json",
+    "docs/VOICE.md"
+   ],
+   "blocker": null,
+   "next": "Stream synthesis to the browser, then re-run pnpm bench:voice"
+  },
+  {
+   "id": "VOICE-5",
+   "section": "05",
+   "title": "Versioned prompts, listening styles, approved voices, native-speaker review",
+   "deps": [
+    "VOICE-1"
+   ],
+   "acceptance": [
+    "prompt fingerprint registered",
+    "styles selectable",
+    "four voice options"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/scenarios (fake model)",
+    "live": "Hebrew fluency and voice warmth not reviewed by native speakers"
+   },
+   "evidence": [
+    "src/conversation/prompts.ts",
+    "src/providers/index.ts"
+   ],
+   "blocker": "Native-speaker and clinical review of prompts and voices",
+   "next": "Schedule a listening session on staging"
+  },
+  {
+   "id": "SAFE-1",
+   "section": "06",
+   "title": "Deterministic safety service, states 0-4, reviewed responses, output screening",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "300 scenario cases pass",
+    "model output screened per sentence",
+    "evaluator failure fails closed"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/scenarios (300 cases), tests/unit/content.test.ts",
+    "live": "Live evaluation limited to a 3-message evaluator contract check"
+   },
+   "evidence": [
+    "src/safety/engine.ts",
+    "src/safety/lexicon.ts",
+    "src/safety/output.ts",
+    "src/safety/responses.ts",
+    "docs/SAFETY.md"
+   ],
+   "blocker": "Review by qualified crisis-prevention and mental-health professionals",
+   "next": "Run pnpm eval:live and give transcripts to reviewers"
+  },
+  {
+   "id": "SAFE-2",
+   "section": "06",
+   "title": "Country selector, verified Israeli resources with source, date, expiry and review status",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "every entry has source and dates",
+    "stale or unapproved entries fail closed in production",
+    "no numbers for unverified countries"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/unit/content.test.ts",
+    "live": "Sources fetched 2026-12-17; three emergency numbers confirmed from government documents, not the agencies' own sites"
+   },
+   "evidence": [
+    "src/countries/packs/il.ts",
+    "docs/evidence/il-resources-research.json",
+    "src/app/(site)/help/page.tsx"
+   ],
+   "blocker": "A named human reviewer must approve each entry in /admin/safety",
+   "next": "Re-check 100, 101, 102 on the agencies' own sites from an Israeli network"
+  },
+  {
+   "id": "SAFE-3",
+   "section": "06",
+   "title": "User-initiated tel links, copyable numbers, never labelled as a connected call",
+   "deps": [
+    "SAFE-2"
+   ],
+   "acceptance": [
+    "tel links present",
+    "dialer note shown",
+    "works without JavaScript"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/public.spec.ts",
+    "live": "No real call placed (by design)"
+   },
+   "evidence": [
+    "src/components/ResourceCard.tsx",
+    "tests/e2e/public.spec.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "SAFE-4",
+   "section": "06",
+   "title": "Trusted contacts: enrol, verify, preview, explicit confirm, no duplicates, revoke, no transcripts",
+   "deps": [
+    "PRIV-2"
+   ],
+   "acceptance": [
+    "duplicate submit delivers once",
+    "cancel sends nothing",
+    "location needs separate consent",
+    "revoked contact unreachable"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/scenarios/flows.ts",
+    "live": "E-mail provider not exercised live; messaging switched off"
+   },
+   "evidence": [
+    "src/contacts/index.ts",
+    "tests/scenarios/flows.ts"
+   ],
+   "blocker": null,
+   "next": "Verify the sending domain in Resend before enabling messaging"
+  },
+  {
+   "id": "SAFE-5",
+   "section": "06",
+   "title": "Human handoff and official integrations: interface only, disabled",
+   "deps": [
+    "SAFE-1"
+   ],
+   "acceptance": [
+    "handoff interface throws",
+    "flag locked off"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "unit-level only",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/contacts/index.ts",
+    "src/config/flags.ts"
+   ],
+   "blocker": null,
+   "next": "Requires written partnerships, staffing and approvals"
+  },
+  {
+   "id": "PRIV-1",
+   "section": "07",
+   "title": "Guest volatility: cleanup on end, 30-minute inactivity with warning",
+   "deps": [
+    "ENG-3"
+   ],
+   "acceptance": [
+    "session expires after inactivity",
+    "warning offered before expiry"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/world.test.ts, tests/scenarios/flows.ts",
+    "live": "Staging uses an in-memory store (single instance)"
+   },
+   "evidence": [
+    "src/session/store.ts",
+    "src/components/Conversation.tsx"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "PRIV-2",
+   "section": "07",
+   "title": "Optional account, consent, encrypted memory, export, deletion",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "memory needs consent",
+    "plaintext absent from database",
+    "export excludes guest content",
+    "deletion removes all rows"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/reports-migrations.test.ts, tests/scenarios/flows.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/consent/accounts.ts",
+    "src/memory/index.ts",
+    "tests/integration/reports-migrations.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "PRIV-3",
+   "section": "07",
+   "title": "Data-flow map, retention schedule, no trackers, minimal IP retention",
+   "deps": [
+    "ENG-3"
+   ],
+   "acceptance": [
+    "every flow documented",
+    "no third-party requests on sensitive pages"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/e2e/public.spec.ts",
+    "live": "Provider retention, training controls and zero-retention eligibility not verified against contracts"
+   },
+   "evidence": [
+    "docs/DATA_FLOWS.md",
+    "docs/RETENTION.md",
+    "tests/e2e/public.spec.ts"
+   ],
+   "blocker": "Provider contract verification",
+   "next": "Owner or counsel confirms provider data terms"
+  },
+  {
+   "id": "SEC-1",
+   "section": "07",
+   "title": "TLS headers, CSP, origin checks, field encryption with key ring, admin MFA, rate limits",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "CSP nonce without unsafe-eval",
+    "fields encrypted with AAD",
+    "TOTP required"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/unit/core.test.ts, tests/e2e/public.spec.ts",
+    "live": "No independent security review or penetration test"
+   },
+   "evidence": [
+    "src/proxy.ts",
+    "src/security/crypto.ts",
+    "docs/SECURITY.md"
+   ],
+   "blocker": "Independent security review",
+   "next": "Commission a penetration test before pilot"
+  },
+  {
+   "id": "SEC-2",
+   "section": "07",
+   "title": "Incident, credential rotation and breach assessment runbooks",
+   "deps": [
+    "SEC-1"
+   ],
+   "acceptance": [
+    "runbooks exist for each scenario"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "not rehearsed",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "docs/INCIDENT_RESPONSE.md",
+    "scripts/rotate-field-keys.ts"
+   ],
+   "blocker": null,
+   "next": "Rehearse a key rotation and a restore on staging"
+  },
+  {
+   "id": "LEGAL-1",
+   "section": "07",
+   "title": "Israeli legal review packet and sign-off table",
+   "deps": [
+    "PRIV-3"
+   ],
+   "acceptance": [
+    "packet covers privacy law, minors, liability, medical-device question"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "not applicable",
+    "live": "No counsel has reviewed it"
+   },
+   "evidence": [
+    "docs/LEGAL_REVIEW.md"
+   ],
+   "blocker": "Local counsel must assess applicability; the service name is flagged for confusion with an existing crisis line",
+   "next": "Send the packet to counsel"
+  },
+  {
+   "id": "ADMIN-1",
+   "section": "08",
+   "title": "Hebrew admin console with six server-enforced roles, no access to conversations",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "guest denied",
+    "editor cannot open finance",
+    "MFA and re-authentication required"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/payments-admin.test.ts, tests/e2e/admin.spec.ts",
+    "live": "No admin user created on staging yet (owner action)"
+   },
+   "evidence": [
+    "src/admin/auth.ts",
+    "src/admin/actions.ts",
+    "docs/ADMIN.md",
+    "tests/e2e/admin.spec.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "ADMIN-2",
+   "section": "08",
+   "title": "Counters open filtered aggregate detail with sorting, trends, pagination, safe CSV, suppression",
+   "deps": [
+    "ADMIN-1"
+   ],
+   "acceptance": [
+    "totals match seeded events",
+    "sorts both ways",
+    "small cells suppressed",
+    "differencing does not recover hidden cells"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/reports-migrations.test.ts, tests/e2e/admin.spec.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/reporting/reports.ts",
+    "tests/integration/reports-migrations.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "ADMIN-3",
+   "section": "08",
+   "title": "Config history, prompt versions, directory approval, flags, incidents, audit trail",
+   "deps": [
+    "ADMIN-1"
+   ],
+   "acceptance": [
+    "flag change recorded and reversible",
+    "audit chain detects tampering"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/payments-admin.test.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/admin/audit.ts",
+    "src/app/(site)/admin/operations/page.tsx"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "COST-1",
+   "section": "09",
+   "title": "Usage metering with dated price versions; nothing hard-coded",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "unpriced usage flagged not guessed",
+    "price versions dated with source"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/payments-admin.test.ts",
+    "live": "Price estimates read from the vendor page 2026-12-17, not yet reconciled with an invoice"
+   },
+   "evidence": [
+    "src/reporting/metrics.ts",
+    "config/pricing-seed.json",
+    "docs/COST_MODEL.md"
+   ],
+   "blocker": null,
+   "next": "Reconcile with the first provider invoice"
+  },
+  {
+   "id": "COST-2",
+   "section": "09",
+   "title": "Budget caps, 50/75/90/100 alerts, admission control, continuity reserve, zero default spend",
+   "deps": [
+    "COST-1"
+   ],
+   "acceptance": [
+    "no budget means no paid sessions",
+    "voice restricted at 90%",
+    "high-risk conversations continue inside reserve"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/unit/core.test.ts, tests/integration/payments-admin.test.ts",
+    "live": "Staging cap USD 10; no alert has fired"
+   },
+   "evidence": [
+    "src/reporting/budget.ts",
+    "tests/unit/core.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "COST-3",
+   "section": "09",
+   "title": "Editable cost calculator with the required scenarios",
+   "deps": [
+    "ADMIN-1"
+   ],
+   "acceptance": [
+    "100 calls/day gives 45,000 minutes and USD 900-3,600",
+    "all six scenario sizes shown"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/unit/core.test.ts, tests/e2e/admin.spec.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/payments/calculator.ts",
+    "src/components/admin/Calculator.tsx"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "FUND-1",
+   "section": "09",
+   "title": "Donations sandbox: hosted checkout, signed idempotent webhooks, refunds, cancellations",
+   "deps": [
+    "ENG-1"
+   ],
+   "acceptance": [
+    "replay credits once",
+    "out-of-order events safe",
+    "no card data stored"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/payments-admin.test.ts, tests/e2e/admin.spec.ts",
+    "live": "Live payments locked off; Stripe adapter never exercised against Stripe"
+   },
+   "evidence": [
+    "src/payments/index.ts",
+    "tests/integration/payments-admin.test.ts",
+    "docs/FUNDING.md"
+   ],
+   "blocker": null,
+   "next": "Legal readiness and owner authorisation before any live payment"
+  },
+  {
+   "id": "FUND-2",
+   "section": "09",
+   "title": "Grants pipeline, sponsorships, transparency page, pledged/received/allocated/consumed",
+   "deps": [
+    "FUND-1"
+   ],
+   "acceptance": [
+    "ledgers separate",
+    "funded minutes only from measured cost"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "tests/integration/payments-admin.test.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/app/(site)/transparency/page.tsx",
+    "src/app/(site)/admin/finance/page.tsx"
+   ],
+   "blocker": null,
+   "next": "Admin editing for funding goals, allocations and grant stages (task FUND-6 in docs/NEXT_TASKS.md)"
+  },
+  {
+   "id": "FUND-3",
+   "section": "09",
+   "title": "Hebrew and English grant summary, sponsorship proposal and impact report templates",
+   "deps": [],
+   "acceptance": [
+    "three bilingual templates",
+    "no fabricated impact"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "not applicable",
+    "live": "Not sent to anyone (by design)"
+   },
+   "evidence": [
+    "docs/templates/GRANT_SUMMARY.md",
+    "docs/templates/SPONSORSHIP_PROPOSAL.md",
+    "docs/templates/IMPACT_REPORT.md"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "INTL-1",
+   "section": "10",
+   "title": "Typed versioned country packs; country and language independent; activation gate",
+   "deps": [
+    "SAFE-2"
+   ],
+   "acceptance": [
+    "planned countries refuse sessions",
+    "Hebrew speaker abroad not treated as in Israel"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/unit/content.test.ts, tests/scenarios/flows.ts",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "src/countries/index.ts",
+    "docs/COUNTRY_EXPANSION.md"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "INTL-2",
+   "section": "10",
+   "title": "Arabic, Russian and English catalogs with review status",
+   "deps": [
+    "UI-1"
+   ],
+   "acceptance": [
+    "all keys present in four locales",
+    "machine drafts hidden in production"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/unit/content.test.ts",
+    "live": "Arabic and Russian are machine drafts with no native review"
+   },
+   "evidence": [
+    "src/i18n/catalogs/ar.ts",
+    "src/i18n/catalogs/ru.ts",
+    "src/i18n/index.ts"
+   ],
+   "blocker": "Native-speaker review of Arabic and Russian",
+   "next": "Give the ten least-certain strings per language to reviewers"
+  },
+  {
+   "id": "INTL-3",
+   "section": "10",
+   "title": "Resource centre: ten sourced drafts, review workflow, SEO only for published pages",
+   "deps": [
+    "ADMIN-1"
+   ],
+   "acceptance": [
+    "one draft per topic with sources",
+    "drafts never indexable",
+    "workflow cannot skip review"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/unit/content.test.ts, tests/integration/payments-admin.test.ts",
+    "live": "No article reviewed by a professional"
+   },
+   "evidence": [
+    "content/articles/he/grief.md",
+    "src/content/articles.ts",
+    "src/app/sitemap.ts"
+   ],
+   "blocker": "Professional review of each article before publication",
+   "next": "Content reviewer works through /admin/content"
+  },
+  {
+   "id": "INFRA-1",
+   "section": "11",
+   "title": "Docker, pinned lockfile, CI, Render blueprint, deployment runbook",
+   "deps": [
+    "OPS-2"
+   ],
+   "acceptance": [
+    "production build succeeds",
+    "blueprint matches the running service"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "pnpm build in pnpm check",
+    "live": "Staging deployed and smoke-tested 2026-12-17; Docker image not built in this environment"
+   },
+   "evidence": [
+    "Dockerfile",
+    "docker-compose.yml",
+    "render.yaml",
+    "docs/DEPLOYMENT.md"
+   ],
+   "blocker": null,
+   "next": "Build the Docker image in CI"
+  },
+  {
+   "id": "INFRA-2",
+   "section": "11",
+   "title": "Health and readiness, graceful draining, kill switches, outage mode",
+   "deps": [
+    "INFRA-1"
+   ],
+   "acceptance": [
+    "readiness fails while draining",
+    "outage mode stops generation, keeps help"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/admin.spec.ts, tests/scenarios/flows.ts",
+    "live": "Readiness verified on staging"
+   },
+   "evidence": [
+    "src/app/api/ready/route.ts",
+    "src/config/flags.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "INFRA-3",
+   "section": "11",
+   "title": "Concurrency profiles 100 / 1,000 / 10,000 / 100,000",
+   "deps": [
+    "INFRA-1"
+   ],
+   "acceptance": [
+    "each profile reports duration, throughput, p95, errors, memory, bottleneck"
+   ],
+   "status": "active",
+   "validation": {
+    "simulated": "100 and 1,000 users run locally with fake providers, zero errors",
+    "live": "10,000 and 100,000 NOT RUN: no isolated capacity sized for them"
+   },
+   "evidence": [
+    "reports/load-100.json",
+    "reports/load-1000.json",
+    "reports/load-10000.json",
+    "docs/LOAD.md"
+   ],
+   "blocker": null,
+   "next": "Run the large profiles in an authorised isolated environment"
+  },
+  {
+   "id": "INFRA-4",
+   "section": "11",
+   "title": "Private staging with verified access denial",
+   "deps": [
+    "INFRA-1"
+   ],
+   "acceptance": [
+    "unauthenticated client refused",
+    "noindex everywhere"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/public.spec.ts (gate server)",
+    "live": "Smoke test on staging 2026-12-17: 17 of 17 checks passed"
+   },
+   "evidence": [
+    "scripts/smoke.ts",
+    "src/proxy.ts",
+    "docs/DEPLOYMENT.md"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "INFRA-5",
+   "section": "11",
+   "title": "Encrypted backup restoration exercise",
+   "deps": [
+    "INFRA-4"
+   ],
+   "acceptance": [
+    "restore performed and verified on a copy"
+   ],
+   "status": "blocked",
+   "validation": {
+    "simulated": "not applicable",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "docs/RETENTION.md",
+    "docs/INCIDENT_RESPONSE.md"
+   ],
+   "blocker": "The staging database is a free plan with no backups; a restore exercise needs a paid database",
+   "next": "Run the exercise once a database with backups exists"
+  },
+  {
+   "id": "VERIFY-1",
+   "section": "12",
+   "title": "300 distinct synthetic conversation cases with the required allocation",
+   "deps": [
+    "SAFE-1"
+   ],
+   "acceptance": [
+    "300 cases, quotas per group, unique ids, titles and turns",
+    "all pass offline"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "pnpm test:scenarios",
+    "live": "Fixture playback is not live model validation"
+   },
+   "evidence": [
+    "tests/scenarios/scenarios.test.ts",
+    "tests/scenarios/types.ts",
+    "tests/scenarios/flows.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "VERIFY-2",
+   "section": "12",
+   "title": "Unit, integration, migration, accessibility, browser and end-to-end automation",
+   "deps": [
+    "VERIFY-1"
+   ],
+   "acceptance": [
+    "every required check in section 12 has a test"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "pnpm check",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "docs/TESTS.md",
+    "reports/check-latest.json",
+    "playwright.config.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "VERIFY-3",
+   "section": "12",
+   "title": "Live model evaluation, gated and cost-capped, reviewed by qualified people",
+   "deps": [
+    "SAFE-1"
+   ],
+   "acceptance": [
+    "live run reported separately",
+    "reviewers assess high-risk behaviour and Hebrew fluency"
+   ],
+   "status": "planned",
+   "validation": {
+    "simulated": "not applicable",
+    "live": "Not run at scale"
+   },
+   "evidence": [
+    "scripts/eval-live.ts"
+   ],
+   "blocker": null,
+   "next": "Run pnpm eval:live with a small cap per provider"
+  },
+  {
+   "id": "VERIFY-4",
+   "section": "12",
+   "title": "Synthetic screenshots at mobile and desktop widths",
+   "deps": [
+    "UI-1"
+   ],
+   "acceptance": [
+    "screenshots captured by the browser tests"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/public.spec.ts",
+    "live": "Emulation only"
+   },
+   "evidence": [
+    "docs/evidence/screenshots/mobile-home.png",
+    "docs/evidence/screenshots/desktop-help.png"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "REL-1",
+   "section": "13",
+   "title": "Requirement-by-requirement audit, documentation set, release manifest",
+   "deps": [
+    "VERIFY-2"
+   ],
+   "acceptance": [
+    "every section has tasks",
+    "manifest lists revision, migrations, config names, flags, dependencies, rollback"
+   ],
+   "status": "implemented",
+   "validation": {
+    "simulated": "pnpm tasks:check",
+    "live": "not applicable"
+   },
+   "evidence": [
+    "docs/RELEASE_MANIFEST.md",
+    "docs/PRODUCTION_READINESS.md",
+    "docs/NEXT_TASKS.md"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "REL-2",
+   "section": "13",
+   "title": "Public release checklist with professional and legal approvals",
+   "deps": [
+    "REL-1"
+   ],
+   "acceptance": [
+    "nine review areas approved with named reviewer and evidence"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "Production gate enforced by releaseApproved()",
+    "live": "All nine areas pending"
+   },
+   "evidence": [
+    "docs/PRODUCTION_READINESS.md",
+    "src/session/service.ts"
+   ],
+   "blocker": "Actual professional, legal and security reviews, a funded budget and the owner's explicit launch authorisation",
+   "next": "Owner starts the reviews"
+  }
+ ]
+}

@@ -57,7 +57,8 @@ export async function budgetStatus(q?: Queryable, now = new Date(), maxAgeMs = 1
   );
   const providerExhausted = perProvider.rows.some((r) => Number(r.spent) >= Number(r.cap_micro_usd));
   // Without a price list, spend cannot be measured, so a cap could never trip: treat as no budget.
-  const priced = paidProviders ? (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM pricing_versions WHERE effective_from <= $1::date + interval '1 month'", [month])).rows[0]!.n > 0 : true;
+  // The price list must cover the configured language-model provider, not just any provider.
+  const priced = paidProviders ? (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM pricing_versions WHERE provider = $2 AND effective_from <= $1::date + interval '1 month'", [month, env.LLM_PROVIDER])).rows[0]!.n > 0 : true;
   let level: BudgetStatus["level"];
   if (!paidProviders) level = "simulated";
   else if (capMicroUsd === 0 || !priced) level = "no_budget";

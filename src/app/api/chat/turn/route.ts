@@ -5,8 +5,8 @@ import { fail, logEvent, ndjsonStream, readJson, requireGuest, sameOrigin } from
 import { recordMetric } from "@/reporting/metrics";
 import { RATE_RULES, rateLimit } from "@/security/ratelimit";
 import { ContextError, openContext, sealContext } from "@/session/context";
-import { acquireTurnLock, listeningSeconds, releaseTurnLock } from "@/session/service";
-import { saveGuestSession, sessionExpiry } from "@/session/store";
+import { acquireOwnedTurnLock, commitTurn, listeningSeconds, releaseOwnedTurnLock } from "@/session/service";
+import { sessionExpiry } from "@/session/store";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,8 @@ export async function POST(req: Request) {
     if (e instanceof ContextError) return fail("bad_request", 400, { detail: "context_rejected" });
     throw e;
   }
-  if (!(await acquireTurnLock(session.id))) return fail("turn_in_progress", 409);
+  const lockToken = await acquireOwnedTurnLock(session.id);
+  if (!lockToken) return fail("turn_in_progress", 409);
   const { budget, memoryFacts, allowedPhones, generationDisabled } = await turnInputs(session);
 
   return ndjsonStream(async (send, signal) => {
@@ -43,13 +44,12 @@ export async function POST(req: Request) {
       for (;;) {
         const r = await gen.next();
         if (r.done) {
-          session.turnCount += 1;
-          session.recentTurnIds = [...session.recentTurnIds, body.data.turnId].slice(-20);
-          session.seq += 1;
           void recordMetric("session_seconds", listeningSeconds(session), { country: session.country, language: session.locale, channel: "text", simulated: session.simulated });
-          await saveGuestSession(session);
-          const exp = sessionExpiry(session);
-          send({ type: "context", context: sealContext(session, r.value.context), seq: session.seq, epoch, idleExpiresAt: exp.idleExpiresAt, hardExpiresAt: exp.hardExpiresAt });
+          const committed = await commitTurn(session, epoch, body.data.turnId);
+          if (committed) {
+            const exp = sessionExpiry(committed.stored);
+            send({ type: "context", context: sealContext(committed.stored, r.value.context), seq: committed.stored.seq, epoch, idleExpiresAt: exp.idleExpiresAt, hardExpiresAt: exp.hardExpiresAt });
+          }
           void recordMetric("turn", 1, { country: session.country, language: session.locale, channel: "text", simulated: session.simulated });
           break;
         }
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
         send({ type: "error", code: "internal", epoch });
       }
     } finally {
-      await releaseTurnLock(session.id);
+      await releaseOwnedTurnLock(session.id, lockToken);
     }
   }, req.signal);
 }

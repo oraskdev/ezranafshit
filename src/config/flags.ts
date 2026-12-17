@@ -52,6 +52,13 @@ export async function getFlags(maxAgeMs = 5_000): Promise<Flags> {
     if (ENV_LOCKED.includes(key) && !flags[key]) continue;
     flags[key] = enabled as boolean;
   }
+  const env = getEnv();
+  if (env.APP_ENV === "production") {
+    // The startup check covers environment flags only; a console override must obey the same rule.
+    if (env.EMAIL_PROVIDER === "fake") flags.messaging = false;
+    if (env.STT_PROVIDER === "fake" || env.TTS_PROVIDER === "fake") flags.voice = false;
+    if (env.PAYMENT_PROVIDER === "sandbox") flags.payments = false;
+  }
   if (flags.outage_mode) {
     flags.new_ai_sessions = false;
   }

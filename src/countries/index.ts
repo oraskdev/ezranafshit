@@ -51,6 +51,9 @@ export function isStale(entry: ResourceEntry, today = new Date()): boolean {
 export interface ResourceOverlay {
   status?: Record<string, ResourceEntry["status"]>;
   reviewer?: Record<string, string>;
+  /** Dates recorded by the reviewer; they replace the pack's dates for that entry. */
+  verifiedOn?: Record<string, string>;
+  expiresOn?: Record<string, string>;
   countryStatus?: Record<string, CountryStatus>;
 }
 
@@ -64,7 +67,7 @@ export function effectiveResources(code: string, overlay: ResourceOverlay = {}, 
   if (!pack) return [];
   const allowed = displayableStatuses(appEnv);
   return pack.resources
-    .map((r) => ({ ...r, status: overlay.status?.[r.id] ?? r.status, reviewer: overlay.reviewer?.[r.id] ?? r.reviewer }))
+    .map((r) => ({ ...r, status: overlay.status?.[r.id] ?? r.status, reviewer: overlay.reviewer?.[r.id] ?? r.reviewer, verifiedOn: overlay.verifiedOn?.[r.id] ?? r.verifiedOn, expiresOn: overlay.expiresOn?.[r.id] ?? r.expiresOn }))
     .filter((r) => allowed.includes(r.status) && !isStale(r, today));
 }
 

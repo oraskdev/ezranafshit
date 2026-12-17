@@ -119,9 +119,16 @@ export async function adminVerifyTotp(token: string, code: string, q?: Queryable
   const s = await db.query<{ id: string; admin_id: string }>("SELECT id, admin_id FROM admin_sessions WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now()", [hashToken(token)]);
   const session = s.rows[0];
   if (!session) return false;
+  const lock = await db.query<{ locked: boolean }>("SELECT (locked_until IS NOT NULL AND locked_until > now()) AS locked FROM admin_users WHERE id = $1", [session.admin_id]);
+  if (lock.rows[0]?.locked) return false;
   const t = await totpSecretFor(db, session.admin_id);
   if (!t || !verifyTotp(t.secret, code)) {
-    await db.query("UPDATE admin_users SET failed_attempts = failed_attempts + 1, locked_until = CASE WHEN failed_attempts + 1 >= $1::int THEN now() + ($2::text || ' minutes')::interval ELSE locked_until END WHERE id = $3", [MAX_FAILED, String(LOCK_MINUTES), session.admin_id]);
+    const r = await db.query<{ failed_attempts: number }>(
+      "UPDATE admin_users SET failed_attempts = failed_attempts + 1, locked_until = CASE WHEN failed_attempts + 1 >= $1::int THEN now() + ($2::text || ' minutes')::interval ELSE locked_until END WHERE id = $3 RETURNING failed_attempts",
+      [MAX_FAILED, String(LOCK_MINUTES), session.admin_id],
+    );
+    // Too many wrong codes: the half-authenticated session is useless from here on.
+    if ((r.rows[0]?.failed_attempts ?? 0) >= MAX_FAILED) await db.query("UPDATE admin_sessions SET revoked_at = now() WHERE id = $1", [session.id]);
     return false;
   }
   await db.query("UPDATE admin_sessions SET mfa_passed = true, reauth_at = now() WHERE id = $1", [session.id]);
@@ -150,9 +157,11 @@ export async function adminReauth(identity: AdminIdentity, password: string, cod
   const t = await totpSecretFor(db, identity.id);
   if (!r.rows[0] || !t) return false;
   if (!(await verifyPassword(password, r.rows[0].password_hash)) || !verifyTotp(t.secret, code)) {
+    await db.query("UPDATE admin_users SET failed_attempts = failed_attempts + 1, locked_until = CASE WHEN failed_attempts + 1 >= $1::int THEN now() + ($2::text || ' minutes')::interval ELSE locked_until END WHERE id = $3", [MAX_FAILED, String(LOCK_MINUTES), identity.id]);
     await audit({ actor: identity.email, actorRole: identity.role, action: "admin.reauth_failed" }, db);
     return false;
   }
+  await db.query("UPDATE admin_users SET failed_attempts = 0 WHERE id = $1", [identity.id]);
   await db.query("UPDATE admin_sessions SET reauth_at = now() WHERE id = $1", [identity.sessionId]);
   return true;
 }

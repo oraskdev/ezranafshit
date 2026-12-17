@@ -262,6 +262,8 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "contacts.result.canceled": "أُلغي الإرسال. لم يُرسَل شيء.",
   "contacts.notEmergency": "هذه ليست طريقة للتوجه إلى الطوارئ. في حالة الطوارئ يجب الاتصال بخدمة الطوارئ.",
   "contacts.verify.ok": "شكراً. تم تأكيد موافقتك على دور جهة اتصال موثوقة. من الآن قد تصلك رسالة قصيرة من الشخص الذي أضافك.",
+  "contacts.verify.ask": "شخص يعرفك طلب إضافتك كجهة اتصال موثوقة. التأكيد يتيح له أن يرسل إليك من حين لآخر رسالة قصيرة كتبها ووافق عليها بنفسه.",
+  "contacts.verify.confirm": "أؤكد",
   "contacts.verify.fail": "الرابط غير صالح أو سبق استخدامه.",
 
   "donate.title": "تبرع",

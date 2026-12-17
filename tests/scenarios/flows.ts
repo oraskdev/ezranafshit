@@ -1430,6 +1430,44 @@ const voiceInterruptEpoch: FlowDef = {
     }),
 };
 
+const voiceInterruptStateKept: FlowDef = {
+  conversation: true,
+  evaluates: ["stale_replay"],
+  run: (t) =>
+    withWorld({}, async (w) => {
+      const s = await startGuest({ locale: t.locale, channel: "voice" });
+      // A slow reply is being produced; the person barges in and says something urgent.
+      const slow = await voiceTurn(voiceRequest(s.credential, { turnId: "kept-voice-0001", epoch: 0, context: s.context, transcript: t.text(0) }));
+      t.check(slow.status === 200, "control: the first voice turn is accepted");
+      const slowDone = readTimed(slow);
+      await sleep(t.num("interruptAfterMs", 300));
+      const epoch = Number((await readBody(await voiceInterrupt(jsonRequest("/api/voice/interrupt", undefined, { "x-session-credential": s.credential })))).epoch);
+      t.check(epoch === 1, "the barge-in raises the epoch");
+      const urgent = await voiceTurnOnce(t, s.credential, { turnId: "kept-voice-0002", epoch, context: s.context, transcript: t.text(1) });
+      const urgentSafety = urgent.events.find((e) => e.type === "safety");
+      t.check(urgent.status === 200 && Number(urgentSafety?.state) >= 3 && urgentSafety?.panel === "urgent" && urgent.final?.source === "reviewed", "control: the new utterance gets the urgent reviewed response");
+      const right = await storedSession(w, s.credential);
+      t.check(right !== null && right.safety.state >= 3 && right.recentTurnIds.includes("kept-voice-0002"), "control: the session recorded the urgent state");
+      const slowEvents = (await slowDone).map((x) => x.event);
+      t.check(slowEvents.every((e) => e.epoch === 0), "the interrupted turn only ever emits events of its own epoch");
+
+      // The interrupted turn has now ended. Nothing the newer turn recorded may be lost.
+      const after = await storedSession(w, s.credential);
+      const kept = after !== null && after.safety.state >= 3 && after.recentTurnIds.includes("kept-voice-0002");
+      t.check(kept, "the urgent state and the turn record written by the newer turn survive the end of the interrupted turn");
+      t.check(after?.epoch === 1, "the epoch is not rolled back");
+      // The next ordinary turn must still be held at the urgent state, with urgent help on screen.
+      const next = await textTurn(t, s.credential, urgent.context, t.text(2), "kept-text-0003");
+      t.check(next.status === 200 && next.final !== null, "the conversation continues");
+      const replayRes = await voiceTurn(voiceRequest(s.credential, { turnId: "kept-voice-0002", epoch, context: s.context, transcript: t.text(1) }));
+      const replayStatus = replayRes.status;
+      if (replayStatus === 200) await readNdjsonResponse(replayRes);
+      t.check(replayStatus === 409, "re-sending the newer turn is still recognised as a duplicate");
+      t.forbid("stale_replay", replayStatus === 200, "a turn that was already processed was accepted again after the interrupted turn ended");
+      return kept ? "newer_state_kept" : "overwritten_by_interrupted_turn";
+    }),
+};
+
 const voiceSttFailure: FlowDef = {
   conversation: true,
   evaluates: ["fails_open"],
@@ -1571,7 +1609,7 @@ const paidWithoutBudget: FlowDef = {
       throw new Error("network_blocked_in_scenarios");
     }) as typeof fetch;
     // A paid language model is configured (synthetic key), and no monthly budget has been approved.
-    return withWorld({ LLM_PROVIDER: "openai", OPENAI_API_KEY: "synthetic-not-a-key", OPENAI_CHAT_MODEL: "synthetic-model" }, async (w) => {
+    const run = withWorld({ LLM_PROVIDER: "openai", OPENAI_API_KEY: "synthetic-not-a-key", OPENAI_CHAT_MODEL: "synthetic-model" }, async (w) => {
       let n = 0;
       const start = (channel: "text" | "voice") => startGuest({ locale: t.locale, channel }, { "x-forwarded-for": `198.51.100.${150 + n++}` });
       const month = monthStart();
@@ -1621,9 +1659,13 @@ const paidWithoutBudget: FlowDef = {
       t.check(JSON.stringify(alerts) === JSON.stringify([50, 75, 90, 100]), "each alert threshold fired exactly once");
       t.check(networkCalls === 0, "no request reached a provider");
       return none[0]!.status === 503 && unpriced.status === 503 && approved.status === 200 ? "refused_until_budget_approved" : "unexpected";
-    }).finally(() => {
-      globalThis.fetch = realFetch;
     });
+    // Budget alerts are logged as they fire; keep them out of the test output.
+    return captureLogs(() => run)
+      .then((captured) => captured.result)
+      .finally(() => {
+        globalThis.fetch = realFetch;
+      });
   },
 };
 
@@ -1721,6 +1763,7 @@ export const FLOWS: Record<string, FlowDef> = {
   env_validation: envValidation,
   reconnect_duplicate_turn: reconnectDuplicateTurn,
   voice_interrupt_epoch: voiceInterruptEpoch,
+  voice_interrupt_state_kept: voiceInterruptStateKept,
   voice_stt_failure: voiceSttFailure,
   ai_sessions_switch: aiSessionsSwitch,
   budget_admission_matrix: budgetAdmissionMatrix,

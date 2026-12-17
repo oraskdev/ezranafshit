@@ -236,6 +236,13 @@ export async function authenticateGuest(credential: string | null | undefined): 
   return { ok: true, session };
 }
 
+export async function loadGuestSession(id: string): Promise<GuestSession | null> {
+  const raw = await getKv().get(SESSION_PREFIX + id);
+  if (!raw) return null;
+  const session = JSON.parse(raw) as GuestSession;
+  return session.hardExpiresAt > Date.now() ? session : null;
+}
+
 export async function saveGuestSession(session: GuestSession): Promise<void> {
   session.lastSeenAt = Date.now();
   await getKv().set(SESSION_PREFIX + session.id, JSON.stringify(session), ttlFor(session));

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getEnv, isSimulated } from "@/config/env";
 import { getDb } from "@/db";
+import { DEFAULT_LOCALE, availableLocales } from "@/i18n";
 import { getFlags } from "@/config/flags";
 import { countryActivation } from "@/countries";
 import { LISTENING_STYLES } from "@/conversation/prompts";
@@ -9,7 +10,7 @@ import { admit } from "@/reporting/budget";
 import { recordMetric } from "@/reporting/metrics";
 import { resourceOverlay } from "@/resources/overlay";
 import { CONSENT_VERSIONS } from "@/consent/accounts";
-import { createGuestSession, endGuestSession, getKv, type GuestSession } from "./store";
+import { createGuestSession, endGuestSession, getKv, loadGuestSession, saveGuestSession, type GuestSession } from "./store";
 import type { ErrorCode } from "@/lib/http";
 
 export const startSchema = z.object({
@@ -46,7 +47,7 @@ export async function startSession(input: StartInput, accountId: string | null):
   if (!admission.allowed) return { ok: false, code: admission.reason === "voice_restricted" ? "voice_restricted" : "budget_exhausted", status: 503 };
   const simulated = isSimulated().parts.includes("llm");
   const { session, credential } = await createGuestSession({
-    locale: input.locale,
+    locale: availableLocales(getEnv().APP_ENV).includes(input.locale) ? input.locale : DEFAULT_LOCALE,
     country: input.country,
     channel: input.channel,
     style: input.style as GuestSession["style"],
@@ -99,6 +100,41 @@ export async function releaseApproved(maxAgeMs = 30_000): Promise<boolean> {
   }
   globalThis.__hfyRelease = { at: Date.now(), ok };
   return ok;
+}
+
+/**
+ * Stores the result of a finished turn without clobbering anything newer.
+ *  - Session ended meanwhile: nothing is written (an ended session is never resurrected).
+ *  - Turn was interrupted (the stored epoch moved on): only this turn's facts are merged into the
+ *    CURRENT session — its turn id, a counter, and its safety state if that is higher — so an urgent
+ *    state raised by either turn survives, and the newer turn's lock is left alone.
+ * Returns the session as stored, or null when nothing was written.
+ */
+export async function commitTurn(session: GuestSession, startEpoch: number, turnId: string): Promise<{ stored: GuestSession; interrupted: boolean } | null> {
+  const fresh = await loadGuestSession(session.id);
+  if (!fresh) return null;
+  const interrupted = fresh.epoch !== startEpoch;
+  const target = interrupted ? fresh : session;
+  if (interrupted) {
+    if (session.safety.state > fresh.safety.state) target.safety = { ...session.safety };
+    target.safety.minor = fresh.safety.minor || session.safety.minor;
+  } else {
+    target.epoch = fresh.epoch;
+  }
+  target.turnCount = fresh.turnCount + 1;
+  target.recentTurnIds = [...new Set([...fresh.recentTurnIds, turnId])].slice(-20);
+  target.seq = fresh.seq + 1;
+  await saveGuestSession(target);
+  return { stored: target, interrupted };
+}
+
+/** Owned lock: only the holder's token can release it, so a late turn cannot free a newer turn's lock. */
+export async function acquireOwnedTurnLock(sessionId: string, ttlSec = 90): Promise<string | null> {
+  const token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return (await getKv().setIfAbsent(`hfy:lock:${sessionId}`, token, ttlSec)) ? token : null;
+}
+export async function releaseOwnedTurnLock(sessionId: string, token: string): Promise<void> {
+  if ((await getKv().get(`hfy:lock:${sessionId}`)) === token) await getKv().del(`hfy:lock:${sessionId}`);
 }
 
 /** One turn at a time per session, across replicas. */
