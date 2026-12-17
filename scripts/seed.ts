@@ -1,0 +1,81 @@
+import { createPgDb, type Db } from "../src/db";
+import { CONSENT_VERSIONS } from "../src/consent/accounts";
+import { promptFingerprint } from "../src/conversation/prompts";
+import { COUNTRY_PACKS } from "../src/countries";
+import { sha256 } from "../src/security/crypto";
+import { hourBucket } from "../src/reporting/metrics";
+
+/**
+ * Seeds reference rows (consent versions, country policies, prompt version) and, with
+ * `--synthetic`, a deterministic set of SIMULATED aggregate events for dashboards and tests.
+ * Synthetic rows are always flagged simulated=true and can never be mistaken for real usage.
+ */
+export async function seedReference(db: Db): Promise<void> {
+  for (const [kind, version] of Object.entries(CONSENT_VERSIONS)) {
+    await db.query("INSERT INTO consent_versions (kind, version, text_sha256) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", [kind, version, sha256(`${kind}:${version}`)]);
+  }
+  for (const pack of Object.values(COUNTRY_PACKS)) {
+    await db.query("INSERT INTO country_policies (country, status, pack_version, min_age) VALUES ($1,$2,$3,$4) ON CONFLICT (country) DO NOTHING", [pack.code, pack.status === "approved" ? "review_candidate" : pack.status, pack.version, pack.minAge]);
+  }
+  const fp = promptFingerprint();
+  await db.query("INSERT INTO prompt_versions (name, version, sha256, status) VALUES ($1,$2,$3,'draft') ON CONFLICT (name, version) DO NOTHING", [fp.name, fp.version, fp.sha256]);
+}
+
+export interface SyntheticTotals {
+  [metric: string]: number;
+}
+
+/** Deterministic synthetic aggregates: known totals so dashboard tests can assert exact numbers. */
+export async function seedSynthetic(db: Db, now = new Date(), simulated = true): Promise<SyntheticTotals> {
+  const totals: SyntheticTotals = {};
+  const add = async (metric: string, value: number, hoursAgo: number, country: string, language: string, channel: "text" | "voice" | "none") => {
+    const at = new Date(now.getTime() - hoursAgo * 3_600_000);
+    await db.query(
+      `INSERT INTO usage_buckets (bucket_start, country, language, channel, metric, simulated, value) VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (bucket_start, country, language, channel, metric, simulated) DO UPDATE SET value = usage_buckets.value + EXCLUDED.value`,
+      [hourBucket(at), country, language, channel, metric, simulated, value],
+    );
+    totals[metric] = (totals[metric] ?? 0) + value;
+  };
+  for (let day = 0; day < 6; day++) {
+    const h = day * 24 + 2;
+    await add("session_started", 40 + day * 5, h, "IL", "he", "text");
+    await add("session_started", 20 + day * 2, h, "IL", "he", "voice");
+    await add("session_started", 10, h, "IL", "ar", "text");
+    await add("session_started", 3, h, "IL", "ru", "text"); // small cell: must be suppressed in breakdowns
+    await add("session_ended", 30 + day * 4, h, "IL", "he", "text");
+    await add("session_seconds", (30 + day * 4) * 600, h, "IL", "he", "text");
+    await add("turn", 300 + day * 10, h, "IL", "he", "text");
+    await add("voice_turn", 120, h, "IL", "he", "voice");
+    await add("safety_state_2", 12, h, "IL", "he", "text");
+    await add("safety_state_3", 2, h, "IL", "he", "text");
+    await add("help_click", 9, h, "IL", "he", "none");
+  }
+  for (const [le, count] of [[300, 40], [500, 80], [800, 60], [1200, 30], [2000, 12], [5000, 3]] as const) {
+    await db.query("INSERT INTO latency_histograms (bucket_start, metric, le_ms, simulated, count) VALUES ($1,'text_first_token',$2,$3,$4) ON CONFLICT (bucket_start, metric, le_ms, simulated) DO UPDATE SET count = latency_histograms.count + EXCLUDED.count", [hourBucket(new Date(now.getTime() - 3_600_000)), le, simulated, count]);
+  }
+  return totals;
+}
+
+async function main() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is required");
+  const db = await createPgDb(url, { max: 1 });
+  try {
+    await seedReference(db);
+    console.log("reference data seeded");
+    if (process.argv.includes("--synthetic")) {
+      if (process.env.APP_ENV === "production") throw new Error("synthetic data is refused in production");
+      const totals = await seedSynthetic(db);
+      console.log("synthetic SIMULATED aggregates seeded:", JSON.stringify(totals));
+    }
+  } finally {
+    await db.close();
+  }
+}
+if (process.argv[1]?.endsWith("seed.ts")) {
+  main().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

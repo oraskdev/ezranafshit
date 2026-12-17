@@ -79,7 +79,14 @@ export async function readJson<T>(req: Request, schema: z.ZodType<T>, maxBytes =
   return { ok: true, data: result.data };
 }
 
+/**
+ * Guest session credential. It travels in its own header so it never collides with the
+ * HTTP Basic credentials of the private-staging gate (both would otherwise need `Authorization`).
+ */
+export const SESSION_HEADER = "x-session-credential";
 export function bearer(req: Request): string | null {
+  const own = req.headers.get(SESSION_HEADER);
+  if (own) return own.trim();
   const h = req.headers.get("authorization");
   if (!h || !h.startsWith("Bearer ")) return null;
   return h.slice(7).trim();

@@ -118,7 +118,7 @@ export function Conversation(props: {
     phaseRef.current = phase;
   }, [phase]);
 
-  const authHeaders = useCallback((): Record<string, string> => ({ authorization: `Bearer ${cred.current ?? ""}` }), []);
+  const authHeaders = useCallback((): Record<string, string> => ({ "x-session-credential": cred.current ?? "" }), []);
 
   const push = useCallback((role: Msg["role"], text: string): string => {
     const id = newId();
@@ -142,7 +142,7 @@ export function Conversation(props: {
       const c = cred.current;
       cred.current = null;
       context.current = null;
-      if (c) void fetch("/api/session/end", { method: "POST", headers: { authorization: `Bearer ${c}` }, keepalive: true }).catch(() => undefined);
+      if (c) void fetch("/api/session/end", { method: "POST", headers: { "x-session-credential": c }, keepalive: true }).catch(() => undefined);
       setMessages([]);
       setDraft("");
       setPanel("none");
@@ -161,7 +161,7 @@ export function Conversation(props: {
     const onHide = () => {
       // Tab closed or navigated away: end the session so the key is destroyed immediately.
       const c = cred.current;
-      if (c) void fetch("/api/session/end", { method: "POST", headers: { authorization: `Bearer ${c}` }, keepalive: true }).catch(() => undefined);
+      if (c) void fetch("/api/session/end", { method: "POST", headers: { "x-session-credential": c }, keepalive: true }).catch(() => undefined);
       stopMedia();
     };
     window.addEventListener("hfy:quick-exit", onExit);

@@ -1,7 +1,7 @@
 import { getFlags } from "@/config/flags";
 import { runTurn } from "@/conversation/engine";
 import { turnInputs } from "@/conversation/turn-route";
-import { fail, logEvent, ndjsonStream, requireGuest, sameOrigin } from "@/lib/http";
+import { bearer, fail, logEvent, ndjsonStream, requireGuest, sameOrigin } from "@/lib/http";
 import { getProviders } from "@/providers";
 import { recordLatency, recordMetric, recordUsage } from "@/reporting/metrics";
 import { RATE_RULES, rateLimit } from "@/security/ratelimit";
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     let seq = 0;
     const emit = (obj: Record<string, unknown>) => send({ ...obj, epoch, seq: seq++ });
     const stillCurrent = async () => {
-      const fresh = await authenticateGuest(req.headers.get("authorization")?.slice(7));
+      const fresh = await authenticateGuest(bearer(req));
       return fresh.ok && fresh.session.epoch === epoch;
     };
     const started = Date.now();
@@ -115,7 +115,7 @@ export async function POST(req: Request) {
           session.recentTurnIds = [...session.recentTurnIds, turnId].slice(-20);
           session.seq += 1;
           // The epoch may have been bumped by an interruption; keep the newer value.
-          const fresh = await authenticateGuest(req.headers.get("authorization")?.slice(7));
+          const fresh = await authenticateGuest(bearer(req));
           if (fresh.ok) session.epoch = Math.max(session.epoch, fresh.session.epoch);
           await saveGuestSession(session);
           const exp = sessionExpiry(session);

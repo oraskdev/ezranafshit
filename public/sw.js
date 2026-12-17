@@ -41,7 +41,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.headers.has("authorization")) return;
+  if (req.headers.has("x-session-credential")) return;
   if (NEVER.some((re) => re.test(url.pathname))) return;
 
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/")) {
