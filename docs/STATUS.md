@@ -18,6 +18,8 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 - **Admin console:** redesigned (side navigation, overview tiles, charts); Models page (comparison, synthetic case viewer, spend per provider, priority order); Traffic page (visitors, page views, sources, languages, counted by the site itself); Search-visibility page (index status, content inventory, who is visible today).
 - **Content:** 22 topics × 4 languages = 88 article pages (drafts; Arabic and Russian are machine translations), a hub per language, translation links, multilingual sitemap, `llms.txt`.
 - **Site:** first-visit language from the browser, the name in four scripts, the owner's dedication on the home page and footer.
+- **Design D** (brief version 3): new symbol, colours, Heebo font, lockups, icons and share cards; the owner's funding announcement once at the top of the home page; home actions "talk / write / help now"; optional neutral home-screen icon.
+- **Search:** titles and descriptions per language, home page guides and FAQ with structured data, share images, per-language addresses, 32 guide topics (Hebrew complete; translations in progress), IndexNow after each content change ([SEO](SEO.md)).
 - **Public pilot opened** at the owner's instruction: no sign-in, indexable public pages in four languages (`?lang=` and article paths, hreflang), sitemap with 116 addresses, IndexNow notified (HTTP 202, 116 URLs).
 
 ## What works end to end
@@ -26,6 +28,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 - Urgent help page with 15 Israeli resources (source, check date, expiry, review status), without AI, JavaScript, cookies or network after a first visit.
 - Safety routing (states 0–4), reviewed responses in four languages, sentence-level output screening, minors transition, stop words, silence; the same routing gates live calls.
 - Optional account by recovery code, encrypted private memory, trusted contacts (e-mail, switched off), export and deletion.
+- Design D identity with light, dark and high-contrast themes; browser tests at 320, 390, 768 and 1440 px.
 - Hebrew admin console: six roles, optional TOTP, re-authentication, overview, traffic, models, search visibility, finance, flags, directory and article review, audit trail, release gate.
 - Cost metering with dated price versions for three providers, budget caps with admission control, sandbox donations, transparency page.
 - Public pilot on Render with real providers under a USD 30 monthly cap; OpenAI answers, Anthropic and xAI are configured and selectable in the console.
