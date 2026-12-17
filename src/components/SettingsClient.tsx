@@ -14,6 +14,7 @@ interface Props {
   text: string;
   motion: string;
   country: string;
+  discreet: boolean;
   countries: { code: string; name: string }[];
 }
 
@@ -22,6 +23,7 @@ export function SettingsClient(props: Props) {
   const [theme, setTheme] = useState(props.theme);
   const [text, setText] = useState(props.text);
   const [motion, setMotion] = useState(props.motion);
+  const [discreet, setDiscreet] = useState(props.discreet);
   const [saved, setSaved] = useState(false);
   const [account, setAccount] = useState<{ createdAt: string } | null | undefined>(undefined);
   const [recovery, setRecovery] = useState<string | null>(null);
@@ -158,6 +160,27 @@ export function SettingsClient(props: Props) {
             {t("settings.motion")}
             <br />
             <span className="muted">{t("settings.motionHint")}</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t("settings.discreet")}</legend>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={discreet}
+            onChange={(e) => {
+              setDiscreet(e.target.checked);
+              setPref("hfy_discreet", e.target.checked ? "1" : "0");
+              setSaved(true);
+            }}
+            data-testid="settings-discreet"
+          />
+          <span>
+            {t("settings.discreetLabel")}
+            <br />
+            <span className="muted">{t("settings.discreetHint")}</span>
           </span>
         </label>
       </fieldset>

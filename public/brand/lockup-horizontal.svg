@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" role="img" aria-label="עזרה נפשית – EzraNafshit.com">
+<style>text{font-family:Heebo,Arial,sans-serif}</style>
+<g transform="translate(680 9)"><svg x="0" y="0" width="300" height="282" viewBox="0 0 300 282" aria-hidden="true">
+
+<circle cx="99" cy="50" r="47" fill="#FFA17D"/>
+<circle cx="201" cy="50" r="47" fill="#AD1749"/>
+<path fill="#FFA17D" d="M135 122 C99 102 61 82 39 98 C-15 138 -1 222 72 261 C117 285 168 279 202 242 C221 221 239 184 220 175 C204 167 169 198 105 190 C64 185 34 157 57 136 C75 119 100 138 135 122Z"/>
+<path fill="#AD1749" d="M179 275 C253 263 295 207 293 148 C291 111 266 79 231 91 C186 104 150 146 105 145 C83 145 69 138 68 152 C67 169 103 178 133 176 C180 173 205 149 227 160 C264 178 223 246 179 275Z"/>
+</svg></g>
+<text x="640" y="150" text-anchor="start" direction="rtl" font-size="112" font-weight="800" fill="#321E28">עזרה נפשית</text>
+<text x="640" y="232" text-anchor="end" direction="ltr" font-size="52" font-weight="500" fill="#664451">EzraNafshit.com</text>
+</svg>

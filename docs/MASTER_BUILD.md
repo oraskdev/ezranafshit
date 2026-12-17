@@ -1,11 +1,75 @@
-# HERE FOR YOU | Claude Code autonomous build mandate
-Version 2 • Israel first • Hebrew RTL • single self-contained brief
+# EzraNafshit.com | Claude Code autonomous build mandate
+Version 3 • Israel first • Hebrew RTL • single self-contained brief
 
 **Start building now.** Treat this document as the implementation task. Read to the end, inspect the assigned workspace, then write and test working software in this run. Carry the entire scope through private release readiness, including the modules after the initial MVP. Do not stop for plan approval or routine choices. Reply to the owner in concise Hebrew. Keep code, technical documentation and test names in English.
 
+## Approved Israeli identity and homepage announcement
+
+Implement this section as part of the existing product. The owner selected design D. The announcement is a copy change only. Preserve existing product functionality, pricing, safety, and budget controls. Do not infer a new billing system or runtime rules from the wording.
+
+**Exact Hebrew announcement** — use once at the top of the homepage, in the first visible section just below the brand header and above the conversation choices.
+
+> השירות ניתן באהבה ובמימון יוצרי האתר, והוא תמיד יישאר בחינם. היקף הפעילות עשוי להשתנות בהתאם לתקציב הזמין.
+
+Render the following directly in server HTML. In JSX use className. Keep both sentences visible, wrapping naturally. Never interrupt entry with a dialog, sound, ticker, countdown, donation button or acknowledgement. No recurring notice in active chats or emergency flows. Keep urgent help visible in the header on mobile. Keep the separate AI disclosure before first use. This is editorial copy only. No change to synthesized speech.
+
+```html
+<aside class="funding" lang="he" dir="rtl" aria-label="מימון השירות">
+  <strong>השירות ניתן באהבה ובמימון יוצרי האתר, והוא תמיד יישאר בחינם.</strong>
+  <span>היקף הפעילות עשוי להשתנות בהתאם לתקציב הזמין.</span>
+</aside>
+```
+
+### Logo D • embracing figures
+
+Primary brand **עזרה נפשית**. Domain **EzraNafshit.com**. Canonical host ezranafshit.com once verified. Never assume domain ownership or change DNS. The symbol has two equal circular heads, peach on viewer's left, raspberry on viewer's right, flowing arms with open negative space. Do not mirror in RTL. Use this original SVG reconstruction of option D as the implementation asset. It is an approximate redraw. Save the following block as public/brand/hug-d.svg. No option letter, other variants or board borders.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 282" role="img" aria-labelledby="title">
+<title id="title">עזרה נפשית</title>
+<circle cx="99" cy="50" r="47" fill="#FFA17D"/>
+<circle cx="201" cy="50" r="47" fill="#AD1749"/>
+<path fill="#FFA17D" d="M135 122 C99 102 61 82 39 98 C-15 138 -1 222 72 261 C117 285 168 279 202 242 C221 221 239 184 220 175 C204 167 169 198 105 190 C64 185 34 157 57 136 C75 119 100 138 135 122Z"/>
+<path fill="#AD1749" d="M179 275 C253 263 295 207 293 148 C291 111 266 79 231 91 C186 104 150 146 105 145 C83 145 69 138 68 152 C67 169 103 178 133 176 C180 173 205 149 227 160 C264 178 223 246 179 275Z"/>
+</svg>
+```
+
+Use a horizontal lockup on desktop with icon on the right, Hebrew wordmark in 800 weight and exact mixed-case domain in a separate LTR line. Use a compact header for phones and stacked lockup for share cards. Set the symbol to decorative when paired with readable brand text. Use only the symbol on a warm white tile for favicon and PWA icons, with 20% inset for maskable icons. Create SVG and transparent PNG lockups, 192 and 512 icons and social preview. Provide optional discreet launcher naming for privacy.
+
+### Color tokens and layout
+
+Production palette derived visually from D. Use variables throughout all public, admin and email views. Keep warning/error semantics separate from the brand. Never rely on color alone.
+
+```css
+:root {
+  --peach:#FFA17D; --raspberry:#AD1749; --wine:#71052E;
+  --bg:#FFFAF7; --surface:#FFFFFF; --notice:#FFF0E9;
+  --ink:#321E28; --secondary:#664451; --line:#EBD5D1;
+  --action:#AD1749; --on-action:#FFFFFF; --hover:#850E38;
+  --link:#71052E; --focus:#71052E; --success:#16634E; --danger:#A01B27;
+}
+[data-theme="dark"] {
+  --bg:#20141B; --surface:#311E29; --notice:#432630;
+  --ink:#FFF8F5; --secondary:#F1CED2; --line:#795563;
+  --action:#FFA17D; --on-action:#321E28; --hover:#FFC2A7;
+  --link:#FFB69B; --focus:#FFD1BB; --success:#9CE6CA; --danger:#FFA8AF;
+}
+.funding {
+  color:var(--ink); background:var(--notice); border-radius:16px;
+  border-inline-start:4px solid var(--action); padding:12px 16px;
+  max-inline-size:48rem; margin:12px auto; text-align:start;
+  font:400 1rem/1.55 "Heebo",Arial,sans-serif; box-sizing:border-box;
+}
+.funding strong {display:block; color:var(--link); font-weight:700}
+.funding span {display:block; color:var(--secondary); font-size:.9375rem}
+:focus-visible {outline:3px solid var(--focus); outline-offset:4px}
+```
+
+Self-host licensed Heebo with Hebrew support. Body 16–18px, main heading 28–40px, generous line spacing. Voice button uses action/on-action, chat uses surface/link with an action border. Use peach for decorative details with dark ink. Avoid white text on peach. Allow users to choose system, light or dark mode. Verify contrast and zoom. Build visual tests for 320, 390, 768 and 1440px, RTL and LTR, both themes. Assert exact copy once on homepage, no clipping or overlap, logo remains unmirrored and direct help remains available. Keep existing protected routes and provider credentials isolated. Never reuse My Stats keys by default.
+
 ## 01 • Operating independently
 
-1. Inspect repository instructions, git status, branches, package locks, existing CI, deployment configuration and available integrations. Preserve owner changes. Work in the assigned project only. If empty, scaffold here. If unrelated, use an isolated here-for-you subdirectory without modifying the unrelated app or its deployment. If a browser chat lacks write access, produce a runnable project archive where possible and report the exact access gap.
+1. Inspect repository instructions, git status, branches, package locks, existing CI, deployment configuration and available integrations. Preserve owner changes. Work in the assigned project only. If empty, scaffold here. If unrelated, use an isolated ezranafshit subdirectory without modifying the unrelated app or its deployment. If a browser chat lacks write access, produce a runnable project archive where possible and report the exact access gap.
 2. Keep this brief in the project as docs/MASTER_BUILD.md. Merge a short pointer and resume procedure into CLAUDE.md without overwriting existing rules. Create docs/STATUS.md, docs/DECISIONS.md and tasks.json. Give every section below one or more task IDs, dependencies, acceptance tests, status, evidence, remaining blocker and next action. Use planned, active, blocked, implemented, verified and external-review states. Track simulated and live validation separately.
 3. Choose sensible reversible defaults. Use current stable compatible dependencies, pinned lockfiles and official provider docs. Never ask the owner to pick colors, libraries, routes, implementation order, database names or whether to continue. Honor prior scoped approvals. Use existing scoped credentials only for their intended project and purpose. Never request secrets in chat or expose them in output.
 4. Iterate continuously. Select the highest-priority unblocked item, implement a vertical slice, run targeted tests, repair failures, run regression checks, update evidence and commit logical changes locally when supported. Continue immediately. After repeated identical failures change approach, isolate the dependency, record the error without sensitive data and proceed elsewhere. Never weaken a test or claim success to clear a blocker.
@@ -16,13 +80,13 @@ Version 2 • Israel first • Hebrew RTL • single self-contained brief
 
 ## 02 • Product contract
 
-Offer free, warm, nonjudgmental AI listening at any hour. No mandatory account, payment, real name or phone. The working brand HERE FOR YOU / כאן בשבילך is configurable in one place, including domain, logo, title, email identity and PWA assets. No domain purchase. Start with a restricted Israeli adult pilot, 18+ by simple self-declaration without collecting birth dates. Keep urgent help open to everyone. Defer a minors service pending dedicated safeguarding review. If a minor discloses age mid-conversation, provide a compassionate transition to age-appropriate verified support without abandoning urgent assistance.
+Keep the listening service permanently free for users. Aim for round-the-clock availability within operational limits. No mandatory account, payment, real name or phone. The approved brand EzraNafshit.com / עזרה נפשית is configurable in one place, including domain, logo, title, email identity and PWA assets. No domain purchase. Start with a restricted Israeli adult pilot, 18+ by simple self-declaration without collecting birth dates. Keep urgent help open to everyone. Defer a minors service pending dedicated safeguarding review. If a minor discloses age mid-conversation, provide a compassionate transition to age-appropriate verified support without abandoning urgent assistance.
 
 Design for loneliness, grief, stress, financial worry, relationships, family conflict, isolation, older adults, soldiers and veterans, abuse and general conversation. Never market this as therapy, a medical service, a human operator or a monitored rescue service.
 
 ## 03 • First minute and interface
 
-Build a polished mobile-first installable PWA. Warm off-white surfaces, soft blue and sage accents, readable Hebrew type, restrained motion, dark and high-contrast variants. Provide original scalable icon and maskable launcher assets. Support RTL/LTR, screen readers, keyboard, 200% zoom, reduced motion, large touch targets and WCAG 2.2 AA testing. Check narrow Android, iOS Safari, tablets and desktop. No horizontal overflow or keyboard-covered inputs.
+Build a polished mobile-first installable PWA. Warm off-white surfaces, peach and raspberry accents, readable Hebrew type, restrained motion, dark and high-contrast variants. Provide original scalable icon and maskable launcher assets. Support RTL/LTR, screen readers, keyboard, 200% zoom, reduced motion, large touch targets and WCAG 2.2 AA testing. Check narrow Android, iOS Safari, tablets and desktop. No horizontal overflow or keyboard-covered inputs.
 
 Homepage primary actions, in Hebrew:
 

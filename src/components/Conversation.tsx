@@ -703,7 +703,7 @@ export function Conversation(props: {
             <svg aria-hidden="true" viewBox="0 0 24 24" width="48" height="48">
               <path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-1.56a8 8 0 0 1-7-7.94 1 1 0 1 1 2 0 6 6 0 0 0 12 0Z" />
             </svg>
-            <span>{t("gate.startVoice")}</span>
+            <span>{props.hero ? t("home.talk") : t("gate.startVoice")}</span>
           </button>
         ) : (
           <button className="btn btn--primary btn--xl" type="button" onClick={() => void start("text")} disabled={starting} data-testid="gate-start">
@@ -723,21 +723,12 @@ export function Conversation(props: {
         </p>
         {props.hero ? (
           <div className="gate__secondary">
-            <Link className="btn btn--xl" href="/chat" data-testid="home-write">
+            <Link className="btn btn--xl btn--write" href="/chat" data-testid="home-write">
               {t("home.write")}
             </Link>
             <Link className="btn btn--urgent btn--xl" href="/help" data-testid="home-help">
               {t("home.helpNow")}
             </Link>
-          </div>
-        ) : null}
-        {props.hero ? (
-          <div className="gift" data-testid="home-gift">
-            <span className="gift__heart">
-              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M12 21.2c-.3 0-.6-.1-.8-.3C8.300 18.500 2 13.800 2 8.600 2 5.500 4.400 3.200 7.300 3.200c1.900 0 3.600 1 4.700 2.500 1.100-1.500 2.800-2.500 4.700-2.500 2.900 0 5.300 2.300 5.300 5.400 0 5.200-6.300 9.900-9.200 12.300-.200.200-.500.300-.800.300Z" fill="currentColor" /></svg>
-            </span>
-            <strong>{t("home.gift.title")}</strong>
-            <span>{t("home.gift.body")}</span>
           </div>
         ) : null}
         <details className="gate__more">

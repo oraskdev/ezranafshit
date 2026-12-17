@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const mine = all.filter((a) => a.locale === locale);
   const readable = mine.length > 0;
   return {
-    title: translate(locale, "resources.title"),
-    description: translate(locale, "resources.lead"),
+    title: translate(locale, "resources.metaTitle"),
+    description: translate(locale, "resources.metaDescription"),
     alternates: { canonical: hubPath(locale), languages: languageAlternates(hubLocales(all).map((l) => ({ locale: l, path: hubPath(l) }))) },
-    openGraph: { type: "website", title: translate(locale, "resources.title"), description: translate(locale, "resources.lead"), locale: LOCALE_META[locale].bcp47, url: hubPath(locale) },
+    openGraph: { type: "website", title: translate(locale, "resources.metaTitle"), description: translate(locale, "resources.metaDescription"), images: [{ url: `/brand/og-${locale}.png`, width: 1200, height: 630 }], locale: LOCALE_META[locale].bcp47, url: hubPath(locale) },
     robots: readable && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
   };
 }

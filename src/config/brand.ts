@@ -19,6 +19,10 @@ export interface Brand {
   themeColor: string;
   backgroundColor: string;
   logoPath: string;
+  /** Design D symbol (two embracing figures). Never mirrored, also in right-to-left layouts. */
+  symbolPath: string;
+  /** The domain as written for people (mixed case). */
+  displayDomain: string;
   iconPath: string;
   maskableIconPath: string;
 }
@@ -40,9 +44,11 @@ export const brand: Brand = {
   emailFromName: env("BRAND_EMAIL_FROM_NAME", "עזרה נפשית"),
   emailFromAddress: env("BRAND_EMAIL_FROM_ADDRESS", "no-reply@ezranafshit.com"),
   contactEmail: env("BRAND_CONTACT_EMAIL", "contact@ezranafshit.com"),
-  themeColor: "#3f6f8f",
-  backgroundColor: "#faf7f2",
-  logoPath: "/brand/logo.svg",
+  themeColor: "#AD1749",
+  backgroundColor: "#FFFAF7",
+  logoPath: "/brand/lockup-horizontal.svg",
+  symbolPath: "/brand/hug-d.svg",
+  displayDomain: env("BRAND_DISPLAY_DOMAIN", "EzraNafshit.com"),
   iconPath: "/brand/icon.svg",
   maskableIconPath: "/brand/icon-maskable.svg",
 };

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { listCountries } from "@/countries";
 import { getEnv } from "@/config/env";
@@ -15,6 +16,7 @@ export default async function SettingsPage() {
     <main id="main">
       <h1>{translate(prefs.locale, "settings.title")}</h1>
       <SettingsClient
+        discreet={(await cookies()).get("hfy_discreet")?.value === "1"}
         locales={availableLocales(getEnv().APP_ENV).map((l) => ({ code: l, name: LOCALE_META[l].nativeName }))}
         theme={prefs.theme}
         text={prefs.text}

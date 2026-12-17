@@ -130,6 +130,73 @@ test.describe("resource centre in four languages", () => {
   });
 });
 
+test.describe("design D identity", () => {
+  const FUNDING_1 = "השירות ניתן באהבה ובמימון יוצרי האתר, והוא תמיד יישאר בחינם.";
+  const FUNDING_2 = "היקף הפעילות עשוי להשתנות בהתאם לתקציב הזמין.";
+  for (const theme of ["light", "dark"] as const) {
+    for (const width of [320, 390, 768, 1440]) {
+      for (const lang of ["he", "en"] as const) {
+        test(`${lang} ${theme} ${width}px: funding notice once, no overflow or overlap, symbol not mirrored, help in reach`, async ({ browser }) => {
+          const ctx = await newClient(browser, { viewport: { width, height: 900 } });
+          await ctx.addCookies([{ name: "hfy_theme", value: theme, url: "http://localhost:3200" }]);
+          const page = await ctx.newPage();
+          await page.goto(lang === "he" ? "/" : "/?lang=en");
+          await page.evaluate(() => document.fonts.ready);
+          const funding = page.locator("aside.funding");
+          await expect(funding).toHaveCount(1);
+          if (lang === "he") {
+            await expect(funding.locator("strong")).toHaveText(FUNDING_1);
+            await expect(funding.locator("span")).toHaveText(FUNDING_2);
+            expect((await page.locator("body").innerText()).split(FUNDING_1).length - 1).toBe(1); // exactly once
+          }
+          await expect(funding).toHaveAttribute("dir", lang === "he" ? "rtl" : "ltr");
+          // Order: header, then the notice, then the conversation choices; nothing overlaps.
+          const box = (await funding.boundingBox())!;
+          const header = (await page.locator(".site-header").boundingBox())!;
+          const call = (await page.getByTestId("gate-start").boundingBox())!;
+          expect(box.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+          expect(call.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+          // The symbol keeps its drawn orientation in both directions.
+          const symbol = page.getByTestId("brand-symbol");
+          await expect(symbol).toHaveAttribute("src", "/brand/hug-d.svg");
+          expect(await symbol.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+          await expect(page.getByTestId("header-help")).toBeVisible();
+          await page.screenshot({ path: `docs/evidence/screenshots/design-d-${lang}-${theme}-${width}.png` });
+          await ctx.close();
+        });
+      }
+    }
+  }
+  test("the notice is not repeated in conversations, on the help page or in the footer, and the primary actions read as specified", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(page.getByTestId("gate-start")).toContainText("אני רוצה לדבר");
+    await expect(page.getByTestId("home-write")).toHaveText("אני רוצה לכתוב");
+    await expect(page.getByTestId("home-help")).toHaveText("אני צריך עזרה עכשיו");
+    for (const path of ["/help", "/chat", "/resources/he"]) {
+      await page.goto(path);
+      await expect(page.locator("aside.funding")).toHaveCount(0);
+      await expect(page.locator("body")).not.toContainText(FUNDING_1);
+    }
+    await ctx.close();
+  });
+  test("a person can choose a neutral name and icon for the installed app", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const plain = (await (await ctx.request.get("/manifest.webmanifest")).json()) as { name: string; icons: { src: string }[] };
+    expect(plain.name).toContain("עזרה נפשית");
+    await ctx.addCookies([{ name: "hfy_discreet", value: "1", url: "http://localhost:3200" }]);
+    const discreet = (await (await ctx.request.get("/manifest.webmanifest")).json()) as { name: string; short_name: string; icons: { src: string }[]; shortcuts: unknown[] };
+    expect(discreet.name).toBe("יומן");
+    expect(JSON.stringify(discreet)).not.toMatch(/עזרה|Ezra|help/i);
+    expect(discreet.icons.every((i) => i.src.includes("discreet"))).toBe(true);
+    await ctx.close();
+  });
+});
+
 test.describe("home page for search engines", () => {
   test("explains the service in plain text, answers common questions and links to guides in the page language", async ({ browser }) => {
     const ctx = await newClient(browser);

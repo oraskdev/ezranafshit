@@ -1,7 +1,7 @@
 import { getEnv, isSimulated } from "@/config/env";
 import { getFlags } from "@/config/flags";
 import { countryActivation, effectiveResources, listCountries } from "@/countries";
-import { translate, type MessageKey } from "@/i18n";
+import { LOCALE_META, translate, type MessageKey } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
 import { Conversation } from "@/components/Conversation";
 import { resourceOverlay } from "@/resources/overlay";
@@ -30,6 +30,13 @@ export async function ConversationPage({ mode, hero = false }: { mode: "text" | 
   const minor = all.filter((r) => r.minorAppropriate && (r.category === "emotional_support" || r.category === "children_youth" || r.category === "ambulance")).slice(0, 5);
   return (
     <main id="main">
+      {hero ? (
+        // Design D announcement: exact owner copy, once, first section under the header, above the conversation choices.
+        <aside className="funding" lang={LOCALE_META[locale].bcp47} dir={LOCALE_META[locale].dir} aria-label={t("home.funding.label")} data-testid="home-funding">
+          <strong>{t("home.funding.line1")}</strong>
+          <span>{t("home.funding.line2")}</span>
+        </aside>
+      ) : null}
       <h1 style={hero ? { textAlign: "center" } : undefined}>{hero ? t("home.heading") : mode === "voice" ? t("voice.title") : t("chat.title")}</h1>
       {hero ? <p style={{ textAlign: "center" }}>{t("home.lead")}</p> : null}
       <Conversation hero={hero} initialMode={mode} countries={countries} defaultCountry={defaultCountry} urgent={urgent} offer={offer} minor={minor} simulated={isSimulated().parts.includes("llm")} voiceEnabled={flags.voice} realtimeEnabled={flags.voice && flags.realtime_voice && getEnv().APP_ENV !== "production"} />
