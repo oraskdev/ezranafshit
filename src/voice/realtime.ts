@@ -83,12 +83,19 @@ export async function startRealtimeCall(o: RealtimeOptions): Promise<RealtimeCal
     o.audio.srcObject = e.streams[0] ?? new MediaStream([e.track]);
     void o.audio.play().catch(() => undefined);
   };
+  let lostTimer: number | null = null;
+  const lost = () => {
+    if (closed) return;
+    closed = true;
+    o.onFailure("lost");
+  };
   pc.onconnectionstatechange = () => {
     if (closed) return;
-    if (pc.connectionState === "failed" || pc.connectionState === "disconnected" || pc.connectionState === "closed") {
-      closed = true;
-      o.onFailure("lost");
-    }
+    if (lostTimer !== null) window.clearTimeout(lostTimer);
+    lostTimer = null;
+    if (pc.connectionState === "failed" || pc.connectionState === "closed") lost();
+    // A short network blip reports "disconnected" and usually recovers by itself; give it a few seconds.
+    else if (pc.connectionState === "disconnected") lostTimer = window.setTimeout(() => (pc.connectionState === "connected" ? undefined : lost()), 6000);
   };
   for (const track of stream.getTracks()) pc.addTrack(track, stream);
 
@@ -192,7 +199,7 @@ export async function startRealtimeCall(o: RealtimeOptions): Promise<RealtimeCal
         break;
       case "input_audio_buffer.speech_stopped":
         o.onState("thinking");
-        // If no transcript arrives, the caller is not left in silence: a reviewed line asks them to try again.
+        // If no transcript arrives, the screen returns to listening; a turn nobody could read gets no reply.
         if (waitTimer !== null) window.clearTimeout(waitTimer);
         waitTimer = window.setTimeout(() => {
           waitTimer = null;
@@ -291,6 +298,7 @@ export async function startRealtimeCall(o: RealtimeOptions): Promise<RealtimeCal
     },
     close() {
       closed = true;
+      if (lostTimer !== null) window.clearTimeout(lostTimer);
       if (waitTimer !== null) window.clearTimeout(waitTimer);
       if (levelTimer !== null) window.clearInterval(levelTimer);
       void levelCtx?.close().catch(() => undefined);

@@ -52,13 +52,25 @@ The smoke test first proves that an unauthenticated client is refused.
 
 ### Create your admin user
 
-There are no default accounts. The staging database accepts connections only from inside Render, so run this from the service's Shell tab in the Render dashboard (paid plans), or temporarily add your IP under the database's Access Control and run it locally with the external connection string:
+There are no default accounts. On a host without a shell (Render free plan), set `ADMIN_BOOTSTRAP_EMAIL` and
+`ADMIN_BOOTSTRAP_PASSWORD` (12 characters or more) in the service environment and redeploy: while the admin
+table is empty, the start-up seed creates one owner account. Remove both variables afterwards. With a shell,
+`pnpm admin:create you@example.org owner` does the same and prints a generated password.
 
-```bash
-DATABASE_URL='<connection string>' SESSION_SECRET='<same value as the service>' FIELD_ENCRYPTION_KEYS='<same value as the service>' APP_ENV=staging APP_BASE_URL=https://ezranafshit.com STAGING_BASIC_AUTH='<same value>' pnpm admin:create you@example.org owner
-```
+At the first sign-in the console shows a QR code for an authenticator app, and a six-digit code is required from
+then on. `ADMIN_MFA_REQUIRED=false` switches the second factor off (staging only: production refuses to start
+with it). On the staging site it is currently off at the owner's instruction.
 
-It prints a one-time password and an authenticator setup key once.
+### Sign-in to the private staging site
+
+Browsers get a sign-in page; the user name and password are the two halves of `STAGING_BASIC_AUTH`
+(`user:password`). Tools can still use HTTP Basic.
+
+### Live calls, model order, traffic
+
+- `FLAG_REALTIME_VOICE=true` and `OPENAI_REALTIME_MODEL` switch on live speech-to-speech calls ([VOICE](VOICE.md)). Not accepted in production.
+- A second or third conversation model appears in the console (Models) once its key and model name are set (`ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL`, `XAI_API_KEY` + `XAI_MODEL`).
+- Visitors and page views are counted by the site itself; nothing needs configuring. Search impressions are read in Google Search Console and Bing Webmaster Tools; the sitemap to submit there is `/sitemap.xml` once the site is public.
 
 ## Rollback
 

@@ -43,6 +43,62 @@ Realtime path: credential minting was verified live against the provider (a clie
 
 Not measured: interruption delay on real devices, native-speaker feedback, recognition errors for real speakers, cost per minute.
 
+## Live call mode (speech to speech), added 2026-12-17
+
+The owner compared the sentence-by-sentence call with a commercial voice assistant and asked for the same
+naturalness. A second voice path was built: the browser connects straight to a speech-to-speech model over
+WebRTC (`src/voice/realtime.ts`), using a one-minute credential minted by the server
+(`/api/voice/realtime-credential`).
+
+**Switch:** `FLAG_REALTIME_VOICE` (environment-locked) plus `OPENAI_REALTIME_MODEL`. On for the private staging
+site, off everywhere else, refused in production. If the live connection cannot be made, the call silently uses
+the sentence-by-sentence path.
+
+**How safety works in this mode**
+
+1. The speech model never answers by itself (`create_response: false`). When the caller stops talking, the
+   provider's live transcript of their words goes to `/api/voice/realtime-turn`.
+2. The gate (`src/conversation/realtime-gate.ts`) answers in two steps: the deterministic engine at once, then
+   the structured evaluator, which can only raise. Its routing is the engine's routing; `tests/scenarios/realtime-gate.test.ts`
+   replays 221 scenario conversations through both and requires the same reviewed text, state and panel.
+3. Ordinary speech: the browser asks the model to answer. Possible harm, danger, a disclosed minor, a stop word:
+   the model is told to read the reviewed text exactly (measured once against the provider: an exact match),
+   and the help list opens on the call screen. A later, stricter decision cuts the model off mid-sentence.
+4. The transcript of the model's own speech is screened sentence by sentence in the browser with the same rules
+   as elsewhere; a prohibited sentence cuts the audio and a reviewed line replaces it.
+5. A transcript that never arrives means no reply to that turn. The gate being unreachable means the reviewed
+   "temporarily unavailable" line.
+
+**What this mode cannot do.** Words are heard as they are produced. The screen of the model's speech usually,
+but not always, acts before a sentence is heard. In the default path nothing is heard before it was screened.
+That difference is why the brief restricted this mode, and it needs the safety reviewers' explicit acceptance
+before any public use ([PRODUCTION_READINESS](PRODUCTION_READINESS.md)).
+
+**Privacy.** Audio travels between the browser and the speech provider; the site's server sees only the
+transcript of each caller turn, assesses it and drops it. Nothing of a call is stored.
+
+**Cost.** Speech tokens cost far more than text. One short exchange measured about 100 audio tokens in and
+160–260 out (list prices on 2026-12-17: USD 32 and 64 per million); the audio of the whole call is re-read on
+each turn, at a lower cached rate. Expect a live call to cost many times a sentence-by-sentence call. Usage is
+reported by the caller's browser (an estimate that feeds the monthly cap); the provider's invoice is the authority.
+
+**Not verified.** No WebRTC call could be placed from the build machine. Session settings, Hebrew transcription,
+exact reading, cancel and the usage format were confirmed over the provider's WebSocket interface; the first
+real calls are the owner's on the staging site.
+
+## Measurements on 2026-12-17 after the changes of this day
+
+| Path | Measured | Result |
+|---|---|---|
+| Sentence by sentence, streamed synthesis (desktop browsers) | staging, 3 samples, from the build machine, request sent to first audio | median 2.6 s |
+| Sentence by sentence, one clip per sentence (phones) | same | median 3.2 s |
+| Speech model alone | one probe over WebSocket | caller transcript 0.44 s after end of speech; first audio 0.8–0.9 s after the reply is requested |
+
+Changes behind the first two rows: the wait for end of speech is 700 ms instead of 1,200 ms, sentences are
+synthesised in parallel, the model starts while the evaluator is still deciding, and desktop browsers play
+audio as it is synthesised. Phones use whole clips because Web Audio output can be inaudible there.
+The 1.2 s target is not met on either path.
+
 ## Next steps toward the latency target
 
 1. Stream synthesis to the browser so playback starts with the first audio bytes.

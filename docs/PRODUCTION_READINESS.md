@@ -25,7 +25,12 @@ Legend: ✅ done and verified by an automated check · 🟡 built, awaiting an e
 
 | Gap | Impact | Tracked in |
 |---|---|---|
-| Voice median latency 2.5 s in the one live run, target 1.2 s | conversations feel slower than intended | [VOICE](VOICE.md), task VOICE-4 |
+| Voice latency: 2.6 s (desktop) and 3.2 s (phones) to first audio on the default path, target 1.2 s | the default call feels slow; the live call mode is faster but has the safety limit in the next row | [VOICE](VOICE.md), task VOICE-4 |
+| **Live call mode lets the model be heard as it speaks.** Replies are gated on the caller's transcript and the model's speech is screened and cut off, but a sentence cannot be held back before it is heard | must be accepted explicitly by the mental-health and crisis reviewers before public use; refused in production by the code | [VOICE](VOICE.md), [DECISIONS](DECISIONS.md) D35, task VOICE-2 |
+| Live call mode was never placed as a real call from the build machine; usage is metered from client reports | first real calls are the owner's; the provider invoice is the authority on cost | [VOICE](VOICE.md) |
+| The admin second factor is switched off on staging and the owner password was sent through chat | change the password and switch the second factor on before any real use; production refuses to start without it | [DECISIONS](DECISIONS.md) D30 |
+| 88 article pages are AI-assisted drafts; Arabic and Russian are machine translations | none may be published without a professional and a native-speaker read | task SEO-1 |
+| The site is not public: gated and `noindex` | no search or assistant visibility until the owner decides to publish and a production environment exists | task SEO-2 |
 | Load tested to 1,000 virtual users on one local process only | no production capacity claim is possible | [LOAD](LOAD.md) |
 | No tests on physical phones, real screen readers or iOS Safari | emulation only | [TESTS](TESTS.md) |
 | Trusted contacts are e-mail only; messaging is switched off | no SMS/WhatsApp | [DECISIONS](DECISIONS.md) D9 |

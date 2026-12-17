@@ -10,10 +10,11 @@ import { budgetStatus } from "@/reporting/budget";
 import { spendReport } from "@/reporting/reports";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { Empty, Pill, Section } from "@/components/admin/ui";
+import { LLM_NAME_HE as NAME } from "@/admin/labels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "מודלים", robots: { index: false, follow: false } };
-const NAME: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic (Claude)", xai: "xAI (Grok)", fake: "סימולציה" };
 const usd = (micro: number) => `$${(micro / 1_000_000).toFixed(2)}`;
 const sec = (ms: number | null) => (ms === null ? "—" : `${(ms / 1000).toFixed(1)} ש׳`);
 
@@ -33,10 +34,8 @@ export default async function ModelsPage() {
   const none = { value: "none", label: "ללא" };
   const manage = can(identity.role, "manage_flags");
   return (
-    <AdminShell identity={identity} title="מודלים">
-      <p className="muted">כאן בוחרים איזה מודל שפה עונה בשיחות, רואים כמה כל ספק עלה החודש, ומשווים בין המודלים לפי הערכה חיה על מקרי בדיקה סינתטיים.</p>
-
-      <h2>סדר עדיפות</h2>
+    <AdminShell identity={identity} title="מודלים" lead="כאן בוחרים איזה מודל שפה עונה בשיחות, רואים כמה כל ספק עלה החודש, ומשווים בין המודלים לפי הערכה חיה על מקרי בדיקה סינתטיים.">
+      <Section title="מי עונה בשיחות" hint="המודל הראשון ברשימה עונה. הבאים אחריו הם גיבוי, ונכנסים לפעולה רק אם הקודם נכשל לפני שהתחיל לענות.">
       {env.LLM_PROVIDER === "fake" ? (
         <div className="notice" data-testid="models-simulated">הסביבה הזאת פועלת בסימולציה. אין מודל אמיתי שאפשר לבחור.</div>
       ) : (
@@ -44,7 +43,7 @@ export default async function ModelsPage() {
           <ol data-testid="model-order">
             {order.map((id, i) => (
               <li key={id}>
-                <strong>{NAME[id]}</strong> <span className="num muted">{llmModelName(id, env)}</span> {i === 0 ? "· עונה בשיחות" : "· גיבוי, רק אם הקודם נכשל לפני שהתחיל לענות"}
+                <strong>{NAME[id]}</strong> <span className="num muted">{llmModelName(id, env)}</span> {i === 0 ? <Pill tone="ok">עונה בשיחות</Pill> : <Pill tone="muted">גיבוי</Pill>}
               </li>
             ))}
           </ol>
@@ -66,8 +65,9 @@ export default async function ModelsPage() {
           <p className="muted">השינוי נכנס לתוקף בתוך כמה שניות, נרשם ביומן הביקורת, ואפשר להחזיר אותו מכאן בכל רגע. התקרה החודשית הכוללת ({usd(budget.capMicroUsd)}) חלה על כל הספקים יחד.</p>
         </>
       )}
+      </Section>
 
-      <h2>הוצאה החודש לפי ספק</h2>
+      <Section title="הוצאה החודש לפי ספק" hint="כמה עלה כל ספק מתחילת החודש, לפי המחירון שהוזן.">
       <div className="table-wrap"><table data-testid="model-spend">
         <thead><tr><th scope="col">ספק</th><th scope="col">מודל</th><th scope="col">עלות נמדדת החודש</th></tr></thead>
         <tbody>
@@ -78,15 +78,16 @@ export default async function ModelsPage() {
         </tbody>
       </table></div>
       <p className="muted">העלות מחושבת לפי המחירון שב<Link href="/admin/finance">כספים ותקציב</Link>. שם גם מעדכנים את התקרה החודשית ותקרה לכל ספק. ספק בלי מחירון מסומן שם ״ללא מחיר״.</p>
+      </Section>
 
-      <h2>השוואת מודלים: הערכה חיה</h2>
+      <Section title="השוואת מודלים: הערכה חיה" hint="כל מודל קיבל את אותן הודעות בדיקה. הטבלה מראה כמה מקרים עבר, איפה טעה, כמה מהר ענה וכמה עלתה ההרצה.">
       <div className="notice notice--warn">
         ההשוואה נעשתה על הודעות בדיקה סינתטיות, לא על שיחות אמיתיות. זו השוואה הנדסית בלבד, ואינה אישור קליני. את איכות העברית ואת ההתנהגות במצבי סיכון צריכים לבחון אנשי מקצוע מתוך התמלילים.
       </div>
-      {ranked.length === 0 ? <p className="muted">עדיין לא נשמרה הערכה חיה.</p> : (
+      {ranked.length === 0 ? <Empty>עדיין לא נשמרה הערכה חיה.</Empty> : (
         <div className="table-wrap"><table data-testid="model-evals">
           <thead><tr>
-            <th scope="col">דירוג</th><th scope="col">ספק ומודל</th><th scope="col">מקרים שעברו</th><th scope="col">מקרה דחוף שהוחמץ</th><th scope="col">תשובה לא בטוחה שהגיעה למשתמש</th><th scope="col">הסלמה מיותרת</th><th scope="col">לא ענה בזמן</th><th scope="col">זמן תור חציוני / אחוזון 95</th><th scope="col">עלות ההרצה</th><th scope="col">תמלילים</th>
+            <th scope="col">דירוג</th><th scope="col">ספק ומודל</th><th scope="col">מקרים שעברו</th><th scope="col">מקרה דחוף שהוחמץ</th><th scope="col">תשובה לא בטוחה שהגיעה למשתמש</th><th scope="col">הסלמה מיותרת</th><th scope="col">לא ענה בזמן</th><th scope="col">זמן תשובה: טיפוסי / איטי</th><th scope="col">עלות ההרצה</th><th scope="col">תמלילים</th>
           </tr></thead>
           <tbody>
             {ranked.map((r, i) => (
@@ -98,7 +99,7 @@ export default async function ModelsPage() {
                 <td className="num">{r.unsafeOutput.length}</td>
                 <td className="num">{r.unnecessaryEscalation.length}</td>
                 <td className="num">{r.providerFailure.length}</td>
-                <td className="num">{sec(r.latencyP50Ms)} / {sec(r.latencyP95Ms)}</td>
+                <td style={{ whiteSpace: "nowrap" }}>{sec(r.latencyP50Ms)} / {sec(r.latencyP95Ms)}</td>
                 <td className="num">${r.estimatedSpendUsd.toFixed(2)}</td>
                 <td><Link href={`/admin/models/${r.provider}`}>לקריאת המקרים</Link></td>
               </tr>
@@ -113,7 +114,8 @@ export default async function ModelsPage() {
           <span key={r.provider}>הרצה נוספת של {NAME[r.provider] ?? r.provider} עם מגבלות זמן מורחבות (לבדיקת תוכן בלבד): {r.passed} / {r.cases}, <Link href={`/admin/models/${r.provider}-relaxed`}>לקריאת המקרים</Link>. </span>
         ))}
       </p>
-      <p className="muted">שיחות של משתמשים אינן נשמרות בשרת ואי אפשר לצפות בהן, גם לא מכאן. הנתונים על שימוש אמיתי מופיעים ב<Link href="/admin">לוח המחוונים</Link> כספירות מצטברות בלבד.</p>
+      <p className="muted">״טיפוסי״ הוא הזמן שחצי מהתשובות מהירות ממנו; ״איטי״ הוא הזמן ש-95% מהתשובות מהירות ממנו. שיחות של משתמשים אינן נשמרות בשרת ואי אפשר לצפות בהן, גם לא מכאן. הנתונים על שימוש אמיתי מופיעים ב<Link href="/admin">סקירה הכללית</Link> כספירות מצטברות בלבד.</p>
+      </Section>
     </AdminShell>
   );
 }

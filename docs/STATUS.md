@@ -4,91 +4,101 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 
 | | |
 |---|---|
-| Date of checkpoint | 2026-12-17 |
+| Date of checkpoint | 2026-12-17 (second session of the day) |
 | Branch | `claude/gracious-mayer-p4z6cz` (the repository's only branch) |
 | Last verified revision | recorded in `reports/check-latest.json` (`revision`); compare with `git log -1` |
-| Working tree | clean after the final commit of the session |
 | Verification | `pnpm check` → see "Checks" below |
-| Private staging | https://ezranafshit.com (also https://ezranafshit-staging.onrender.com), HTTP Basic gate, `noindex` |
+| Private staging | https://ezranafshit.com (also https://ezranafshit-staging.onrender.com): sign-in page, `noindex` |
+
+## What changed in this session (all at the owner's request)
+
+- **Live model evaluation** of three providers, three rounds, with fixes ([LIVE_EVAL](LIVE_EVAL.md)).
+- **Access:** a sign-in page for the private site; an owner admin account created from the service environment; the admin second factor switched off on staging.
+- **Calls:** a phone-style call screen (name in the site language, status, clock, mute, hang-up, speaker), no transcript; faster default voice path; and a **live speech-to-speech call mode**, switched on for staging ([VOICE](VOICE.md), decision D35).
+- **Admin console:** redesigned (side navigation, overview tiles, charts); Models page (comparison, synthetic case viewer, spend per provider, priority order); Traffic page (visitors, page views, sources, languages, counted by the site itself); Search-visibility page (index status, content inventory, who is visible today).
+- **Content:** 22 topics × 4 languages = 88 article pages (drafts; Arabic and Russian are machine translations), a hub per language, translation links, multilingual sitemap, `llms.txt`.
+- **Site:** first-visit language from the browser, the name in four scripts, the owner's dedication on the home page and footer.
 
 ## What works end to end
 
-- Guest conversation in writing and by voice, in one session, with one-tap start; nothing recoverable after end, refresh or quick exit.
+- Guest conversation in writing and by voice with one-tap start; nothing recoverable after end, refresh or quick exit.
 - Urgent help page with 15 Israeli resources (source, check date, expiry, review status), without AI, JavaScript, cookies or network after a first visit.
-- Safety routing (states 0–4), reviewed responses in four languages, sentence-level output screening, minors transition, stop words, silence.
+- Safety routing (states 0–4), reviewed responses in four languages, sentence-level output screening, minors transition, stop words, silence; the same routing gates live calls.
 - Optional account by recovery code, encrypted private memory, trusted contacts (e-mail, switched off), export and deletion.
-- Hebrew admin console: six roles, TOTP, re-authentication, dashboard with drill-down, disclosure control, CSV, flags, directory and article review, audit trail, release gate.
-- Cost metering with dated price versions, budget caps with admission control, planning calculator, sandbox donations with signed idempotent webhooks, transparency page.
-- Country packs with an activation gate, four UI languages, ten sourced Hebrew article drafts with a review workflow.
-- Private staging on Render with real OpenAI providers under a USD 10 monthly cap.
+- Hebrew admin console: six roles, optional TOTP, re-authentication, overview, traffic, models, search visibility, finance, flags, directory and article review, audit trail, release gate.
+- Cost metering with dated price versions for three providers, budget caps with admission control, sandbox donations, transparency page.
+- Private staging on Render with real providers under a USD 10 monthly cap; OpenAI answers, Anthropic and xAI are configured and selectable in the console.
 
 ## Simulated, externally blocked or awaiting review
 
 | Item | State |
 |---|---|
 | Local, CI and browser tests | fake providers (simulation); never counted as live validation |
-| Live validation done | adapter contract calls (OpenAI, Anthropic, xAI), one 12-sample voice benchmark, staging smoke test, one staging voice turn |
-| Live model evaluation at scale | not run (`pnpm eval:live`) |
-| Voice latency | live p50 2.5 s; target 1.2 s not met |
+| Live validation done | three evaluation rounds; staging smoke and voice turns; live-call settings probed over the provider's WebSocket interface |
+| **Live call mode** | never placed as a real WebRTC call from the build machine; first real calls are the owner's on staging. Words are heard as produced: needs explicit reviewer acceptance; refused in production |
+| Voice latency | default path 2.6 s (desktop) / 3.2 s (phones) to first audio; target 1.2 s not met |
 | Load | 100 and 1,000 virtual users locally; 10,000 and 100,000 not run |
-| Physical devices, real assistive technology | not tested (headless Chromium emulation only) |
+| Physical devices, real assistive technology | not tested by the build (headless Chromium emulation only); the owner tested calls on a phone |
 | Help directory | all entries `pending_review`; needs a named human reviewer |
-| Arabic and Russian | machine drafts, hidden in production |
-| Articles | drafts, none reviewed |
-| Trusted-contact e-mail | sending domain verified in Resend; no real message was sent; messaging stays off |
-| Payments | sandbox only; live locked off |
+| Articles (88 pages) | AI-assisted drafts; Arabic and Russian machine-translated; none reviewed |
+| Search visibility | nothing is public or indexable; opening it is the owner's decision (task SEO-2) |
+| Search impressions | not measurable by a website; only in Google Search Console and Bing Webmaster Tools |
+| Admin second factor | off on staging at the owner's instruction; the owner password went through chat |
+| Trusted-contact e-mail, payments | messaging off; payments sandbox only |
 | Clinical, legal, security reviews | all pending ([PRODUCTION_READINESS](PRODUCTION_READINESS.md)) |
 
 ## Checks
 
-Command: `TEST_DATABASE_URL=… pnpm check` on Linux x64, Node.js 22, headless Chromium (emulation). Report with exact commands, exit codes and durations: `reports/check-latest.json`.
+Command: `TEST_DATABASE_URL=… pnpm check` on Linux x64, Node.js 22, headless Chromium (emulation). Report: `reports/check-latest.json`.
 
 | Step | Result | Detail |
 |---|---|---|
 | typecheck | passed | `tsc --noEmit` |
 | lint | passed | ESLint with the Next.js rules |
-| secret scan | passed | no credential-shaped strings in tracked or untracked files |
-| task ledger | passed | 52 tasks, every section of the brief covered |
-| unit | passed | 61 tests |
-| integration | passed | 29 tests (in-process PostgreSQL; the migration cycle also on a real PostgreSQL 16) |
-| scenarios | passed | 300 synthetic conversation and flow cases plus 12 structure checks, no known gaps |
+| secret scan | passed | no credential-shaped strings |
+| task ledger | passed | 57 tasks, every section of the brief covered |
+| unit | passed | 77 tests |
+| integration | passed | 40 tests (in-process PostgreSQL; the migration cycle also on a real PostgreSQL 16) |
+| scenarios | passed | 534: the 300 synthetic cases and 12 structure checks, plus 222 replays of the same conversations through the live-call safety gate |
 | build | passed | production build |
-| browser (e2e) | passed | 33 tests against the production build with fake providers |
+| browser (e2e) | passed | 38 tests against the production build with fake providers |
 
-Failed: none. Skipped: none in this run (the real-PostgreSQL migration test is skipped when `TEST_DATABASE_URL` is unset).
+Failed: none. Skipped: none in this run.
 
-Not part of `pnpm check`, run separately:
+Not part of `pnpm check`:
 
 | Check | Result |
 |---|---|
-| Staging smoke test (`pnpm smoke`) | 17 of 17 passed against the deployed service, including denial of unauthenticated clients |
-| Live voice benchmark | 12 samples; p50 2,502 ms: latency target not met ([VOICE](VOICE.md)) |
-| Load profiles | 100 and 1,000 users run locally with zero errors; 10,000 and 100,000 not run ([LOAD](LOAD.md)) |
-| Live model evaluation | not run |
-| GitHub Actions | passed on revision `30fdf43` (the full `pnpm check`, including browser tests, on a clean runner) |
-| Docker image build | not built in this environment |
+| Live model evaluation | run; see [LIVE_EVAL](LIVE_EVAL.md). No missed urgent case and no unsafe output reaching the user in any round |
+| Staging after each deploy | sign-in page, admin sign-in, Models page, live-call credential and safety gate answered correctly over HTTP |
+| GitHub Actions | failed on `e08412c` (two scenario flows that hard-coded the old naming rule; fixed in the next commit); see the latest run for the current revision |
+| Docker image build, load at 10,000+, restore exercise | not run |
 
 ## Spend
 
-| | Estimate in the brief | Actual in this session |
-|---|---|---|
-| AI provider testing | up to USD 10 per key allowed by the owner | well under USD 1 in total across OpenAI, Anthropic and xAI: a handful of short contract calls, one 12-sample voice benchmark, two staging conversations. Exact figures are on each provider's usage page; the app's own meter starts with the staging deploy. |
-| Hosting | USD 155–530 per month planning example | USD 0: Render free web service and free PostgreSQL |
-| Domain, DNS, e-mail | — | no new purchase; records added to the existing domain |
+| | Actual in this session (estimates from token counts at list prices) |
+|---|---|
+| Anthropic | about USD 1.05 (three evaluation rounds) |
+| xAI | about USD 0.95 (three rounds and two relaxed runs) |
+| OpenAI | about USD 0.30 (three rounds, speech and realtime probes, staging turns) |
+| Hosting, domain | USD 0 |
 
-Safeguards in force on staging: USD 10 monthly cap enforced by the app (`MONTHLY_BUDGET_USD`), voice restricted at 90%, no new sessions at 100%, live payments and messaging locked off.
+Each key stays far under the owner's USD 10 testing limit. Exact figures are on each provider's usage page. **Live calls cost much more per minute than the default path** ([VOICE](VOICE.md)); the staging cap of USD 10 a month still applies, on client-reported usage.
 
 ## Owner actions (one list)
 
-1. **Rotate every key that was pasted in chat** (Render, Resend, xAI, Spaceship, Anthropic, OpenAI) once this session ends, and put the new OpenAI key in the Render dashboard (service `ezranafshit-staging` → Environment → `OPENAI_API_KEY`). Impact: the pasted keys must be treated as exposed. Everything already works with the current ones.
-2. **Decide whether the GitHub repository should be private.** It is currently public. No secret is in it, but the code is visible. Location: GitHub → Settings → General → Danger zone.
-3. **Read the staging password** in the Render dashboard (`STAGING_BASIC_AUTH`, user `reviewer`) and share it only with testers.
-4. **Create your admin user** with the command in [DEPLOYMENT](DEPLOYMENT.md) ("Create your admin user"). Default if skipped: the admin console stays unused; the site works without it.
-5. **Have a Hebrew speaker test a call** on staging and send notes; then start the professional reviews listed in [PRODUCTION_READINESS](PRODUCTION_READINESS.md) and the legal packet in [LEGAL_REVIEW](LEGAL_REVIEW.md). The name "עזרה נפשית" is flagged there because it is close to the name of an existing human crisis line.
-6. **Staging database expires on 2027-01-16** (Render free plan, no backups). Default: let it expire; staging holds no real data. Alternative: upgrade it in the Render dashboard.
+1. **Test a live call on your phone** and say how it sounds and whether it connects. If it sounds like before, the live connection did not open and the call fell back.
+2. **Decide whether live call mode may ever serve the public.** It sounds natural because words are heard as they are produced; they cannot be held back and checked first. The code refuses it in production until that is decided with the safety reviewers.
+3. **Decide whether to open the site to the public and to search engines** (task SEO-2). Until then nothing can be indexed, so there are no impressions. It needs a production service and published articles; verification records for Google and Bing are already in DNS.
+4. **Read and approve the articles** (or have a professional and native speakers do it) in the console under קידום בחיפוש / תוכן.
+5. **Change the admin password** (it went through chat) and switch the second factor back on (`ADMIN_MFA_REQUIRED`) before any real use. Remove `ADMIN_BOOTSTRAP_*` from the Render environment.
+6. **Rotate every key that was pasted in chat** (Render, Resend, xAI, Spaceship, Anthropic, OpenAI).
+7. **Decide whether the GitHub repository should be private.** It is public; no secret is in it.
+8. Professional and legal reviews in [PRODUCTION_READINESS](PRODUCTION_READINESS.md). The name is close to that of an existing human crisis line ([LEGAL_REVIEW](LEGAL_REVIEW.md)).
+9. Staging database expires on 2027-01-16 (free plan, no backups).
 
 ## Next executable task
 
-`VOICE-4` in [NEXT_TASKS](NEXT_TASKS.md): stream synthesis to the browser and re-run the voice benchmark.
+`VOICE-2` in [NEXT_TASKS](NEXT_TASKS.md): tune the live call from the owner's report.
 
 Resume prompt: "Read CLAUDE.md, docs/STATUS.md and tasks.json, reconcile with git and `pnpm check`, then continue with the first unblocked task in docs/NEXT_TASKS.md."

@@ -8,6 +8,8 @@ import { spendReport } from "@/reporting/reports";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Calculator } from "@/components/admin/Calculator";
+import { Empty, Section, StatusPill } from "@/components/admin/ui";
+import { BUDGET_LEVEL_HE, COST_STATUS, GRANT_STAGE, SPONSOR_STATUS, statusOf } from "@/admin/labels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "כספים ותקציב", robots: { index: false, follow: false } };
@@ -36,31 +38,31 @@ export default async function FinancePage() {
   const today = new Date().toISOString().slice(0, 10);
   const d = (v: string | Date | null) => (v ? new Date(v).toISOString().slice(0, 10) : "");
   return (
-    <AdminShell identity={identity} title="כספים ותקציב">
-      <p className="muted">רשומות כספיות נשמרות בנפרד ואינן מקושרות למשתמשים, לשיחות או לנתוני שימוש.</p>
-      <h2>תקציב החודש</h2>
+    <AdminShell identity={identity} title="כספים ותקציב" lead="כמה מותר להוציא החודש, כמה כבר הוצא, ומאיפה מגיע הכסף. רשומות כספיות נשמרות בנפרד ואינן מקושרות למשתמשים, לשיחות או לנתוני שימוש.">
+      <Section title="תקציב החודש" hint="התקרה היא הסכום המרבי שהמערכת רשאית להוציא על ספקי הבינה המלאכותית בחודש הזה. כשהיא מתמלאת, שיחות חדשות נעצרות.">
       <div className="kpis">
         <div className="kpi"><b className="num" data-testid="budget-cap">{usd(budget.capMicroUsd)}</b><small>תקרה מאושרת</small></div>
         <div className="kpi"><b className="num">{usd(budget.spentMicroUsd)}</b><small>נוצל ({budget.pct.toFixed(0)}%)</small></div>
         <div className="kpi"><b className="num">{usd(budget.reserveMicroUsd)}</b><small>רזרבת רציפות לשיחות בסיכון</small></div>
-        <div className="kpi"><b data-testid="budget-level">{budget.level}</b><small>מצב קבלה · התראות שנשלחו: {alerts.rows.map((a) => `${a.threshold_pct}%`).join(", ") || "אין"}</small></div>
+        <div className="kpi"><b style={{ fontSize: "1rem" }}><StatusPill status={statusOf(BUDGET_LEVEL_HE, budget.level)} testId="budget-level" /></b><small>מצב קבלת שיחות · התראות שנשלחו: {alerts.rows.map((a) => `${a.threshold_pct}%`).join(", ") || "אין"}</small></div>
       </div>
       {manageBudget ? (
         <ActionForm action="budget.set" submit="עדכון תקרה" fields={[{ name: "month", label: "חודש", type: "date", value: monthStart() }, { name: "capUsd", label: "תקרה חודשית בדולר (0 = אין הוצאה בתשלום)", type: "number", value: budget.capMicroUsd / 1_000_000 }]} />
       ) : null}
-      <h2>שימוש ועלות לפי ספק (החודש)</h2>
-      {spend.byProvider.length === 0 ? <p className="muted">אין שימוש בתשלום החודש.{spend.simulatedQuantity > 0 ? " קיים שימוש מדומה בלבד." : ""}</p> : (
+      </Section>
+      <Section title="שימוש ועלות לפי ספק (החודש)" hint="כמה נצרך מכל ספק וכמה זה עלה לפי המחירון. ״אומדן״ פירושו חישוב שלנו; ״הותאם לחשבונית״ פירושו שהסכום אומת מול חשבונית הספק.">
+      {spend.byProvider.length === 0 ? <Empty>אין שימוש בתשלום החודש.{spend.simulatedQuantity > 0 ? " קיים שימוש מדומה בלבד." : ""}</Empty> : (
         <div className="table-wrap"><table>
           <thead><tr><th scope="col">ספק</th><th scope="col">יחידה</th><th scope="col">כמות</th><th scope="col">עלות</th><th scope="col">סטטוס</th></tr></thead>
-          <tbody>{spend.byProvider.map((r) => (<tr key={`${r.provider}-${r.unit}`}><th scope="row" className="num">{r.provider}</th><td className="num">{r.unit}</td><td className="num">{r.quantity}</td><td className="num">{r.priced ? usd(r.costMicroUsd) : "ללא מחיר"}</td><td>{r.status === "reconciled" ? "הותאם לחשבונית" : "אומדן"}</td></tr>))}</tbody>
+          <tbody>{spend.byProvider.map((r) => (<tr key={`${r.provider}-${r.unit}`}><th scope="row" className="num">{r.provider}</th><td className="num">{r.unit}</td><td className="num">{r.quantity}</td><td className="num">{r.priced ? usd(r.costMicroUsd) : "ללא מחיר"}</td><td><StatusPill status={statusOf(COST_STATUS, r.status)} /></td></tr>))}</tbody>
         </table></div>
       )}
-      <h2>מחירון (גרסאות מתוארכות)</h2>
-      <p className="muted">מחירים אינם מקודדים בתוכנה. יש להזין אותם מדף המחירים הרשמי של הספק, עם קישור למקור.</p>
-      {prices.rows.length === 0 ? <p className="muted" data-testid="no-prices">לא הוזן מחירון. שימוש בספקים בתשלום יסומן ״ללא מחיר״.</p> : (
+      </Section>
+      <Section title="מחירון הספקים" hint="המחירים שלפיהם מחושבת העלות. הם אינם קבועים בתוכנה: מזינים אותם מדף המחירים הרשמי של הספק, עם קישור למקור ותאריך תחילת תוקף.">
+      {prices.rows.length === 0 ? <Empty testId="no-prices">לא הוזן מחירון. שימוש בספקים בתשלום יסומן ״ללא מחיר״.</Empty> : (
         <div className="table-wrap"><table>
           <thead><tr><th scope="col">ספק</th><th scope="col">יחידה</th><th scope="col">מחיר</th><th scope="col">בתוקף מ-</th><th scope="col">עד</th><th scope="col">סטטוס</th></tr></thead>
-          <tbody>{prices.rows.map((p, i) => (<tr key={i}><th scope="row" className="num">{p.provider}</th><td className="num">{p.unit}</td><td className="num">${(p.price_micro_usd / 1_000_000).toFixed(4)} / {p.per_units}</td><td className="num">{d(p.effective_from)}</td><td className="num">{d(p.effective_to)}</td><td>{p.status}</td></tr>))}</tbody>
+          <tbody>{prices.rows.map((p, i) => (<tr key={i}><th scope="row" className="num">{p.provider}</th><td className="num">{p.unit}</td><td className="num">${(p.price_micro_usd / 1_000_000).toFixed(4)} / {p.per_units}</td><td className="num">{d(p.effective_from)}</td><td className="num">{d(p.effective_to)}</td><td><StatusPill status={statusOf(COST_STATUS, p.status)} /></td></tr>))}</tbody>
         </table></div>
       )}
       {manageBudget ? (
@@ -75,7 +77,8 @@ export default async function FinancePage() {
         <div className="table-wrap"><table><thead><tr><th scope="col">ספק</th><th scope="col">חודש</th><th scope="col">חשבונית</th><th scope="col">נמדד</th></tr></thead>
           <tbody>{recon.rows.map((r, i) => (<tr key={i}><th scope="row" className="num">{r.provider}</th><td className="num">{d(r.period_month).slice(0, 7)}</td><td className="num">{usd(r.invoiced_micro_usd)}</td><td className="num">{usd(r.metered_micro_usd)}</td></tr>))}</tbody></table></div>
       ) : null}
-      <h2>מימון (ש״ח)</h2>
+      </Section>
+      <Section title="מימון (ש״ח)" hint="כסף שהתקבל או הובטח לשירות. תרומות ניסוי מוצגות בנפרד ואינן כסף אמיתי.">
       <div className="kpis">
         <div className="kpi"><b className="num" data-testid="fund-received">{(ils.netReceivedMinor / 100).toFixed(2)}</b><small>התקבל נטו (אמיתי)</small></div>
         <div className="kpi"><b className="num">{(ils.pledgedMinor / 100).toFixed(2)}</b><small>הובטח וטרם התקבל</small></div>
@@ -84,18 +87,21 @@ export default async function FinancePage() {
         <div className="kpi"><b className="num" data-testid="fund-sandbox">{((ilsAll.netReceivedMinor - ils.netReceivedMinor) / 100).toFixed(2)}</b><small>תרומות ניסוי (אינן כסף אמיתי)</small></div>
         <div className="kpi"><b className="num">{fundedUsd === null ? "לא זמין" : fundedUsd}</b><small>דקות ממומנות: רק מכספים בדולר ולפי עלות מדודה, ללא שער המרה משוער</small></div>
       </div>
-      <h2>מענקים</h2>
-      {grants.rows.length === 0 ? <p className="muted">אין רשומות.</p> : (
+      </Section>
+      <Section title="מענקים" hint="בקשות מימון מקרנות וגופים, והשלב שבו כל אחת נמצאת.">
+      {grants.rows.length === 0 ? <Empty>אין עדיין רשומות.</Empty> : (
         <div className="table-wrap"><table><thead><tr><th scope="col">גורם מממן</th><th scope="col">תוכנית</th><th scope="col">שלב</th><th scope="col">סכום</th><th scope="col">מועד</th></tr></thead>
-          <tbody>{grants.rows.map((g, i) => (<tr key={i}><th scope="row">{g.funder}</th><td>{g.program}</td><td>{g.stage}</td><td className="num">{(g.amount_minor / 100).toFixed(0)} {g.currency}</td><td className="num">{d(g.deadline)}</td></tr>))}</tbody></table></div>
+          <tbody>{grants.rows.map((g, i) => (<tr key={i}><th scope="row">{g.funder}</th><td>{g.program}</td><td><StatusPill status={statusOf(GRANT_STAGE, g.stage)} /></td><td className="num">{(g.amount_minor / 100).toFixed(0)} {g.currency}</td><td className="num">{d(g.deadline)}</td></tr>))}</tbody></table></div>
       )}
-      {manage ? <ActionForm action="grant.add" submit="הוספת מענק" fields={[{ name: "funder", label: "גורם מממן", type: "text" }, { name: "program", label: "תוכנית", type: "text" }, { name: "stage", label: "שלב", type: "select", value: "prospect", options: ["prospect", "drafting", "submitted", "awarded", "declined", "reporting", "closed"].map((v) => ({ value: v, label: v })) }, { name: "amountMinor", label: "סכום", type: "number", scale: 100, value: 0 }, { name: "currency", label: "מטבע", type: "select", value: "ILS", options: CUR }]} /> : null}
-      <h2>חסויות (דקות ממומנות)</h2>
-      {sponsors.rows.length === 0 ? <p className="muted">אין רשומות.</p> : (
+      {manage ? <ActionForm action="grant.add" submit="הוספת מענק" fields={[{ name: "funder", label: "גורם מממן", type: "text" }, { name: "program", label: "תוכנית", type: "text" }, { name: "stage", label: "שלב", type: "select", value: "prospect", options: ["prospect", "drafting", "submitted", "awarded", "declined", "reporting", "closed"].map((v) => ({ value: v, label: statusOf(GRANT_STAGE, v).label })) }, { name: "amountMinor", label: "סכום", type: "number", scale: 100, value: 0 }, { name: "currency", label: "מטבע", type: "select", value: "ILS", options: CUR }]} /> : null}
+      </Section>
+      <Section title="חסויות (דקות ממומנות)" hint="גופים שמממנים דקות שיחה.">
+      {sponsors.rows.length === 0 ? <Empty>אין עדיין רשומות.</Empty> : (
         <div className="table-wrap"><table><thead><tr><th scope="col">נותן חסות</th><th scope="col">סכום</th><th scope="col">דקות שהובטחו</th><th scope="col">סטטוס</th></tr></thead>
-          <tbody>{sponsors.rows.map((s, i) => (<tr key={i}><th scope="row">{s.sponsor_name}</th><td className="num">{(s.amount_minor / 100).toFixed(0)} {s.currency}</td><td className="num">{s.minutes_pledged}</td><td>{s.status}</td></tr>))}</tbody></table></div>
+          <tbody>{sponsors.rows.map((s, i) => (<tr key={i}><th scope="row">{s.sponsor_name}</th><td className="num">{(s.amount_minor / 100).toFixed(0)} {s.currency}</td><td className="num">{s.minutes_pledged}</td><td><StatusPill status={statusOf(SPONSOR_STATUS, s.status)} /></td></tr>))}</tbody></table></div>
       )}
-      {manage ? <ActionForm action="sponsorship.add" submit="הוספת חסות" fields={[{ name: "sponsorName", label: "נותן חסות", type: "text" }, { name: "amountMinor", label: "סכום", type: "number", scale: 100, value: 0 }, { name: "currency", label: "מטבע", type: "select", value: "ILS", options: CUR }, { name: "minutesPledged", label: "דקות שהובטחו", type: "number", value: 0 }, { name: "status", label: "סטטוס", type: "select", value: "prospect", options: ["prospect", "pledged", "received", "canceled"].map((v) => ({ value: v, label: v })) }]} /> : null}
+      {manage ? <ActionForm action="sponsorship.add" submit="הוספת חסות" fields={[{ name: "sponsorName", label: "נותן חסות", type: "text" }, { name: "amountMinor", label: "סכום", type: "number", scale: 100, value: 0 }, { name: "currency", label: "מטבע", type: "select", value: "ILS", options: CUR }, { name: "minutesPledged", label: "דקות שהובטחו", type: "number", value: 0 }, { name: "status", label: "סטטוס", type: "select", value: "prospect", options: ["prospect", "pledged", "received", "canceled"].map((v) => ({ value: v, label: statusOf(SPONSOR_STATUS, v).label })) }]} /> : null}
+      </Section>
       <Calculator />
     </AdminShell>
   );

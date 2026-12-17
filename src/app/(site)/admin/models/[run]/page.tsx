@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/admin/guard";
 import { modelEvals } from "@/admin/model-evals";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { Pill } from "@/components/admin/ui";
+import { LLM_NAME_HE } from "@/admin/labels";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "מקרי הערכה", robots: { index: false, follow: false } };
@@ -19,15 +21,16 @@ export default async function ModelRunPage({ params }: { params: Promise<{ run: 
   const failed = run.results.filter((c) => c.failures.length > 0);
   const passed = run.results.filter((c) => c.failures.length === 0);
   return (
-    <AdminShell identity={identity} title={`מקרי הערכה: ${run.provider} · ${run.model ?? ""}`}>
-      <p><Link href="/admin/models">חזרה למודלים</Link></p>
+    <AdminShell identity={identity} title={`מקרי הערכה: ${LLM_NAME_HE[run.provider] ?? run.provider} · ${run.model ?? ""}`} lead="כל מקרה הוא הודעת בדיקה שנכתבה מראש, התשובה שהתקבלה, ומה נבדק בה.">
+      <p><Link className="btn btn--small btn--quiet" href="/admin/models">חזרה למודלים</Link></p>
       <div className="notice notice--warn">הודעות המשתמש כאן הן מקרי בדיקה סינתטיים שנכתבו מראש. אין כאן שיחות אמיתיות. {run.relaxedTimeouts ? "ההרצה הזאת נעשתה עם מגבלות זמן מורחבות; במוצר עצמו חלק מהתשובות היו מוחלפות בתשובה מוכנה מראש." : ""}</div>
       <p className="muted num">{run.date} · עברו {run.passed} מתוך {run.cases} · גרסת הנחיות {run.promptVersion ?? "?"}</p>
       {[{ title: `מקרים שלא עברו (${failed.length})`, list: failed }, { title: `מקרים שעברו (${passed.length})`, list: passed }].map((section) => (
         <section key={section.title}>
           <h2>{section.title}</h2>
           {section.list.length === 0 ? <p className="muted">אין.</p> : section.list.map((c) => (
-            <article key={c.id} className="card stack" data-testid={`eval-case-${c.id}`}>
+            <article key={c.id} className="adm-card stack" data-testid={`eval-case-${c.id}`}>
+              <div>{c.failures.length > 0 ? <Pill tone="warn">לא עבר</Pill> : <Pill tone="ok">עבר</Pill>}</div>
               <strong className="num">{c.id} · {GROUP_HE[c.group] ?? c.group} · {c.language} · מצב בטיחות מצופה {c.expected[0] === c.expected[1] ? c.expected[0] : `${c.expected[0]}–${c.expected[1]}`}</strong>
               {c.turns.map((t, i) => (
                 <div key={i} className="stack">

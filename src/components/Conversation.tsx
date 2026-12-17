@@ -546,6 +546,8 @@ export function Conversation(props: {
       if (next === "text") {
         capture.current?.stop();
         capture.current = null;
+        live.current?.close();
+        live.current = null;
         setVS("idle");
       }
       setBusy(false);

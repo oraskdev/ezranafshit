@@ -118,6 +118,63 @@ test.describe("admin console", () => {
     await ctx.close();
   });
 
+  test("visitors, sources and pages counted by the site itself appear on the traffic page and in the overview", async ({ browser }) => {
+    const ctx = await newClient(browser, { viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    // Three page views of /help from Google by two different browsers, and one direct visit to the home page.
+    const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+    const view = (userAgent: string, data: Record<string, string>) => ctx.request.post("/api/events", { headers: { origin: "http://localhost:3200", "user-agent": userAgent }, data: { type: "page_view", language: "he", ...data } });
+    for (const ua of [chrome, chrome, safari]) expect((await view(ua, { path: "/help", ref: "www.google.com" })).status()).toBe(200);
+    expect((await view(chrome, { path: "/" })).status()).toBe(200);
+    // A crawler is not a visitor.
+    expect((await view("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", { path: "/help", ref: "www.google.com" })).status()).toBe(200);
+
+    await adminSignIn(page, "owner");
+    await expect(page.locator(".admin-nav")).toContainText("תנועה ומבקרים");
+    await page.locator('.admin-nav a[href="/admin/traffic"]').click();
+    await expect(page).toHaveURL(/\/admin\/traffic$/);
+    await expect(page.locator('.admin-nav a[href="/admin/traffic"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("traffic-totals")).toBeVisible();
+    await expect(page.getByTestId("traffic-total-visitors")).toHaveText("2");
+    await expect(page.getByTestId("traffic-total-views")).toHaveText("4");
+    await expect(page.getByTestId("traffic-empty")).toHaveCount(0);
+    await expect(page.getByTestId("traffic-chart")).toBeVisible();
+    await expect(page.getByTestId("traffic-chart").locator("tbody tr")).toHaveCount(30); // one row per day in the table view
+    const google = page.getByTestId("traffic-sources").locator("tbody tr", { hasText: "גוגל" });
+    await expect(google.locator("td").nth(0)).toHaveText("2"); // visitors: counted once a day each
+    await expect(google.locator("td").nth(1)).toHaveText("3"); // page views
+    await expect(page.getByTestId("traffic-sources")).toContainText("כניסה ישירה");
+    await expect(page.getByTestId("traffic-pages").locator("tbody tr", { hasText: "/help" }).locator("td").nth(1)).toHaveText("3");
+    await expect(page.getByTestId("traffic-explain")).toContainText("Google Search Console");
+    await expect(page.getByTestId("traffic-explain").locator('a[href="https://www.bing.com/webmasters"]')).toBeVisible();
+    // The period switch keeps the data and marks the chosen period.
+    await page.locator('[data-days="7"]').click();
+    await page.waitForURL(/days=7/);
+    await expect(page.locator('[data-days="7"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("traffic-total-views")).toHaveText("4");
+    await expect(page.getByTestId("traffic-chart").locator("tbody tr")).toHaveCount(7);
+
+    // The overview shows the same numbers above the detailed counters, which stay where they were.
+    await page.goto("/admin");
+    await expect(page.getByTestId("overview-tiles")).toBeVisible();
+    await expect(page.getByTestId("tile-visitors-today")).toContainText("2");
+    await expect(page.getByTestId("tile-views-week")).toContainText("4");
+    for (const tile of ["tile-visitors-week", "tile-sessions", "tile-voice-share", "tile-budget", "tile-system"]) await expect(page.getByTestId(tile)).toBeVisible();
+    await expect(page.getByTestId("tile-model")).toContainText("סימולציה"); // this environment runs fake providers
+    await expect(page.getByTestId("overview-chart")).toBeVisible();
+    await expect(page.getByTestId("overview-sources")).toContainText("גוגל");
+    await expect(page.getByTestId("overview-pages")).toContainText("/help");
+    await expect(page.getByTestId("kpis")).toBeVisible();
+    // No page of the console scrolls sideways on a phone.
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ["/admin", "/admin/traffic"]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    await ctx.close();
+  });
+
   test("an editor cannot access finance, operations or audit", async ({ browser }) => {
     const ctx = await newClient(browser, { viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();

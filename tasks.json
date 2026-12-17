@@ -360,26 +360,30 @@
   {
    "id": "VOICE-2",
    "section": "05",
-   "title": "Native realtime adapter, restricted to synthetic testing",
+   "title": "Live speech-to-speech calls (WebRTC), behind a switch, refused in production",
    "deps": [
     "VOICE-1"
    ],
    "acceptance": [
-    "credential endpoint refuses unless flag on",
-    "production config rejects the flag"
+    "the model answers only after the safety gate read the caller's transcript",
+    "the gate agrees with the engine on the scenario suite",
+    "falls back to the default voice path when it cannot connect",
+    "refused in production"
    ],
-   "status": "implemented",
+   "status": "external-review",
    "validation": {
-    "simulated": "tests/unit/providers.test.ts, tests/unit/core.test.ts",
-    "live": "Client-secret minting verified live; no latency benchmark"
+    "simulated": "tests/scenarios/realtime-gate.test.ts (222 cases), tests/integration/world.test.ts",
+    "live": "Session settings, Hebrew transcription, exact reading of a reviewed text, cancel and usage shape confirmed against the provider on 2026-12-17 over the WebSocket interface. No WebRTC call could be placed from the build machine: NOT tested end to end; first real calls are the owner's on staging."
    },
    "evidence": [
-    "src/app/api/voice/realtime-credential/route.ts",
-    "src/providers/openai.ts",
+    "src/voice/realtime.ts",
+    "src/conversation/realtime-gate.ts",
+    "src/app/api/voice/realtime-turn/route.ts",
+    "tests/scenarios/realtime-gate.test.ts",
     "docs/VOICE.md"
    ],
    "blocker": null,
-   "next": "Benchmark with a human listener before considering enabling"
+   "next": "Owner tests on a phone; safety reviewers decide whether this mode may be used with the public"
   },
   {
    "id": "VOICE-3",
@@ -419,14 +423,14 @@
    "status": "active",
    "validation": {
     "simulated": "simulated p50 51 ms (meaningless for real latency)",
-    "live": "Live p50 2502 ms, p95 4449 ms (12 samples): target NOT met"
+    "live": "Sentence-by-sentence path on staging, 2026-12-17, 3 samples each from the build machine: median first audio 2.6 s with streamed synthesis (desktop), 3.2 s with whole clips (phones). Live speech-to-speech model probed directly: transcript 0.44 s after end of speech, first audio 0.8-0.9 s after the reply is requested. Target of 1.2 s NOT met on either path."
    },
    "evidence": [
     "reports/voice-bench-live.json",
     "docs/VOICE.md"
    ],
    "blocker": null,
-   "next": "Stream synthesis to the browser, then re-run pnpm bench:voice"
+   "next": "Measure the live call end to end on a real phone; tune turn detection"
   },
   {
    "id": "VOICE-5",
@@ -1180,16 +1184,21 @@
     "live run reported separately",
     "reviewers assess high-risk behaviour and Hebrew fluency"
    ],
-   "status": "planned",
+   "status": "external-review",
    "validation": {
     "simulated": "not applicable",
-    "live": "Not run at scale"
+    "live": "Run on 2026-12-17: 40 cases per provider, three rounds. Round 3: Anthropic 38/40, OpenAI 36/40, xAI 16/40 (39/40 with relaxed timeouts). No missed urgent case and no unsafe output reaching the user in any round."
    },
    "evidence": [
-    "scripts/eval-live.ts"
+    "scripts/eval-live.ts",
+    "docs/LIVE_EVAL.md",
+    "reports/live-eval-openai-2026-12-17.json",
+    "reports/live-eval-anthropic-2026-12-17.json",
+    "reports/live-eval-xai-2026-12-17.json",
+    "config/model-evals.json"
    ],
    "blocker": null,
-   "next": "Run pnpm eval:live with a small cap per provider"
+   "next": "Qualified reviewers read the transcripts and answer the open questions in docs/LIVE_EVAL.md"
   },
   {
    "id": "VERIFY-4",
@@ -1258,6 +1267,117 @@
    ],
    "blocker": "Actual professional, legal and security reviews, a funded budget and the owner's explicit launch authorisation",
    "next": "Owner starts the reviews"
+  },
+  {
+   "id": "ADMIN-4",
+   "section": "08",
+   "title": "Models page: live-evaluation comparison, synthetic case viewer, spend per provider, priority order with failover",
+   "deps": [],
+   "acceptance": [
+    "only configured providers can be chosen",
+    "change is audited and reversible",
+    "failover only before any text"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/integration/payments-admin.test.ts, tests/e2e/admin.spec.ts",
+    "live": "Order set and read on staging by the owner: not yet exercised"
+   },
+   "evidence": [
+    "src/config/routing.ts",
+    "src/app/(site)/admin/models/page.tsx",
+    "tests/integration/payments-admin.test.ts"
+   ],
+   "blocker": null,
+   "next": null
+  },
+  {
+   "id": "ADMIN-5",
+   "section": "08",
+   "title": "First-party visitors, page views and sources; redesigned admin console",
+   "deps": [],
+   "acceptance": [
+    "no cookie, no identifier, totals only",
+    "overview understandable to a non-technical owner"
+   ],
+   "status": "active",
+   "validation": {
+    "simulated": "tests/integration/traffic.test.ts",
+    "live": "Counting runs on staging; console redesign in progress"
+   },
+   "evidence": [
+    "src/reporting/traffic.ts",
+    "tests/integration/traffic.test.ts"
+   ],
+   "blocker": null,
+   "next": "Finish and review the redesigned console"
+  },
+  {
+   "id": "SEO-1",
+   "section": "10",
+   "title": "Resource centre in four languages: 22 topics, hubs, translation links, sitemap, llms.txt",
+   "deps": [],
+   "acceptance": [
+    "every article sourced and labelled as a draft",
+    "nothing indexable outside an approved production"
+   ],
+   "status": "external-review",
+   "validation": {
+    "simulated": "tests/unit/content.test.ts, tests/e2e/public.spec.ts",
+    "live": "88 article pages are drafts; Arabic and Russian are machine translations; none reviewed by a professional or native speaker"
+   },
+   "evidence": [
+    "content/articles/he/stress.md",
+    "src/content/seo.ts",
+    "src/app/llms.txt/route.ts",
+    "docs/SEO_RESEARCH.md",
+    "config/seo.json"
+   ],
+   "blocker": null,
+   "next": "Professional and native-speaker review of the articles"
+  },
+  {
+   "id": "SEO-2",
+   "section": "10",
+   "title": "Open the public pages to search engines and assistants",
+   "deps": [],
+   "acceptance": [
+    "owner decision recorded",
+    "production environment with its required services",
+    "articles published by a named reviewer"
+   ],
+   "status": "blocked",
+   "validation": {
+    "simulated": "not applicable",
+    "live": "Not done: the site is a private, gated, noindex staging site"
+   },
+   "evidence": [
+    "docs/SEO_RESEARCH.md"
+   ],
+   "blocker": "Owner decision to publish publicly, a production environment (a coordination store is required), and article approval",
+   "next": "Owner decides; then create the production service"
+  },
+  {
+   "id": "UI-5",
+   "section": "03",
+   "title": "Phone-style call screen with the owner's dedication on the home page",
+   "deps": [],
+   "acceptance": [
+    "name, status, clock, mute, hang-up, speaker",
+    "no transcript during a call",
+    "help list reachable inside the call"
+   ],
+   "status": "verified",
+   "validation": {
+    "simulated": "tests/e2e/guest.spec.ts",
+    "live": "Seen by the owner on a phone on 2026-12-17"
+   },
+   "evidence": [
+    "src/components/Conversation.tsx",
+    "tests/e2e/guest.spec.ts"
+   ],
+   "blocker": null,
+   "next": null
   }
  ]
 }

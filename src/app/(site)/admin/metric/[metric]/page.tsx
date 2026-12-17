@@ -5,6 +5,7 @@ import { requireAdminPage } from "@/admin/guard";
 import { DIM_HE, METRIC_HE, PERIOD_HE, STATUS_HE } from "@/admin/labels";
 import { detail, type Cell, type DetailReport, type Dimension, type Period } from "@/reporting/reports";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { Section } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "פירוט מדד", robots: { index: false, follow: false } };
@@ -41,11 +42,18 @@ export default async function MetricDetail({ params, searchParams }: { params: P
     </Link>
   );
   return (
-    <AdminShell identity={identity} title={METRIC_HE[metric]?.label ?? metric} forbidden={forbidden}>
-      <p className="muted">
-        {METRIC_HE[metric]?.note ? `${METRIC_HE[metric]!.note}. ` : ""}תאים עם פחות מ-5 מוסתרים, וערכים בפירוט ובסינון מוסטים בעד ±2 (הסטה קבועה לכל תא) כדי למנוע שחזור. הסכום הכולל בלוח המחוונים מדויק. עודכן: <span className="num">{report?.generatedAt.slice(0, 19).replace("T", " ") ?? "לא זמין"}</span>
-      </p>
-      <nav className="row" aria-label="תקופה ופירוט">
+    <AdminShell
+      identity={identity}
+      title={METRIC_HE[metric]?.label ?? metric}
+      forbidden={forbidden}
+      lead={
+        <>
+          {METRIC_HE[metric]?.note ? `${METRIC_HE[metric]!.note}. ` : ""}כדי שאי אפשר יהיה לזהות אדם מתוך המספרים, תאים עם פחות מ-5 מוסתרים, וערכים בפירוט ובסינון מוסטים בעד ±2 (הסטה קבועה לכל תא). הסכום הכולל בסקירה הכללית מדויק. עודכן: <span className="num">{report?.generatedAt.slice(0, 19).replace("T", " ") ?? "לא זמין"}</span>
+        </>
+      }
+    >
+      <p><Link className="btn btn--small btn--quiet" href={`/admin?period=${period}#all-metrics`}>חזרה לכל המדדים</Link></p>
+      <nav className="row adm-seg" aria-label="תקופה ופירוט">
         {(["day", "week", "month"] as const).map((p) => (
           <Link key={p} className={`btn btn--small ${p === period ? "btn--primary" : ""}`} href={qs({ period: p, page: 1 })}>{PERIOD_HE[p]}</Link>
         ))}
@@ -78,6 +86,7 @@ export default async function MetricDetail({ params, searchParams }: { params: P
         <div className="notice" data-testid="detail-empty">אין נתונים לתקופה ולסינון שנבחרו.</div>
       ) : (
         <>
+          <Section title={`פירוט לפי ${DIM_HE[groupBy]}`} hint="לחיצה על כותרת עמודה ממיינת לפיה.">
           <div className="table-wrap">
             <table data-testid="detail-table">
               <thead>
@@ -105,6 +114,7 @@ export default async function MetricDetail({ params, searchParams }: { params: P
             <span className="muted">עמוד {page} מתוך {Math.max(1, Math.ceil(report.total / report.pageSize))}</span>
             {page * report.pageSize < report.total ? <Link className="btn btn--small" href={qs({ page: page + 1 })}>הבא</Link> : null}
           </nav>
+          </Section>
         </>
       )}
     </AdminShell>

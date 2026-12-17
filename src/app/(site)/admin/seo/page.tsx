@@ -9,6 +9,7 @@ import { indexingAllowed, seoResearch } from "@/content/seo";
 import { LOCALES, LOCALE_META } from "@/i18n";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { Empty, Section } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "קידום בחיפוש", robots: { index: false, follow: false } };
@@ -30,14 +31,18 @@ export default async function SeoPage() {
   if (!env.ALLOW_INDEXING) blockers.push("המתג ALLOW_INDEXING כבוי.");
   if (!articles.some((a) => a.status === "published")) blockers.push("אין עדיין מאמר שפורסם. רק מאמרים שפורסמו נכנסים למפת האתר.");
   return (
-    <AdminShell identity={identity} title="קידום בחיפוש">
-      <p className="muted">
-        אין באתר קוד מעקב של צד שלישי (לא Google Analytics ולא Clarity), וכך זה נשאר. חשיפות וקליקים רואים ישירות אצל מנועי החיפוש:{" "}
-        <a href="https://search.google.com/search-console" rel="noopener noreferrer external">Google Search Console</a> ו-
-        <a href="https://www.bing.com/webmasters" rel="noopener noreferrer external">Bing Webmaster Tools</a>. מפת האתר לשליחה שם: <span className="num" dir="ltr">https://{brand.domain}/sitemap.xml</span>
-      </p>
-
-      <h2>מצב האינדוקס</h2>
+    <AdminShell
+      identity={identity}
+      title="קידום בחיפוש"
+      lead={
+        <>
+          האם מנועי החיפוש יכולים למצוא את האתר, כמה תוכן יש בכל שפה, ומי מופיע היום בחיפושים הרלוונטיים. אין באתר קוד מעקב של צד שלישי (לא Google Analytics ולא Clarity), וכך זה נשאר. חשיפות וקליקים רואים ישירות אצל מנועי החיפוש:{" "}
+          <a href="https://search.google.com/search-console" rel="noopener noreferrer external">Google Search Console</a> ו-
+          <a href="https://www.bing.com/webmasters" rel="noopener noreferrer external">Bing Webmaster Tools</a>. מפת האתר לשליחה שם: <span className="num" dir="ltr">https://{brand.domain}/sitemap.xml</span>. מספרי המבקרים שהאתר סופר בעצמו נמצאים ב<Link href="/admin/traffic">תנועה ומבקרים</Link>.
+        </>
+      }
+    >
+      <Section title="האם האתר מופיע בחיפוש" hint="״אינדוקס״ הוא הרישום של האתר במאגר של מנוע החיפוש. בלי זה האתר אינו מופיע בתוצאות.">
       {indexingAllowed() && blockers.length === 0 ? (
         <div className="notice" data-testid="seo-indexable">האתר פתוח לאינדוקס. מאמרים שפורסמו מופיעים במפת האתר עם קישורי שפות.</div>
       ) : (
@@ -47,8 +52,9 @@ export default async function SeoPage() {
           פתיחה לציבור היא החלטה של הבעלים, והיא דורשת סביבת ייצור ואישור של התכנים.
         </div>
       )}
+      </Section>
 
-      <h2>מלאי התוכן לפי שפה</h2>
+      <Section title="כמה תוכן יש בכל שפה" hint="מספר המאמרים בכל שלב של הדרך לפרסום. רק מאמרים שפורסמו גלויים לציבור ולמנועי החיפוש.">
       <div className="table-wrap"><table data-testid="seo-inventory">
         <thead><tr><th scope="col">שפה</th>{STATUSES.map((s) => <th key={s} scope="col">{STATUS_HE[s]}</th>)}<th scope="col">סה״כ</th><th scope="col">עמוד השפה</th></tr></thead>
         <tbody>
@@ -75,12 +81,17 @@ export default async function SeoPage() {
           <p className="muted">הטקסטים נכתבו בסיוע בינה מלאכותית על סמך מקורות ציבוריים, והתרגומים לערבית ולרוסית הם תרגום מכונה. מומלץ שאיש מקצוע ודובר השפה יקראו אותם לפני פרסום.</p>
         </div>
       ) : null}
+      </Section>
 
-      <h2>מי מופיע היום בחיפושים הרלוונטיים</h2>
-      {!research ? <p className="muted" data-testid="seo-no-research">מחקר המתחרים עדיין לא נשמר.</p> : (
+      <Section title="מי מופיע היום בחיפושים הרלוונטיים" hint="אתרים אחרים שנראו בתוצאות החיפוש בנושאים של האתר, ומה מקנה להם נראות.">
+      {!research ? <Empty testId="seo-no-research">מחקר המתחרים עדיין לא נשמר.</Empty> : (
         <>
-          <p className="muted">נבדק בתאריך <span className="num">{research.checkedOn}</span>. {research.method} אלה אתרים שנראו בתוצאות חיפוש; אין כאן נתוני דירוג או נפח חיפוש, כי הם לא נמדדו.</p>
-          <div className="table-wrap"><table data-testid="seo-competitors">
+          <p className="muted">נבדק בתאריך <span className="num">{research.checkedOn}</span>. אלה אתרים שנראו בתוצאות חיפוש; אין כאן נתוני דירוג או נפח חיפוש, כי הם לא נמדדו.</p>
+          <details>
+            <summary>איך נעשתה הבדיקה</summary>
+            <p className="muted" dir="auto">{research.method}</p>
+          </details>
+          <div className="table-wrap adm-scroll"><table data-testid="seo-competitors">
             <thead><tr><th scope="col">אתר</th><th scope="col">סוג</th><th scope="col">שפות</th><th scope="col">מה מקנה לו נראות</th><th scope="col">נראה בחיפושים</th></tr></thead>
             <tbody>
               {research.competitors.map((c) => (
@@ -91,7 +102,7 @@ export default async function SeoPage() {
               ))}
             </tbody>
           </table></div>
-          <h2>ביטויי חיפוש לכל עמוד</h2>
+          <h3>ביטויי חיפוש לכל עמוד</h3>
           {LOCALES.filter((l) => research.keywords[l]?.length).map((l) => (
             <details key={l}>
               <summary>{LOCALE_META[l].nativeName} ({research.keywords[l]!.length} עמודים)</summary>
@@ -103,6 +114,7 @@ export default async function SeoPage() {
           ))}
         </>
       )}
+      </Section>
     </AdminShell>
   );
 }
