@@ -28,7 +28,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 - Optional account by recovery code, encrypted private memory, trusted contacts (e-mail, switched off), export and deletion.
 - Hebrew admin console: six roles, optional TOTP, re-authentication, overview, traffic, models, search visibility, finance, flags, directory and article review, audit trail, release gate.
 - Cost metering with dated price versions for three providers, budget caps with admission control, sandbox donations, transparency page.
-- Private staging on Render with real providers under a USD 10 monthly cap; OpenAI answers, Anthropic and xAI are configured and selectable in the console.
+- Public pilot on Render with real providers under a USD 30 monthly cap; OpenAI answers, Anthropic and xAI are configured and selectable in the console.
 
 ## Simulated, externally blocked or awaiting review
 
@@ -84,13 +84,13 @@ Not part of `pnpm check`:
 | OpenAI | about USD 0.30 (three rounds, speech and realtime probes, staging turns) |
 | Hosting, domain | USD 0 |
 
-Each key stays far under the owner's USD 10 testing limit. Exact figures are on each provider's usage page. **Live calls cost much more per minute than the default path** ([VOICE](VOICE.md)); the staging cap of USD 10 a month still applies, on client-reported usage.
+Each key stays far under the owner's USD 10 testing limit. Exact figures are on each provider's usage page. **Live calls cost much more per minute than the default path** ([VOICE](VOICE.md)); the monthly cap (USD 30 since 2026-12-17) applies to them too, on client-reported usage.
 
 ## Owner actions (one list)
 
 1. **Google Search Console:** add the domain property `ezranafshit.com` (the TXT record is already in DNS), press Verify, then Sitemaps → `https://ezranafshit.com/sitemap.xml`. Without this Google may take weeks to find the pages.
 2. **Bing Webmaster Tools:** verify (the CNAME record is already in DNS) or import the site from Google Search Console, and add the same sitemap. Bing and Yandex were already notified through IndexNow.
-3. **Monthly AI budget is USD 10** (admin → כספים). With the public using live calls it will run out quickly; then new conversations get a short "limited right now" reply and the help page keeps working. Raising it is your decision.
+3. **Monthly AI budget is USD 30** (raised from 10 at the owner's instruction on 2026-12-17; admin → כספים). When it runs out, new conversations get a short "limited right now" reply and the help page keeps working.
 4. **Hosting is on free plans:** the web service sleeps after about 15 minutes without visitors (the first visitor then waits about a minute) and the database is deleted on 2027-01-16 with no backup. For a public service, the paid web plan and a paid database are recommended (Render dashboard); your decision.
 5. **Change the admin password** (it went through chat), switch the second factor back on (`ADMIN_MFA_REQUIRED`), remove `ADMIN_BOOTSTRAP_*` from the Render environment.
 6. **Rotate every key that was pasted in chat** (Render, Resend, xAI, Spaceship, Anthropic, OpenAI).
