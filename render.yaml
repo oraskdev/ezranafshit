@@ -11,13 +11,13 @@ services:
     plan: free
     branch: claude/gracious-mayer-p4z6cz
     autoDeploy: false
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
+    buildCommand: npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile --prod=false && pnpm build
     # Free plans have no pre-deploy step, so migrations (idempotent) run just before the server starts.
     startCommand: pnpm db:migrate && pnpm db:seed && pnpm start
     healthCheckPath: /api/health
     numInstances: 1
     envVars:
-      - { key: NODE_VERSION, value: 22.12.0 }
+      - { key: NODE_VERSION, value: 22.14.0 }
       - { key: NEXT_TELEMETRY_DISABLED, value: "1" }
       - { key: APP_ENV, value: staging }
       - { key: APP_BASE_URL, sync: false }
@@ -55,7 +55,7 @@ services:
   #   region: frankfurt
   #   plan: starter
   #   schedule: "17 2 * * *"
-  #   buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false
+  #   buildCommand: npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile --prod=false
   #   startCommand: pnpm retention
 databases:
   - name: ezranafshit-staging-db

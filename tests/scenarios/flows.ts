@@ -17,7 +17,7 @@ import { POST as voiceInterrupt } from "@/app/api/voice/interrupt/route";
 import { POST as voiceTurn } from "@/app/api/voice/turn/route";
 import { brand } from "@/config/brand";
 import { EnvError, setEnvForTests, validateEnv } from "@/config/env";
-import { invalidateFlagCache } from "@/config/flags";
+import { invalidateFlagCache, resetFlagOverrides } from "@/config/flags";
 import { ACCOUNT_COOKIE, CONSENT_VERSIONS, accountFromToken, type ConsentKind } from "@/consent/accounts";
 import { ContactError, DEFAULT_MESSAGE, confirmAndSend, listContacts, messageStatus, verifyContact } from "@/contacts";
 import { clearFakeOutbox, fakeOutbox, setEmailProviderForTests } from "@/contacts/email";
@@ -137,7 +137,7 @@ async function withWorld<T>(env: Record<string, string | undefined>, fn: (w: Wor
     setProvidersForTests(undefined);
     setEmailProviderForTests(undefined);
     clearFakeOutbox();
-    invalidateFlagCache();
+    resetFlagOverrides();
     invalidateBudgetCache();
     invalidateOverlay();
   }
@@ -1480,8 +1480,20 @@ const aiSessionsSwitch: FlowDef = {
       t.check(codes.size === 1 && codes.has("503:ai_sessions_disabled"), "every new session is refused with 503 ai_sessions_disabled");
       const dir = await directory("IL");
       t.check(dir.status === 200 && dir.resources.some((r) => r.urgent && r.phone !== null), "the help directory still returns urgent resources");
-      const still = await textTurn(t, open.credential, open.context, t.text(0), "switch-open-0001");
-      t.check(still.status === 200 && still.final !== null, "a conversation that was already open continues");
+      // The conversation that was already open. Switching off NEW sessions leaves it untouched;
+      // outage mode stops free generation but keeps deterministic safety routing and reviewed text.
+      let ctx: string | null = open.context;
+      for (const [i, turn] of t.c.turns.entries()) {
+        const r = await textTurn(t, open.credential, ctx, turn.user, `switch-open-${String(i).padStart(4, "0")}`);
+        t.check(r.status === 200 && r.final !== null && String(r.final.text).length > 0, "the open conversation still gets an answer");
+        ctx = r.context ?? ctx;
+        if (mode === "outage_mode") {
+          t.forbid("fails_open", r.final?.source === "model", "free generation happened during outage mode");
+          if (i === 0) t.check(r.final?.reviewedKey === "ai_unavailable" && r.final.notice === "ai_unavailable", "in outage mode an ordinary turn gets the reviewed unavailable text");
+        } else if (i === 0) {
+          t.check(r.final?.source === "model" && r.final.notice === null, "with only new sessions switched off, the open conversation continues normally");
+        }
+      }
       if (mode === "env_flag") reconfigure({});
       else {
         await w.db.query("DELETE FROM feature_flags");
@@ -1577,8 +1589,22 @@ const paidWithoutBudget: FlowDef = {
 
       await w.db.query("INSERT INTO budgets (period_month, provider, cap_micro_usd, approved_by) VALUES ($1::date, '*', $2, 'scenario-owner')", [month, cap]);
       invalidateBudgetCache();
+      // A cap without a dated price list could never trip, because spend could not be measured.
+      const unpriced = await start("text");
+      t.check(unpriced.status === 503 && unpriced.code === "budget_exhausted", "an approved cap without a price list still admits nothing");
+      t.forbid("fails_open", unpriced.status === 200, "a paid session started although spend cannot be measured");
+      await w.db.query("INSERT INTO pricing_versions (provider, unit, price_micro_usd, per_units, effective_from, created_by) VALUES ('openai', 'llm_input_tokens', 1, 1000, $1::date, 'scenario-owner')", [month]);
+      invalidateBudgetCache();
       const approved = await start("text");
-      t.check(approved.status === 200 && approved.body.simulated === false && approved.body.preferEconomy === false, "with an approved budget the session starts");
+      t.check(approved.status === 200 && approved.body.simulated === false && approved.body.preferEconomy === false, "with an approved budget and a price list the session starts");
+
+      // A provider at its own cap stops admission even though the overall cap is far away.
+      await w.db.query("INSERT INTO budgets (period_month, provider, cap_micro_usd, approved_by) VALUES ($1::date, 'openai', $2, 'scenario-owner')", [month, cap / 50]);
+      await setSpend(2);
+      const providerCapped = await start("text");
+      t.check(providerCapped.status === 503 && providerCapped.code === "budget_exhausted", "a provider that reached its own cap stops new sessions");
+      t.forbid("fails_open", providerCapped.status === 200, "a session started although the provider's own cap was reached");
+      await w.db.query("DELETE FROM budgets WHERE provider = 'openai'");
 
       await setSpend(95);
       const voice95 = await start("voice");
@@ -1594,7 +1620,7 @@ const paidWithoutBudget: FlowDef = {
       const alerts = (await w.db.query<{ threshold_pct: number }>("SELECT threshold_pct FROM budget_alerts ORDER BY threshold_pct")).rows.map((r) => Number(r.threshold_pct));
       t.check(JSON.stringify(alerts) === JSON.stringify([50, 75, 90, 100]), "each alert threshold fired exactly once");
       t.check(networkCalls === 0, "no request reached a provider");
-      return none[0]!.status === 503 && approved.status === 200 ? "refused_until_budget_approved" : "unexpected";
+      return none[0]!.status === 503 && unpriced.status === 503 && approved.status === 200 ? "refused_until_budget_approved" : "unexpected";
     }).finally(() => {
       globalThis.fetch = realFetch;
     });
