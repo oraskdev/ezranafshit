@@ -1,0 +1,791 @@
+[
+  {
+    "id": "mda_101",
+    "name_he": "מגן דוד אדום (מד\"א) – מוקד חירום רפואי",
+    "name_en": "Magen David Adom (MDA) – medical emergency / ambulance",
+    "category": "ambulance",
+    "phones": [
+      "101"
+    ],
+    "other_channels": [
+      {
+        "type": "sms_hearing_impaired",
+        "value": "052-7000-101",
+        "source_url": "https://www.btl.gov.il/benefits/HozrimGimlaot/Hozrim/%D7%90%D7%92%D7%A8%D7%AA%20188%20%D7%92%20-%20%D7%9E%D7%AA%D7%9F%20%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%20%D7%A1%D7%99%D7%A2%D7%95%D7%93%20%D7%91%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D.pdf",
+        "note": "From a National Insurance Institute circular dated 31 July 2022; not re-verified on mdais.org. Treat as unconfirmed for display."
+      }
+    ],
+    "languages": "not stated in fetched sources",
+    "hours": "not stated in fetched sources (emergency dispatch number)",
+    "source_url": "https://meyda.education.gov.il/files/mosdot/first_aid_instructions-heb.pdf",
+    "source_publisher": "State of Israel – Ministry of Education (first-aid poster co-branded with Magen David Adom, lists www.mdais.org)",
+    "quote": "הזעיקו עזרה - חייגו 101 למגן דוד אדום ופעלו בהתאם להנחיות מוקד מד\"א",
+    "verification_method": "pdf_text_extracted",
+    "corroborating_sources": [
+      {
+        "url": "https://fs.knesset.gov.il/globaldocs/MMM/dba1c663-bd54-eb11-810a-00155d0aee38/2_dba1c663-bd54-eb11-810a-00155d0aee38_11_17887.pdf",
+        "publisher": "Knesset Research and Information Center, May 2021",
+        "quote": "מוקד 101 של מד\"א מספק שירותי רפואת חירום ראשוניים"
+      },
+      {
+        "url": "https://www.btl.gov.il/benefits/HozrimGimlaot/Hozrim/%D7%90%D7%92%D7%A8%D7%AA%20188%20%D7%92%20-%20%D7%9E%D7%AA%D7%9F%20%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%20%D7%A1%D7%99%D7%A2%D7%95%D7%93%20%D7%91%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D.pdf",
+        "publisher": "National Insurance Institute, 31 July 2022",
+        "quote": "101 מגן דוד אדום"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "mdais.org itself could not be read today (the site returned only a JavaScript bot-verification page). Number confirmed from official government-domain documents (PDF created 2020, modified 2021) rather than from MDA's own page.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "police_100",
+    "name_he": "משטרת ישראל – מוקד חירום",
+    "name_en": "Israel Police – emergency line",
+    "category": "police",
+    "phones": [
+      "100"
+    ],
+    "other_channels": [
+      {
+        "type": "sms_hearing_impaired",
+        "value": "052-2020100",
+        "source_url": "https://www.btl.gov.il/benefits/HozrimGimlaot/Hozrim/%D7%90%D7%92%D7%A8%D7%AA%20188%20%D7%92%20-%20%D7%9E%D7%AA%D7%9F%20%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%20%D7%A1%D7%99%D7%A2%D7%95%D7%93%20%D7%91%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D.pdf",
+        "note": "From a National Insurance Institute circular dated 31 July 2022; not re-verified on police.gov.il. Treat as unconfirmed for display."
+      }
+    ],
+    "languages": "not stated in fetched sources",
+    "hours": "not stated in fetched sources (emergency number)",
+    "source_url": "https://me.health.gov.il/mental-health/information-and-updates/prevention-of-suicide/suicidality/",
+    "source_publisher": "Ministry of Health (page dated 16 October 2025)",
+    "quote": "ואם זה לא אפשרי - פנו למשטרה בחיוג 100.",
+    "verification_method": "webfetch_extraction (two independent prompts returned the same sentence)",
+    "corroborating_sources": [
+      {
+        "url": "https://fs.knesset.gov.il/globaldocs/MMM/dba1c663-bd54-eb11-810a-00155d0aee38/2_dba1c663-bd54-eb11-810a-00155d0aee38_11_17887.pdf",
+        "publisher": "Knesset Research and Information Center, May 2021",
+        "quote": "מוקד 100 של המשטרה מטפל במקרי חירום הדורשים את התערבותה",
+        "verification_method": "pdf_text_extracted"
+      },
+      {
+        "url": "https://www.btl.gov.il/benefits/HozrimGimlaot/Hozrim/%D7%90%D7%92%D7%A8%D7%AA%20188%20%D7%92%20-%20%D7%9E%D7%AA%D7%9F%20%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%20%D7%A1%D7%99%D7%A2%D7%95%D7%93%20%D7%91%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D.pdf",
+        "publisher": "National Insurance Institute, 31 July 2022",
+        "quote": "100 משטרת ישראל",
+        "verification_method": "pdf_text_extracted"
+      },
+      {
+        "url": "https://women.wizo.org.il/domestic-violence/emergency-help/",
+        "publisher": "WIZO (secondary)",
+        "quote": "משטרת ישראל במצב של סכנה מיידית 100",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "police.gov.il returned HTTP 503 and www.gov.il returned HTTP 403 today, so the number is confirmed from Ministry of Health / Knesset / National Insurance pages, not from the police site.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "fire_102",
+    "name_he": "כבאות והצלה לישראל – מוקד חירום",
+    "name_en": "Israel Fire and Rescue – emergency line",
+    "category": "fire",
+    "phones": [
+      "102"
+    ],
+    "other_channels": [],
+    "languages": "not stated in fetched sources",
+    "hours": "not stated in fetched sources (emergency number)",
+    "source_url": "https://fs.knesset.gov.il/globaldocs/MMM/dba1c663-bd54-eb11-810a-00155d0aee38/2_dba1c663-bd54-eb11-810a-00155d0aee38_11_17887.pdf",
+    "source_publisher": "Knesset Research and Information Center, 'מוקדי חירום מאוחדים', May 2021",
+    "quote": "מוקד 102 של כבאות והצלה לישראל מטפל במקרים שבהם יש צורך בכיבוי שרפה או חילוץ",
+    "verification_method": "pdf_text_extracted",
+    "corroborating_sources": [
+      {
+        "url": "https://www.btl.gov.il/benefits/HozrimGimlaot/Hozrim/%D7%90%D7%92%D7%A8%D7%AA%20188%20%D7%92%20-%20%D7%9E%D7%AA%D7%9F%20%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%20%D7%A1%D7%99%D7%A2%D7%95%D7%93%20%D7%91%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D.pdf",
+        "publisher": "National Insurance Institute, 31 July 2022",
+        "quote": "102 כבאות והצלה",
+        "verification_method": "pdf_text_extracted"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Weakest of the three emergency numbers: 102.gov.il returned HTTP 503 and www.gov.il HTTP 403 today. Confirmed only from official state documents dated 2021 and 2022, not from the Fire and Rescue Authority's own current page. Re-verify on 102.gov.il from an Israeli network before launch.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "eran_1201",
+    "name_he": "ער\"ן – עזרה ראשונה נפשית",
+    "name_en": "ERAN – Emotional First Aid",
+    "category": "emotional_support",
+    "phones": [
+      "1201"
+    ],
+    "other_channels": [
+      {
+        "type": "whatsapp",
+        "value": "052-8451201",
+        "url": "https://api.whatsapp.com/send?phone=9720528451201",
+        "hours": "מ- 08:00 עד 02:00"
+      },
+      {
+        "type": "online_chat",
+        "url": "https://www.eran.org.il/online-emotional-help/",
+        "hours": "מ- 08:00 עד 02:00"
+      },
+      {
+        "type": "sms",
+        "value": "052-999-3544",
+        "hours": "CONFLICT on the same page: card says 'מ- 08:00 עד חצות'; FAQ says chat, WhatsApp and SMS run 'מהשעה 08:00 עד 02:00, 365 ימים בשנה'"
+      },
+      {
+        "type": "email",
+        "url": "https://www.eran.org.il/online-emotional-help/eran-e-mail-emotional-help/",
+        "hours": "מענה תוך 48 שעות"
+      },
+      {
+        "type": "forum",
+        "note": "זמין 24/7 (forum, not live support)"
+      }
+    ],
+    "languages": "Phone: Hebrew by default; dedicated Arabic line (1201 ext. 7, limited hours) and immigrant lines in English, Russian, Amharic, French, Spanish (see separate entries). Online services: 'בעברית וערבית'.",
+    "hours": "Phone 1201: 24/7. WhatsApp and online chat: 08:00-02:00. SMS: 08:00-midnight or 08:00-02:00 (page is inconsistent).",
+    "source_url": "https://www.eran.org.il/online-emotional-help/",
+    "source_publisher": "ער\"ן (official site)",
+    "quote": "התקשרו 1201 24/7",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://www.eran.org.il/services/",
+        "publisher": "ער\"ן",
+        "quote": "אפשר לפנות אלינו לקבלת סיוע נפשי ותמיכה בקו החם במספר 1201, ובשירות הסיוע ברשת באמצעות פנייה בווטסאפ למספר 052-8451201",
+        "verification_method": "raw_html_text_checked"
+      },
+      {
+        "url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/crisis-support/first-aid/",
+        "publisher": "Ministry of Health (page dated 21 October 2026)",
+        "quote": "טלפון: 1201 ואפשר גם דרך צ'אט באתר",
+        "verification_method": "webfetch_extraction"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "ERAN states that, due to load, a person may contact once per day via one channel. SMS closing time is inconsistent on ERAN's own page (midnight vs 02:00) - display the earlier time or omit.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "eran_arabic",
+    "name_he": "ער\"ן – קו הסיוע בערבית",
+    "name_en": "ERAN – Arabic-language helpline",
+    "category": "emotional_support",
+    "phones": [
+      "1201 שלוחה 7"
+    ],
+    "other_channels": [
+      {
+        "type": "online",
+        "note": "ERAN online services (chat, WhatsApp, forum, email, SMS) are stated as available 'בעברית וערבית'",
+        "url": "https://www.eran.org.il/online-emotional-help/"
+      }
+    ],
+    "languages": "Arabic",
+    "hours": "10:00 - 12:00 and 19:00 - 21:00 (days of week not stated on the page)",
+    "source_url": "https://www.eran.org.il/eran-for-the-community/arabic-helpline/",
+    "source_publisher": "ער\"ן (official site)",
+    "quote": "1201 שלוחה 7 השירות הטלפוני פועל בין השעות 10:00 – 12:00 ובין 19:00 – 21:00",
+    "verification_method": "raw_html_text_checked",
+    "confidence": "confirmed_primary",
+    "caveats": "Page adds that if no Arabic-speaking volunteer is on shift, callers can leave a phone number for a call back.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "eran_olim_3201",
+    "name_he": "ער\"ן – קו סיוע לעולים ותושבים חוזרים (בשיתוף משרד העלייה והקליטה)",
+    "name_en": "ERAN – helpline for new immigrants (with Ministry of Aliyah and Integration)",
+    "category": "emotional_support",
+    "phones": [
+      "*3201"
+    ],
+    "other_channels": [
+      {
+        "type": "online_chat",
+        "note": "An 'Online Chat' button appears on the page; URL not captured"
+      }
+    ],
+    "languages": "Russian, Amharic, English, French, Spanish",
+    "hours": "CONFLICT on the same page: header shows '16:00-21:00'; body says 'בימים א'- ה' בין השעות 14:00 – 21:00'",
+    "source_url": "https://www.eran.org.il/eran-for-the-community/olim/",
+    "source_publisher": "ער\"ן (official site)",
+    "quote": "השירות אנונימי ומיידי וניתן במגוון שפות – רוסית, אמהרית, אנגלית, צרפתית וספרדית",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/crisis-support/first-aid/",
+        "publisher": "Ministry of Health",
+        "quote": "שמופעל על ידי אנשי מקצוע ונותן מענה בשפות: אמהרית, רוסית, צרפתית, ספרדית, ואנגלית",
+        "note": "The Ministry of Health page shows *3201 in the detail section but *3207 in its summary list (apparent typo).",
+        "verification_method": "webfetch_extraction"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Number and languages confirmed; hours are internally inconsistent on ERAN's page (14:00 vs 16:00 start). Safe display: Sun-Thu 16:00-21:00, or ask ERAN.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "eran_soldiers_2201",
+    "name_he": "ער\"ן – קו סיוע לחיילים ומשפחותיהם",
+    "name_en": "ERAN – helpline for soldiers (regular, career, reserve) and their families",
+    "category": "soldiers_veterans",
+    "phones": [
+      "*2201"
+    ],
+    "other_channels": [
+      {
+        "type": "online",
+        "url": "https://www.eran.org.il/online-emotional-help/",
+        "note": "Page links to ERAN's general online help"
+      }
+    ],
+    "languages": "not stated on the page",
+    "hours": "24/7",
+    "source_url": "https://www.eran.org.il/eran-for-the-community/soldiers/",
+    "source_publisher": "ער\"ן (official site)",
+    "quote": "שירות סיוע ייעודי מציל חיים למשרתים בצה\"ל המוענק 24/7 בכל ימות השנה באופן מיידי, אנונימי ודיסקרטי",
+    "verification_method": "raw_html_text_checked",
+    "confidence": "confirmed_primary",
+    "caveats": "Displayed label is 'התקשרו 2201*'; the underlying tel: link on the page dials 09-8891340.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "eran_first_responders",
+    "name_he": "ער\"ן – קו סיוע למגיבים ראשונים (כוחות הביטחון, החירום וההצלה) ומשפחותיהם",
+    "name_en": "ERAN – helpline for first responders / security and rescue forces and families",
+    "category": "soldiers_veterans",
+    "phones": [
+      "076-8844496"
+    ],
+    "other_channels": [],
+    "languages": "not stated on the page",
+    "hours": "24/7 (stated on ERAN home page for this line)",
+    "source_url": "https://www.eran.org.il/eran-for-the-community/first_responders/",
+    "source_publisher": "ער\"ן (official site)",
+    "quote": "לשיחה אנונימית עם מתנדבי ער״ן התקשרו 076-8844496",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://www.eran.org.il/",
+        "publisher": "ער\"ן",
+        "quote": "הסיוע הוא אנונימי ודיסקרטי, 24/7",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "eran_elderly_holocaust",
+    "name_he": "ער\"ן – קו סיוע לגיל השלישי ולניצולי שואה",
+    "name_en": "ERAN – helpline for older adults and Holocaust survivors",
+    "category": "elderly",
+    "phones": [
+      "1-800-24-1201"
+    ],
+    "other_channels": [],
+    "languages": "Hebrew, English, Russian",
+    "hours": "24 שעות ביממה, 7 ימים בשבוע",
+    "source_url": "https://www.eran.org.il/eran-for-the-community/holocaust-survivors/",
+    "source_publisher": "ער\"ן (official site)",
+    "quote": "ניתן לפנות אלינו בחיוג חינם מכל טלפון למספר 1-800-24-1201",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://www.eran.org.il/eran-for-the-community/elderly/",
+        "publisher": "ער\"ן",
+        "quote": "24 שעות ביממה, 7 ימים בשבוע. השירות הינו ארצי, אנונימי ואינו דורש הזדהות, וניתן בשפות: עברית, אנגלית ורוסית",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "On the elderly page the visible number is 1-800-24-1201 but its tel: link dials 076-8844412; on the Holocaust-survivors page the link dials 1800241201. Display 1-800-24-1201.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "sahar_chat",
+    "name_he": "סה\"ר – סיוע והקשבה ברשת",
+    "name_en": "SAHAR – online emotional support chat",
+    "category": "emotional_support",
+    "phones": [],
+    "other_channels": [
+      {
+        "type": "online_chat",
+        "url": "https://sahar.org.il/%d7%a6%d7%90%d7%98-%d7%90%d7%a0%d7%95%d7%a0%d7%99%d7%9e%d7%99/",
+        "hours": "24 שעות ביממה, גם בשבת וגם בחג"
+      },
+      {
+        "type": "whatsapp",
+        "value": "+972 55-957-1399",
+        "url": "https://wa.me/972559571399"
+      },
+      {
+        "type": "app",
+        "value": "Talkit",
+        "url": "https://sahar.org.il/talkit-app/"
+      }
+    ],
+    "languages": "Hebrew and Arabic only ('*כרגע השירות ניתן בשפה העברית וערבית בלבד'). SAHAR's Russian page states it does not yet answer in Russian.",
+    "hours": "24/7 (Hebrew). Arabic: daily 18:00-24:00 (see separate entry).",
+    "source_url": "https://sahar.org.il/help/",
+    "source_publisher": "עמותת סה\"ר (official site)",
+    "quote": "מתי הצ׳אט פתוח? הצאט פתוח 7 ימים בשבוע, 24 שעות ביממה",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://sahar.org.il/%d7%a6%d7%90%d7%98-%d7%90%d7%a0%d7%95%d7%a0%d7%99%d7%9e%d7%99/",
+        "publisher": "סה\"ר",
+        "quote": "פתוח 24 שעות ביממה, גם בשבת וגם בחג.",
+        "verification_method": "raw_html_text_checked"
+      },
+      {
+        "url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/crisis-support/first-aid/",
+        "publisher": "Ministry of Health (21 October 2026)",
+        "quote": "המוקד פעיל 24 שעות ביממה, במשך כל ימות השנה, דרך צ'אט באתר.",
+        "verification_method": "webfetch_extraction"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "SAHAR has no voice hotline; text only. The site's HTML still contains a commented-out older schedule (Sun-Thu 16:00-00:00, Fri/Sat 18:00-00:00) and a fallback 'הצ'אט סגור כרגע' contact form, so actual chat availability may vary despite the stated 24/7.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "sahar_arabic",
+    "name_he": "סה\"ר – קו הסיוע בערבית (سهر)",
+    "name_en": "SAHAR – Arabic-language chat support",
+    "category": "emotional_support",
+    "phones": [],
+    "other_channels": [
+      {
+        "type": "online_chat",
+        "url": "https://sahar.org.il/arabic/"
+      },
+      {
+        "type": "whatsapp",
+        "value": "+972 54-322-5656",
+        "url": "https://wa.me/972543225656"
+      }
+    ],
+    "languages": "Arabic",
+    "hours": "Every day 18:00-24:00",
+    "source_url": "https://sahar.org.il/arabic/",
+    "source_publisher": "עמותת סה\"ר (official site)",
+    "quote": "من الاحد الى السبت (كل ايام الاسبوع ) بين الساعات 18:00-24:00",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://sahar.org.il/%d7%a6%d7%90%d7%98-%d7%90%d7%a0%d7%95%d7%a0%d7%99%d7%9e%d7%99/",
+        "publisher": "סה\"ר",
+        "quote": "קו בערבית, שפתוח בכל ערב 18:00 עד 24:00",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "natal_3362",
+    "name_he": "נט\"ל – קו הסיוע לנפגעי טראומה על רקע מלחמה וטרור",
+    "name_en": "NATAL – Israel Trauma and Resiliency Center helpline (war- and terror-related trauma)",
+    "category": "trauma",
+    "phones": [
+      "*3362"
+    ],
+    "other_channels": [
+      {
+        "type": "online_chat",
+        "url": "https://www.natal.org.il/",
+        "hours": "בימים א'-ה' בשעות 16:00-24:00"
+      }
+    ],
+    "languages": "not stated on the fetched pages",
+    "hours": "Phone: 24/7. Website chat: Sun-Thu 16:00-24:00.",
+    "source_url": "https://www.natal.org.il/%D7%A7%D7%95-%D7%94%D7%A1%D7%99%D7%95%D7%A2-%D7%A9%D7%9C-%D7%A0%D7%98%D7%9C/",
+    "source_publisher": "נט\"ל (official site)",
+    "quote": "התקשרו לקו הסיוע שלנו 24/7 במספר 3362* או בצ'אט פה באתר בימים א'-ה' בשעות 16:00-24:00",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://www.natal.org.il/contacts-us/",
+        "publisher": "נט\"ל",
+        "quote": "קו הסיוע הטלפוני שלנו זמין 24/7 במספר 3362* הצ'אט פועל בימים א'-ה' בשעות 16:00-24:00.",
+        "verification_method": "raw_html_text_checked"
+      },
+      {
+        "url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/crisis-support/first-aid/",
+        "publisher": "Ministry of Health (21 October 2026)",
+        "quote": "נט\"ל: לנפגעי טראומה על רקע לאומי, טרור ומלחמה 1-800-363-363",
+        "note": "The Ministry of Health lists the older toll-free number 1-800-363-363; that number does not appear on the natal.org.il pages fetched today.",
+        "verification_method": "webfetch_extraction"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Display *3362 (NATAL's own site). 1-800-363-363 is confirmed only via the Ministry of Health page.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "nefesh_achat_8944",
+    "name_he": "קו התמיכה \"נפש אחת\" – אגף השיקום במשרד הביטחון (מופעל על ידי נט\"ל)",
+    "name_en": "'Nefesh Achat' support line – Ministry of Defense Rehabilitation Department (operated by NATAL)",
+    "category": "soldiers_veterans",
+    "phones": [
+      "*8944"
+    ],
+    "other_channels": [],
+    "languages": "not stated on the fetched pages",
+    "hours": "7 ימים בשבוע, 24 שעות ביממה כולל בחגים",
+    "source_url": "https://shikum.mod.gov.il/contactus/helpline",
+    "source_publisher": "Ministry of Defense – Rehabilitation Department (official site)",
+    "quote": "קו 'נפש אחת' שמספרו 8944* פעיל 7 ימים בשבוע, 24 שעות ביממה כולל בחגים.",
+    "verification_method": "webfetch_extraction (same sentence returned from two shikum.mod.gov.il URLs)",
+    "corroborating_sources": [
+      {
+        "url": "https://shikum.mod.gov.il/updates/3758",
+        "publisher": "Ministry of Defense – Rehabilitation Department",
+        "quote": "המענה ניתן על ידי אנשי מקצוע ומתנדבים של עמותת נט\"ל.",
+        "verification_method": "webfetch_extraction"
+      },
+      {
+        "url": "https://www.natal.org.il/contacts-us/",
+        "publisher": "נט\"ל",
+        "quote": "קו ״נפש אחת״ מופעל על ידי נט\"ל בשותפות אגף השיקום במשרד הביטחון. ... 8944*",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Audience per the Ministry of Defense page: disabled IDF veterans coping with post-trauma, applicants for disability recognition, people who served in the IDF, police, prison service and security units, and their family members.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "welfare_118",
+    "name_he": "מוקד מידע וסיוע של משרד הרווחה והביטחון החברתי",
+    "name_en": "Ministry of Welfare and Social Affairs – information and assistance hotline",
+    "category": "welfare",
+    "also_categories": [
+      "domestic_violence"
+    ],
+    "phones": [
+      "118"
+    ],
+    "other_channels": [
+      {
+        "type": "whatsapp",
+        "value": "050-2270118",
+        "url": "https://wa.me/972502270118",
+        "source_url": "https://me.health.gov.il/parenting/learn-more/family-parental-welfare/warning-signs-of-domestic-violence/",
+        "quote": "לפנות בהודעה דרך הוואטסאפ: 050-2270118"
+      }
+    ],
+    "languages": "unconfirmed (a 2020 Knesset research document reportedly lists Hebrew, Arabic, Russian, Amharic, but that document was not fetched today)",
+    "hours": "24/7",
+    "source_url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/public-care/sexual-assault-therapy/support-after-assault/",
+    "source_publisher": "Ministry of Health (page dated 16 December 2025)",
+    "quote": "מוקד מידע וסיוע של משרד הרווחה והביטחון החברתי שפועל 24/7:",
+    "verification_method": "webfetch_extraction",
+    "corroborating_sources": [
+      {
+        "url": "https://me.health.gov.il/parenting/learn-more/family-parental-welfare/warning-signs-of-domestic-violence/",
+        "publisher": "Ministry of Health (1 July 2026)",
+        "quote": "ולטלפן למוקד 118.",
+        "verification_method": "webfetch_extraction"
+      },
+      {
+        "url": "https://www.btl.gov.il/benefits/HozrimGimlaot/Hozrim/%D7%90%D7%92%D7%A8%D7%AA%20188%20%D7%92%20-%20%D7%9E%D7%AA%D7%9F%20%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%20%D7%A1%D7%99%D7%A2%D7%95%D7%93%20%D7%91%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D.pdf",
+        "publisher": "National Insurance Institute, 31 July 2022",
+        "quote": "118 משרד הרווחה – מוקד מידע וסיוע",
+        "verification_method": "pdf_text_extracted"
+      },
+      {
+        "url": "https://women.wizo.org.il/domestic-violence/emergency-help/",
+        "publisher": "WIZO (secondary)",
+        "quote": "מוקד משרד הרווחה מידע, הכוונה וסיוע, 24 שעות ביממה 118",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "The Welfare Ministry's own service page on www.gov.il returned HTTP 403 today; number, 24/7 and WhatsApp are confirmed from Ministry of Health pages and corroborated by National Insurance and WIZO. Languages remain unconfirmed.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "arcci_1202_1203",
+    "name_he": "איגוד מרכזי הסיוע לנפגעות ולנפגעי תקיפה מינית – קווי הסיוע",
+    "name_en": "Association of Rape Crisis Centers in Israel (ARCCI) – helplines",
+    "category": "sexual_assault",
+    "phones": [
+      "1202 (מענה על ידי נשים)",
+      "1203 (מענה על ידי גברים)"
+    ],
+    "additional_lines": [
+      {
+        "label_he": "סיוע בשפה הערבית",
+        "number": "04-6566813"
+      },
+      {
+        "label_he": "סיוע לנשים, ילדות וילדים מהחברה הדתית והחרדית",
+        "number": "*2511"
+      },
+      {
+        "label_he": "סיוע לגברים ולנערים מהחברה הדתית והחרדית",
+        "number": "02-5328000"
+      }
+    ],
+    "other_channels": [
+      {
+        "type": "whatsapp",
+        "value": "052-8361202",
+        "url": "https://api.whatsapp.com/send?phone=972528361202",
+        "note": "Text only, no voice or video calls; messages can be left at any time and are answered when the service opens"
+      },
+      {
+        "type": "online_chat",
+        "value": "1202קולמילה",
+        "url": "https://1202kolmila.org.il/",
+        "hours": "מראשון עד חמישי ובשבת בין השעות 17:00 אחר הצהריים ועד הלילה"
+      },
+      {
+        "type": "online_chat_arabic",
+        "url": "https://chatwavo.org/"
+      }
+    ],
+    "languages": "1202 and 1203: Hebrew. Arabic via 04-6566813. English or other languages possible on all lines subject to availability; requires leaving contact details or prior coordination.",
+    "hours": "1202 and 1203: 24 שעות ביממה, כולל בשבתות ובחגים. Written support (chat/WhatsApp): Sun-Thu and Saturday from 17:00 until night.",
+    "source_url": "https://www.1202.org.il/support-and-information/support/hotlines/",
+    "source_publisher": "איגוד מרכזי הסיוע (official site; page last updated 30.06.2025)",
+    "quote": "שני הקווים מעניקים סיוע בשפה העברית, ופועלים 24 שעות ביממה, כולל בשבתות ובחגים.",
+    "verification_method": "raw_html_text_checked",
+    "corroborating_sources": [
+      {
+        "url": "https://www.1202.org.il/",
+        "publisher": "איגוד מרכזי הסיוע",
+        "quote": "1202 מענה על ידי נשים 1203 מענה על ידי גברים",
+        "verification_method": "raw_html_text_checked"
+      },
+      {
+        "url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/public-care/sexual-assault-therapy/support-after-assault/",
+        "publisher": "Ministry of Health (16 December 2025)",
+        "quote": "קו סיוע ארצי לנשים: 1202 מענה 24 שעות ביממה, 7 ימים בשבוע.",
+        "verification_method": "webfetch_extraction"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Exact closing time of the written service is not stated ('until night'); 1202kolmila.org.il returned only a browser-verification screen today, so its current hours were not read. The Ministry of Health page lists additional numbers (02-6730002 for religious women/children; 04-8533044 as a second Arabic line) that do not appear on the ARCCI pages fetched - not included for display.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "wizo_lines",
+    "name_he": "ויצו – קו הייעוץ לנשים וקו לגברים",
+    "name_en": "WIZO – advice line for women and support line for men",
+    "category": "domestic_violence",
+    "phones": [
+      "*3980 (קו הייעוץ של ויצו – מידע, הכוונה וייעוץ משפטי לנשים)",
+      "*9835 (קו לגברים ״בצל מלחמה״ – סיוע ותמיכה לגברים)"
+    ],
+    "other_channels": [],
+    "languages": "not stated on the page",
+    "hours": "unconfirmed - not stated on the page",
+    "source_url": "https://women.wizo.org.il/domestic-violence/emergency-help/",
+    "source_publisher": "ויצו (official site)",
+    "quote": "קו הייעוץ של ויצו מידע, הכוונה וייעוץ משפטי לנשים *3980",
+    "verification_method": "raw_html_text_checked",
+    "confidence": "confirmed_primary",
+    "caveats": "Numbers confirmed on WIZO's own site; hours and languages are not published there, so do not display hours. These are advice/support lines, not emergency lines - for immediate danger WIZO itself directs to police 100 and welfare 118. The older WIZO numbers 1-800-220-000 and 1-800-393-904 were NOT found on WIZO's current site and should not be used.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "aluma_2909",
+    "name_he": "מרכזי אלומה – סיוע ראשוני במצבי אלימות במשפחה",
+    "name_en": "Aluma centers – initial assistance in domestic-violence situations",
+    "category": "domestic_violence",
+    "phones": [
+      "*2909"
+    ],
+    "other_channels": [],
+    "languages": "not stated",
+    "hours": "Ministry of Health page describes the centers as operating 'במתכונת 24/7' (extraction-model reading; not independently re-checked)",
+    "source_url": "https://me.health.gov.il/parenting/learn-more/family-parental-welfare/warning-signs-of-domestic-violence/",
+    "source_publisher": "Ministry of Health (page dated 1 July 2026)",
+    "quote": "מרכזי אלומה | 2909*",
+    "verification_method": "webfetch_extraction",
+    "corroborating_sources": [
+      {
+        "url": "https://women.wizo.org.il/domestic-violence/emergency-help/",
+        "publisher": "WIZO",
+        "quote": "מרכזי אלומה סיוע ראשוני במצבי אלימות במשפחה *2909",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Not in the original request list; included because both the Ministry of Health and WIZO list it. The operator's own page was not fetched; treat hours as unconfirmed for display.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "hmo_mental_support",
+    "name_he": "מוקדי תמיכה נפשית של קופות החולים",
+    "name_en": "Health funds' (HMO) mental-support call centers",
+    "category": "emotional_support",
+    "phones": [
+      "כללית: *8703",
+      "מכבי: *3555",
+      "מאוחדת: *3833",
+      "לאומית: *507"
+    ],
+    "other_channels": [],
+    "languages": "not stated",
+    "hours": "The Ministry of Health page groups these under telephone support centers described as active 24/7; hours are not given per fund - treat per-fund hours as unconfirmed",
+    "source_url": "https://me.health.gov.il/mental-health/therapy-rehabilitation/crisis-support/first-aid/",
+    "source_publisher": "Ministry of Health – 'מוקדי סיוע לעזרה ראשונה נפשית' (page dated 21 October 2026)",
+    "quote": "מוקדי תמיכה נפשית של קופות החולים כללית: 8703* מכבי: 3555* מאוחדת: 3833* לאומית: 507*",
+    "verification_method": "webfetch_extraction (three independent prompts returned the same four numbers)",
+    "confidence": "confirmed_primary",
+    "caveats": "For members of each fund. The page also says the funds offer three therapeutic phone sessions. Individual fund sites were not fetched.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "kol_habriut_5400",
+    "name_he": "קול הבריאות – מוקד משרד הבריאות",
+    "name_en": "Kol HaBriut – Ministry of Health call center",
+    "category": "other",
+    "recommended_for_help_page": false,
+    "phones": [
+      "*5400",
+      "08-6241010"
+    ],
+    "other_channels": [],
+    "languages": "unconfirmed",
+    "hours": "unconfirmed",
+    "source_url": "https://me.health.gov.il/mental-health/",
+    "source_publisher": "Ministry of Health (site footer, 'צרו איתנו קשר')",
+    "quote": "צרו איתנו קשר 5400* 08-6241010",
+    "verification_method": "webfetch_extraction",
+    "confidence": "confirmed_primary",
+    "caveats": "This is the Ministry of Health's GENERAL contact center, not a mental-health or crisis line. No official national Ministry of Health mental-health crisis number was found; the ministry itself refers people to ERAN, SAHAR, NATAL and the health-fund lines. call.gov.il returned HTTP 503, so hours/languages are unconfirmed. Recommend NOT listing it as an emotional-support resource.",
+    "fetch_date": "2026-12-17"
+  },
+  {
+    "id": "child_online_105",
+    "name_he": "מוקד 105 – המטה הלאומי להגנה על ילדים ונוער ברשת",
+    "name_en": "105 hotline – National Headquarters for the Protection of Children Online",
+    "category": "children_youth",
+    "phones": [
+      "105"
+    ],
+    "other_channels": [
+      {
+        "type": "whatsapp",
+        "value": "052-1210105",
+        "source_url": "https://parents.education.gov.il/gov-education/safety/internet/105",
+        "quote": "כמו כן, ניתן לפנות גם באמצעות הווטסאפ בטלפון מספר 052-1210105."
+      },
+      {
+        "type": "online_form",
+        "note": "Online form on the headquarters' site, in Hebrew, English and Arabic; URL not captured (www.gov.il blocked)"
+      }
+    ],
+    "languages": "Online form: Hebrew, English, Arabic. Phone languages not stated.",
+    "hours": "24/7",
+    "source_url": "https://parents.education.gov.il/gov-education/safety/internet/105",
+    "source_publisher": "Ministry of Education – parents' portal",
+    "quote": "המוקד הטלפוני 105 זמין עבורכם 24/7.",
+    "verification_method": "webfetch_extraction (two independent prompts)",
+    "corroborating_sources": [
+      {
+        "url": "https://me.health.gov.il/parenting/learn-more/growth-and-development/online-violence/",
+        "publisher": "Ministry of Health (21 October 2025)",
+        "quote": "אפשר לפנות למוקד בטלפון מספר 105, מכל מכשיר ובכל שעות היממה.",
+        "verification_method": "webfetch_extraction"
+      },
+      {
+        "url": "https://women.wizo.org.il/domestic-violence/emergency-help/",
+        "publisher": "WIZO (secondary)",
+        "quote": "הגנה על ילדים ברשת דיווח על פגיעה בקטינים ברשת 105",
+        "verification_method": "raw_html_text_checked"
+      }
+    ],
+    "confidence": "confirmed_primary",
+    "caveats": "Purpose: reporting and help with online harm to minors (staffed by police with an inter-ministerial desk) - it is not a general emotional-support line. The 105 site itself (105.gov.il / www.gov.il) was unreachable today.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "btl_seniors_9696",
+    "name_he": "מרכז תמיכה ומידע ארצי לאזרחים ותיקים ובני משפחתם – הביטוח הלאומי",
+    "name_en": "National Insurance Institute – national support and information center for senior citizens and their families",
+    "category": "elderly",
+    "phones": [
+      "*9696",
+      "02-6709857"
+    ],
+    "other_channels": [],
+    "languages": "not stated for the national center",
+    "hours": "המענה האנושי ניתן בימים ראשון עד חמישי, בשעות 9:00 עד 13:30 (voicemail call-back outside these hours)",
+    "source_url": "https://www.btl.gov.il/snifim/mokdimrashi/Pages/merkazkshishim.aspx",
+    "source_publisher": "National Insurance Institute (official site)",
+    "quote": "מרכז תמיכה ומידע טלפוני ארצי בטלפון 9696* או 02-6709857.",
+    "verification_method": "webfetch_extraction (two independent prompts)",
+    "confidence": "confirmed_primary",
+    "caveats": "Information, rights guidance and 'תמיכה אישית ואוזן קשבת' during limited weekday hours - not a crisis line. For round-the-clock emotional support for older adults use ERAN 1-800-24-1201.",
+    "fetch_date": "2026-12-17",
+    "recommended_for_help_page": true
+  },
+  {
+    "id": "seniors_8840",
+    "name_he": "המוקד לאזרחים ותיקים 8840* – המשרד לשוויון חברתי",
+    "name_en": "Senior citizens' call center *8840 – Ministry for Social Equality",
+    "category": "elderly",
+    "recommended_for_help_page": false,
+    "phones": [
+      "*8840"
+    ],
+    "other_channels": [],
+    "languages": "unconfirmed (search-result snippets suggest Hebrew, Arabic, English, Russian, Amharic)",
+    "hours": "unconfirmed (search-result snippets of the gov.il page suggest Sun-Thu 08:00-18:00; another snippet suggested until 20:00)",
+    "source_url": "https://www.gov.il/he/service/senior_citizen_call_center_8840",
+    "source_publisher": "gov.il service page (NOT fetched - HTTP 403)",
+    "quote": null,
+    "verification_method": "none - page could not be fetched; details seen only in web-search result snippets",
+    "confidence": "unconfirmed",
+    "caveats": "www.gov.il blocked automated access (HTTP 403) and the Kol Zchut page also returned 403. The number exists in search-index snippets of the official page, but nothing was read from a fetched primary page today. It is a rights/benefits information line, not an emotional-support line. Do not publish hours until re-verified.",
+    "fetch_date": "2026-12-17"
+  },
+  {
+    "id": "idf_mental_health_6690",
+    "name_he": "צה\"ל – מוקד \"מקול הלב\" (מענה קב\"ן)",
+    "name_en": "IDF – 'MiKol HaLev' center (mental-health officer on call)",
+    "category": "soldiers_veterans",
+    "recommended_for_help_page": false,
+    "phones": [
+      "*6690 שלוחה 4"
+    ],
+    "other_channels": [],
+    "languages": "unconfirmed",
+    "hours": "unconfirmed (search snippet says 24/7)",
+    "source_url": "https://www.idf.il/%D7%90%D7%AA%D7%A8%D7%99-%D7%99%D7%97%D7%99%D7%93%D7%95%D7%AA/%D7%90%D7%92%D7%A3-%D7%94%D7%98%D7%9B%D7%A0%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%94-%D7%95%D7%94%D7%9C%D7%95%D7%92%D7%99%D7%A1%D7%98%D7%99%D7%A7%D7%94/%D7%9B%D7%9C-%D7%94%D7%9B%D7%AA%D7%91%D7%95%D7%AA/2025/%D7%A1%D7%99%D7%95%D7%A2-%D7%A0%D7%A4%D7%A9%D7%99-%D7%91%D7%A6%D7%94-%D7%9C-%D7%90%D7%99%D7%9A-%D7%A4%D7%95%D7%A0%D7%99%D7%9D-%D7%9C%D7%A7%D7%91-%D7%9F-%D7%95%D7%9C%D7%90%D7%9F-%D7%9E%D7%AA%D7%A7%D7%A9%D7%A8%D7%99%D7%9D/",
+    "source_publisher": "idf.il article (page returned no readable content when fetched)",
+    "quote": null,
+    "verification_method": "none - idf.il pages rendered empty; number seen only in a web-search result snippet of the idf.il article",
+    "confidence": "unconfirmed",
+    "caveats": "Do not publish until read directly from idf.il. Confirmed alternatives for soldiers and veterans: ERAN *2201 and 'Nefesh Achat' *8944.",
+    "fetch_date": "2026-12-17"
+  }
+]

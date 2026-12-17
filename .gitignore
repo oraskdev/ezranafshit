@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+test-results/
+playwright-report/
+.pglite/
+.DS_Store
+tsconfig.tsbuildinfo
+next-env.d.ts
+/reports/tmp/

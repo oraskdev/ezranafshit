@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS article_reviews;
+DROP TABLE IF EXISTS country_policies;
+DROP TABLE IF EXISTS resource_entries;
+DROP TABLE IF EXISTS contact_messages;
+DROP TABLE IF EXISTS contacts;
+DROP TABLE IF EXISTS memories;
+DROP TABLE IF EXISTS consents;
+DROP TABLE IF EXISTS consent_versions;
+DROP TABLE IF EXISTS account_sessions;
+DROP TABLE IF EXISTS accounts;

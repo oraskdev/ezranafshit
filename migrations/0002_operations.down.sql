@@ -1,0 +1,15 @@
+DROP TABLE IF EXISTS incidents;
+DROP TABLE IF EXISTS release_approvals;
+DROP TABLE IF EXISTS prompt_versions;
+DROP TABLE IF EXISTS config_history;
+DROP TABLE IF EXISTS feature_flags;
+DROP TABLE IF EXISTS audit_events;
+DROP TABLE IF EXISTS admin_sessions;
+DROP TABLE IF EXISTS admin_users;
+DROP TABLE IF EXISTS invoice_reconciliations;
+DROP TABLE IF EXISTS budget_alerts;
+DROP TABLE IF EXISTS budgets;
+DROP TABLE IF EXISTS cost_buckets;
+DROP TABLE IF EXISTS pricing_versions;
+DROP TABLE IF EXISTS latency_histograms;
+DROP TABLE IF EXISTS usage_buckets;
