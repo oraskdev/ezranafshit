@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLE_TRANSITIONS, isPublic, loadArticles, parseBody, parseInline } from "@/content/articles";
 import { pageCopy } from "@/content/pages";
+import { hubLocales, indexingAllowed, languageAlternates } from "@/content/seo";
 import { COUNTRY_PACKS, allowedPhonesFor, countryActivation, effectiveResources, isStale } from "@/countries";
 import { LOCALES, LOCALE_META, catalogFor, missingKeys, translate } from "@/i18n";
 import { he } from "@/i18n/catalogs/he";
@@ -118,6 +119,24 @@ describe("resource-centre drafts", () => {
     const privacy = pageCopy("privacy", "he").copy.sections.map((s) => s.paragraphs.join(" ")).join(" ");
     expect(privacy).not.toMatch(/אנונימי(?:ות)? מוחלט(?:ת)? מובטח/);
     expect(pageCopy("privacy", "he").copy.intro).toContain("איננו מבטיחים");
+  });
+});
+
+describe("search visibility", () => {
+  it("builds language alternates with Hebrew as the default version", () => {
+    expect(languageAlternates([{ locale: "en", path: "/resources/en/sleep" }, { locale: "he", path: "/resources/he/sleep" }, { locale: "ar", path: "/resources/ar/sleep" }])).toEqual({
+      en: "/resources/en/sleep",
+      "he-IL": "/resources/he/sleep",
+      ar: "/resources/ar/sleep",
+      "x-default": "/resources/he/sleep",
+    });
+    expect(languageAlternates([{ locale: "ru", path: "/resources/ru" }])["x-default"]).toBe("/resources/ru");
+    expect(languageAlternates([{ locale: "xx", path: "/nope" }])).toEqual({ "x-default": "/nope" });
+  });
+  it("lists a language hub only for a language that has readable articles, and is never indexable outside an approved production", () => {
+    expect(hubLocales([{ locale: "he" }, { locale: "ru" }, { locale: "ru" }])).toEqual(["he", "ru"]);
+    expect(hubLocales([])).toEqual([]);
+    expect(indexingAllowed()).toBe(false); // the test environment is not an approved production
   });
 });
 

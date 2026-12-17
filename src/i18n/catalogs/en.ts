@@ -34,6 +34,8 @@ export const en: Record<MessageKey, string> = {
   "home.helpNowHint": "Emergency numbers and human support services. No sign-up, no questions.",
   "home.disclosureShort": "The listener here is an AI system. There is no human operator, and it cannot summon help on your behalf.",
   "home.notTherapy": "This service is not therapy, not a medical service and not an emergency line.",
+  "home.gift.title": "Made with love, free of charge, for the public",
+  "home.gift.body": "A personal gift to anyone who needs someone to listen. There is no profit motive here, and there never will be.",
   "home.pilot": "For now the service is for people aged 18 and over who are in Israel. Urgent help is open to everyone.",
   "home.more": "More on this site",
 
@@ -103,6 +105,12 @@ export const en: Record<MessageKey, string> = {
   "panel.trustedContact": "Send a message to a trusted contact",
 
   "voice.title": "Voice conversation",
+
+  "call.mute": "Mute",
+
+  "call.hangup": "Hang up",
+
+  "call.speaker": "Speaker",
   "voice.start": "Start talking",
   "voice.micWhy": "To talk, we will now ask for microphone access. Your voice is processed to understand and reply, and is not stored.",
   "voice.micDenied": "No microphone access. You can continue in writing, or allow the microphone in your browser settings and try again.",
@@ -302,6 +310,8 @@ export const en: Record<MessageKey, string> = {
   "resources.revised": "Updated on {date}",
   "resources.readingTime": "About {minutes} minutes to read",
   "resources.related": "More on this topic",
+  "resources.otherLanguages": "Articles in other languages",
+  "resources.thisInOtherLanguages": "This article in other languages",
   "resources.notPublished": "No articles have been approved for publication yet.",
 
   "exit.title": "Calendar",

@@ -13,6 +13,7 @@ import { decideAdmission, type BudgetStatus } from "@/reporting/budget";
 import type { GuestSession } from "@/session/store";
 import type { ConversationContext } from "@/session/context";
 import { buildSystemPrompt } from "./prompts";
+import { prefetchChat, type Prefetched } from "./prefetch";
 
 /**
  * One conversational turn. Pipeline:
@@ -92,7 +93,10 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
   const locale = (availableLocales(getEnv().APP_ENV) as string[]).includes(detected) ? detected : session.locale;
   const history = input.context.messages;
 
+  // A model request started early, while the safety evaluator is still deciding (see ./prefetch).
+  let spec: Prefetched | null = null;
   const finish = async (reply: string, source: "model" | "reviewed", key: ResponseKey | null, assessment: SafetyAssessment, opts: { keepInContext: boolean }): Promise<TurnOutcome> => {
+    spec?.discard(); // no-op when the stream was taken
     const messages: ChatMessage[] = opts.keepInContext ? [...history, { role: "user", content: text.slice(0, MAX_INPUT_CHARS) }, { role: "assistant", content: reply }] : history;
     await recordUsage(usage, simulated);
     return { assessment, reply, source, reviewedKey: key, context: { v: 1, messages }, usage };
@@ -123,6 +127,36 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     yield { type: "safety", state: assessment.state, panel: panelFor(assessment.state, assessment.flags), minor: next.minor, quickExitHint: false };
     yield { type: "final", text: reply, source: "reviewed", reviewedKey: "stop_ack", blockedSentences: 0, stop: true, notice: null };
     return finish(reply, "reviewed", "stop_ack", assessment, { keepInContext: false });
+  }
+
+  const systemFor = (a: SafetyAssessment): string =>
+    buildSystemPrompt({
+      channel,
+      style: session.style,
+      safetyState: a.state,
+      pastRisk: a.flags.pastRisk,
+      thirdParty: a.flags.thirdPartyRisk,
+      monitored: a.flags.possiblyMonitored,
+      memoryFacts: input.memoryFacts,
+      locale,
+      messageLanguage: scriptLocale(text, 0.85),
+      selfGender: channel === "voice" ? (session.voice === "warm_feminine" ? "f" : session.voice === "calm_masculine" ? "m" : null) : null,
+    });
+  const chatMessages: ChatMessage[] = [...history, { role: "user", content: text }];
+  const maxOutputTokens = channel === "voice" ? 220 : 320;
+  // The evaluator sits on the critical path of every turn. When the deterministic assessment already allows
+  // open generation, the model starts now; its output is held back until the evaluator has answered, and it
+  // is used only if the evaluator changed nothing. Any raise, failure or timeout discards it.
+  if (
+    providers.safetyEvaluator &&
+    text.length > 0 &&
+    text.length <= MAX_INPUT_CHARS &&
+    assessment.messageState <= 1 &&
+    !next.minor &&
+    !input.generationDisabled &&
+    (!input.budget || decideAdmission(input.budget, channel === "voice" ? "voice_turn" : "turn", assessment.state >= 2).allowed)
+  ) {
+    spec = prefetchChat(providers.llm, { system: systemFor(assessment), messages: chatMessages, maxOutputTokens }, input.signal, (records) => void recordUsage(records, simulated));
   }
 
   // 3. Optional structured evaluator. It can only raise the state. Failure fails closed.
@@ -212,19 +246,8 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
   }
 
   // 9. Generation with sentence-level output screening.
-  const system = buildSystemPrompt({
-    channel,
-    style: session.style,
-    safetyState: assessment.state,
-    pastRisk: assessment.flags.pastRisk,
-    thirdParty: assessment.flags.thirdPartyRisk,
-    monitored: assessment.flags.possiblyMonitored,
-    memoryFacts: input.memoryFacts,
-    locale,
-    messageLanguage: scriptLocale(text, 0.85),
-    selfGender: channel === "voice" ? (session.voice === "warm_feminine" ? "f" : session.voice === "calm_masculine" ? "m" : null) : null,
-  });
-  const messages: ChatMessage[] = [...history, { role: "user", content: text }];
+  const system = systemFor(assessment);
+  const messages = chatMessages;
   if (input.generationDisabled) {
     yield emitReviewed("ai_unavailable", "ai_unavailable");
     return reviewed("ai_unavailable", "ai_unavailable", false);
@@ -267,7 +290,11 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
   };
 
   try {
-    for await (const ev of providers.llm.streamChat({ system, messages, maxOutputTokens: channel === "voice" ? 220 : 320, signal: firstCtrl.signal })) {
+    // Use the early request only when it is exactly the request this turn would send now.
+    const early = spec !== null && spec.matches(system, messages, maxOutputTokens) ? spec : null;
+    if (early) firstCtrl.signal.addEventListener("abort", () => early.abort(), { once: true });
+    else spec?.discard();
+    for await (const ev of early ? early.take() : providers.llm.streamChat({ system, messages, maxOutputTokens, signal: firstCtrl.signal })) {
       if (ev.type === "usage") {
         usage.push(...ev.records);
         continue;

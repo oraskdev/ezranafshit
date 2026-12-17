@@ -107,6 +107,17 @@ test.describe("admin console", () => {
     await ctx.close();
   });
 
+  test("the search-visibility page explains why a test site is not indexed and lists the content in every language", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await adminSignIn(page, "owner");
+    await page.goto("/admin/seo");
+    await expect(page.getByTestId("seo-blocked")).toContainText("ALLOW_INDEXING");
+    await expect(page.getByTestId("seo-inventory").locator("tbody tr")).toHaveCount(4);
+    await expect(page.locator("main")).toContainText("Google Analytics");
+    await ctx.close();
+  });
+
   test("an editor cannot access finance, operations or audit", async ({ browser }) => {
     const ctx = await newClient(browser, { viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();

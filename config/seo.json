@@ -1,0 +1,494 @@
+{
+  "checkedOn": "2026-12-17",
+  "method": "Manual web searches run on 2026-12-17 through a US-based search tool (not Google.co.il or Bing with Israeli settings) for support and self-help queries in Hebrew, English, Arabic and Russian, plus opening the home pages of the main Israeli services; competitors and their languages are only those observed in results or on opened pages, and the keyword phrases are editorial suggestions modelled on the wording of the result titles, with no volume, ranking or difficulty data.",
+  "competitors": [
+    {
+      "name": "Kol Zchut (All Rights)",
+      "url": "https://www.kolzchut.org.il/",
+      "languages": ["he", "ar", "ru"],
+      "kind": "non-profit rights-information wiki",
+      "strength": "One entitlement page per service and per organisation (emotional help overview, ERAN, SAHAR, health-fund psychotherapy, immigrant support line), with parallel Arabic and Russian pages; the single most frequent Israeli result across the Hebrew and Russian queries. Own pages could not be opened (HTTP 403), so languages are taken from result URLs.",
+      "seenFor": [
+        "עזרה נפשית",
+        "עזרה נפשית בחינם",
+        "קו סיוע נפשי צ'אט אנונימי ער\"ן סה\"ר",
+        "מתי לפנות לטיפול פסיכולוגי ואיך מקבלים טיפול דרך קופת חולים",
+        "психологическая помощь на русском языке в Израиле бесплатно",
+        "телефон доверия Израиль на русском ЭРАН",
+        "русскоязычный психолог в Израиле онлайн поддержка",
+        "الصحة النفسية كلاليت مكابي بالعربية القلق الاكتئاب"
+      ]
+    },
+    {
+      "name": "ERAN – Emotional First Aid",
+      "url": "https://www.eran.org.il/",
+      "languages": ["he", "en", "ar"],
+      "kind": "non-profit help line",
+      "strength": "Help-line landing pages per community (youth, soldiers, immigrants, Arabic speakers, older adults), a knowledge centre with topic guides (loneliness, anxiety, trauma, relationships) and a blog. Hebrew main site and a separate English site; Arabic is a single helpline page, Russian is a service language only. Named in most Israeli results even when its own site was not the listed link.",
+      "seenFor": [
+        "خط دعم نفسي بالعربية في إسرائيل",
+        "עזרה נפשית",
+        "עזרה נפשית בחינם",
+        "mental health support Israel English speakers helpline",
+        "телефон доверия Израиль на русском ЭРАН"
+      ]
+    },
+    {
+      "name": "SAHAR – Support and Listening Online",
+      "url": "https://sahar.org.il/",
+      "languages": ["he", "en", "ar", "ru"],
+      "kind": "non-profit online chat help line",
+      "strength": "Anonymous chat and WhatsApp landing page, articles on anxiety, depression and self-harm, podcasts and a directory of support organisations; language links for all four languages on the home page. Surfaced through Kol Zchut and Find A Helpline listings rather than its own pages.",
+      "seenFor": [
+        "קו סיוע נפשי צ'אט אנונימי ער\"ן סה\"ר",
+        "mental health support Israel English speakers helpline",
+        "русскоязычный психолог в Израиле онлайн поддержка"
+      ]
+    },
+    {
+      "name": "NATAL – Israel Trauma and Resiliency Center",
+      "url": "https://natal.org.il/",
+      "languages": ["he", "en"],
+      "kind": "non-profit trauma help line and treatment centre",
+      "strength": "Trauma help-line and chat landing page plus downloadable coping guides (a PDF on coping after exposure to trauma was the listed result) and professional articles on resilience.",
+      "seenFor": [
+        "התמודדות אחרי אירוע טראומטי תגובות נורמליות מרכז חוסן",
+        "עזרה נפשית בחינם"
+      ]
+    },
+    {
+      "name": "Maccabi Healthcare Services – mental health section",
+      "url": "https://www.maccabi4u.co.il/maccabi_circles/mental_health/",
+      "languages": ["he", "en", "ar", "ru"],
+      "kind": "health fund",
+      "strength": "Structured health-guide articles per condition and topic (loss, sleep hygiene, insomnia, anxiety, practical coping tools), self-care videos and entitlement pages. Mental-health content was seen in Hebrew; the site navigation links to English, Arabic and Russian versions whose coverage of this section was not checked.",
+      "seenFor": [
+        "התמודדות עם אבל ואובדן",
+        "קשיי שינה מה עושים היגיינת שינה",
+        "מתי לפנות לטיפול פסיכולוגי ואיך מקבלים טיפול דרך קופת חולים",
+        "התקף חרדה מה לעשות עכשיו תרגיל קרקוע",
+        "כללית בריאות הנפש חרדה דיכאון מדריך",
+        "الصحة النفسية كلاليت مكابي بالعربية القلق الاكتئاب"
+      ]
+    },
+    {
+      "name": "Al HaSapa (על הספה)",
+      "url": "https://www.alhasapa.co.il/",
+      "languages": ["he"],
+      "kind": "commercial therapist directory",
+      "strength": "Very large library of Hebrew topic articles and topic forums that feed a paid therapist directory; the most frequent Hebrew result for how-to-cope queries.",
+      "seenFor": [
+        "עזרה נפשית",
+        "איך להתמודד עם חרדה",
+        "איך להתמודד עם בדידות",
+        "התמודדות עם אבל ואובדן",
+        "התקף חרדה מה לעשות עכשיו תרגיל קרקוע",
+        "ניהול כעסים איך להירגע כשכועסים",
+        "כללית בריאות הנפש חרדה דיכאון מדריך"
+      ]
+    },
+    {
+      "name": "B144",
+      "url": "https://www.b144.co.il/%D7%A2%D7%96%D7%A8%D7%94-%D7%A0%D7%A4%D7%A9%D7%99%D7%AA/",
+      "languages": ["he"],
+      "kind": "commercial business directory",
+      "strength": "Exact-match category landing page for the phrase, with a short definition and per-locality sub-pages listing providers; first listed result for the head term.",
+      "seenFor": [
+        "עזרה נפשית",
+        "עזרה נפשית בחינם",
+        "כללית בריאות הנפש חרדה דיכאון מדריך"
+      ]
+    },
+    {
+      "name": "National Insurance Institute (Bituah Leumi)",
+      "url": "https://www.btl.gov.il/",
+      "languages": ["ar", "ru"],
+      "kind": "public body",
+      "strength": "Official entitlement pages on anxiety and trauma care and regional lists of psychological support centres, published as translated Arabic and Russian sections (the Hebrew originals did not appear in these searches).",
+      "seenFor": [
+        "خط دعم نفسي بالعربية في إسرائيل",
+        "الصحة النفسية كلاليت مكابي بالعربية القلق الاكتئاب",
+        "психологическая помощь на русском языке в Израиле бесплатно"
+      ]
+    },
+    {
+      "name": "Ynet (including the Menta wellbeing section)",
+      "url": "https://www.ynet.co.il/",
+      "languages": ["he"],
+      "kind": "media",
+      "strength": "News-site health and wellbeing articles with expert quotes and list-style tips; also news coverage of AI chat used for emotional support.",
+      "seenFor": [
+        "איך להתמודד עם חרדה",
+        "איך להתמודד עם לחץ ומתח טיפים",
+        "קשיי שינה מה עושים היגיינת שינה",
+        "התמודדות עם אי ודאות מצב ביטחוני חוסן נפשי טיפים",
+        "צ'אט בינה מלאכותית תמיכה רגשית בעברית"
+      ]
+    },
+    {
+      "name": "Maariv",
+      "url": "https://www.maariv.co.il/",
+      "languages": ["he"],
+      "kind": "media",
+      "strength": "Lifestyle list articles (numbered quick ways to reduce stress, what to do when feeling down) and wartime coping pieces; several articles on people turning to AI chat for emotional support.",
+      "seenFor": [
+        "איך להתמודד עם לחץ ומתח טיפים",
+        "מצב רוח ירוד דיכאון מה אפשר לעשות לבד",
+        "התמודדות עם אי ודאות מצב ביטחוני חוסן נפשי טיפים",
+        "צ'אט בינה מלאכותית תמיכה רגשית בעברית"
+      ]
+    },
+    {
+      "name": "Israel Hayom",
+      "url": "https://www.israelhayom.co.il/",
+      "languages": ["he"],
+      "kind": "media",
+      "strength": "Lifestyle and health articles answering the query in the headline (fear, loneliness, breathing practice), including AMP versions.",
+      "seenFor": [
+        "איך להתמודד עם חרדה",
+        "איך להתמודד עם בדידות",
+        "תרגילי נשימה להרגעה",
+        "מצב רוח ירוד דיכאון מה אפשר לעשות לבד",
+        "צ'אט בינה מלאכותית תמיכה רגשית בעברית"
+      ]
+    },
+    {
+      "name": "Hidabroot",
+      "url": "https://www.hidabroot.org/",
+      "languages": ["he"],
+      "kind": "religious media and outreach organisation",
+      "strength": "High volume of short practical articles and a topic hub page for depression; appeared for stress, burnout, low mood, panic and uncertainty queries. Other religious-sector sites (Kipa, Kikar HaShabbat, Behadrei Haredim, Srugim) appeared in the same way.",
+      "seenFor": [
+        "איך להתמודד עם לחץ ומתח טיפים",
+        "שחיקה בעבודה סימנים ואיך מתמודדים",
+        "מצב רוח ירוד דיכאון מה אפשר לעשות לבד",
+        "התקף חרדה מה לעשות עכשיו תרגיל קרקוע",
+        "התמודדות עם אי ודאות מצב ביטחוני חוסן נפשי טיפים"
+      ]
+    },
+    {
+      "name": "Patient.info – Hebrew edition",
+      "url": "https://he.patient.info/features/mental-health",
+      "languages": ["he"],
+      "kind": "international health-information publisher with a translated Hebrew edition",
+      "strength": "Translated long-form health features (for example daily breathing techniques for anxiety) on a Hebrew subdomain; shows that translated foreign libraries already compete for Hebrew self-help queries.",
+      "seenFor": [
+        "התקף חרדה מה לעשות עכשיו תרגיל קרקוע",
+        "כללית בריאות הנפש חרדה דיכאון מדריך"
+      ]
+    },
+    {
+      "name": "Get Help Israel",
+      "url": "https://gethelpisrael.com/",
+      "languages": ["en"],
+      "kind": "non-profit association and directory of English-speaking mental health professionals",
+      "strength": "Searchable therapist directory, guides to the Israeli public mental health system (health-fund therapy, national insurance, rehabilitation), a hotlines page and a blog; reached through news coverage in the results.",
+      "seenFor": [
+        "mental health support Israel English speakers helpline"
+      ]
+    },
+    {
+      "name": "Find A Helpline",
+      "url": "https://findahelpline.com/countries/il",
+      "languages": ["en", "ar", "ru"],
+      "kind": "international helpline directory",
+      "strength": "Country-by-topic directory pages (Israel by stress, depression, family, self-harm and more) listing verified help lines; localised Arabic and Russian page URLs appeared in the Arabic and Russian results.",
+      "seenFor": [
+        "free emotional support chat online",
+        "mental health support Israel English speakers helpline",
+        "خط دعم نفسي بالعربية في إسرائيل",
+        "دعم نفسي مجاني",
+        "телефон доверия Израиль на русском ЭРАН",
+        "русскоязычный психолог в Израиле онлайн поддержка"
+      ]
+    },
+    {
+      "name": "NHS – Every Mind Matters",
+      "url": "https://www.nhs.uk/every-mind-matters/",
+      "languages": ["en"],
+      "kind": "public body (United Kingdom)",
+      "strength": "Short plain-language self-help guides per feeling or problem (loneliness, low mood, anxiety self-help, helping others) with clear steps and a get-urgent-help box; also returned for Hebrew queries by the search tool used.",
+      "seenFor": [
+        "how to cope with anxiety self-help",
+        "how to deal with loneliness",
+        "מצב רוח ירוד דיכאון מה אפשר לעשות לבד",
+        "איך לעזור לחבר במצוקה נפשית"
+      ]
+    },
+    {
+      "name": "Mind",
+      "url": "https://www.mind.org.uk/",
+      "languages": ["en"],
+      "kind": "non-profit (United Kingdom)",
+      "strength": "A-to-Z information pages with a dedicated self-care page per topic (anxiety and panic attacks, coping with loneliness).",
+      "seenFor": [
+        "how to cope with anxiety self-help",
+        "how to deal with loneliness"
+      ]
+    },
+    {
+      "name": "Mental Health Foundation",
+      "url": "https://www.mentalhealth.org.uk/",
+      "languages": ["en"],
+      "kind": "non-profit (United Kingdom)",
+      "strength": "Help-and-advice pages per topic (loneliness, online mental health support) written as practical tips; returned for Hebrew and Arabic queries about online support, where no local-language page was listed.",
+      "seenFor": [
+        "how to deal with loneliness",
+        "תמיכה נפשית אונליין",
+        "איך להתמודד עם בדידות",
+        "مساعدة نفسية اونلاين"
+      ]
+    },
+    {
+      "name": "7 Cups",
+      "url": "https://www.7cups.com/",
+      "languages": ["en"],
+      "kind": "commercial peer-listening platform with paid therapy",
+      "strength": "Free anonymous chat with volunteer listeners as the core offer; visible through third-party reviews, university resource pages and app-store listings rather than its own pages (own site returned HTTP 403 and was not opened).",
+      "seenFor": [
+        "free emotional support chat online",
+        "someone to talk to free anonymous"
+      ]
+    },
+    {
+      "name": "BetterHelp – advice library",
+      "url": "https://www.betterhelp.com/advice/",
+      "languages": ["en"],
+      "kind": "commercial therapy marketplace",
+      "strength": "Large library of long advice articles targeting how-to phrases (coping strategies for anxiety, tips for loneliness, helpful chat rooms) that lead into paid therapy.",
+      "seenFor": [
+        "free emotional support chat online",
+        "how to cope with anxiety self-help",
+        "how to deal with loneliness"
+      ]
+    },
+    {
+      "name": "Calm – blog",
+      "url": "https://www.calm.com/blog",
+      "languages": ["en"],
+      "kind": "commercial meditation app",
+      "strength": "Numbered technique lists (types of breathing exercises, grounding techniques, tips for loneliness) with step-by-step instructions; returned for the Hebrew breathing query as well.",
+      "seenFor": [
+        "grounding techniques for anxiety",
+        "how to deal with loneliness",
+        "תרגילי נשימה להרגעה"
+      ]
+    },
+    {
+      "name": "Mayo Clinic",
+      "url": "https://www.mayoclinic.org/",
+      "languages": ["en", "ar"],
+      "kind": "medical centre publisher (United States)",
+      "strength": "Medically reviewed tip articles (stress basics, six steps to better sleep, ten anger-management tips) with a full Arabic edition that appeared for the Arabic stress and sleep queries.",
+      "seenFor": [
+        "كيف أتعامل مع القلق والتوتر",
+        "صعوبة النوم والأرق نصائح للنوم",
+        "ניהול כעסים איך להירגע כשכועסים"
+      ]
+    },
+    {
+      "name": "Cleveland Clinic – Health Essentials",
+      "url": "https://health.clevelandclinic.org/",
+      "languages": ["en"],
+      "kind": "medical centre publisher (United States)",
+      "strength": "Explainer articles per topic (grounding techniques, signs of job burnout, self-compassion, dealing with anger); returned for several Hebrew queries where few Hebrew guides were listed.",
+      "seenFor": [
+        "grounding techniques for anxiety",
+        "שחיקה בעבודה סימנים ואיך מתמודדים",
+        "ניהול כעסים איך להירגע כשכועסים",
+        "חמלה עצמית תרגילים ביקורת עצמית"
+      ]
+    },
+    {
+      "name": "WebTeb",
+      "url": "https://www.webteb.com/",
+      "languages": ["ar"],
+      "kind": "commercial Arabic medical information portal",
+      "strength": "Arabic tip articles with numbered advice (breathing exercises for relaxation, thirteen tips for calm sleep).",
+      "seenFor": [
+        "تمارين التنفس للاسترخاء",
+        "صعوبة النوم والأرق نصائح للنوم"
+      ]
+    },
+    {
+      "name": "Al Jazeera (Sukoon, lifestyle and health sections)",
+      "url": "https://www.aljazeera.net/",
+      "languages": ["ar"],
+      "kind": "media",
+      "strength": "Long Arabic feature articles on sadness, grief, loneliness, relaxation and burnout; the most frequent Arabic-language domain in the self-help results.",
+      "seenFor": [
+        "دعم نفسي مجاني",
+        "كيف أتخلص من الشعور بالوحدة",
+        "تمارين التنفس للاسترخاء",
+        "كيف أساعد نفسي عند الشعور بالحزن والاكتئاب",
+        "الاحتراق النفسي في العمل أعراض وعلاج"
+      ]
+    },
+    {
+      "name": "Sayidaty",
+      "url": "https://www.sayidaty.net/",
+      "languages": ["ar"],
+      "kind": "media (Arabic lifestyle magazine)",
+      "strength": "Short lifestyle articles on breathing types, sadness and burnout.",
+      "seenFor": [
+        "تمارين التنفس للاسترخاء",
+        "كيف أساعد نفسي عند الشعور بالحزن والاكتئاب",
+        "الاحتراق النفسي في العمل أعراض وعلاج"
+      ]
+    },
+    {
+      "name": "Easy – Arabic directory pages",
+      "url": "https://easy.co.il/ar/list/Mental-Health",
+      "languages": ["ar"],
+      "kind": "commercial local business directory (Israel)",
+      "strength": "Arabic category listing pages for mental health providers and centres, filtered by health-fund agreement; one of the few Israel-specific Arabic results that was not a public body or rights wiki.",
+      "seenFor": [
+        "الصحة النفسية كلاليت مكابي بالعربية القلق الاكتئاب"
+      ]
+    },
+    {
+      "name": "Lifehacker (Russian edition)",
+      "url": "https://lifehacker.ru/",
+      "languages": ["ru"],
+      "kind": "media",
+      "strength": "Step-by-step how-to articles (coping with loneliness, breathing techniques that relax in ten minutes) and round-ups of free online psychological services.",
+      "seenFor": [
+        "бесплатная психологическая помощь онлайн анонимно",
+        "как справиться с одиночеством",
+        "дыхательные упражнения для успокоения"
+      ]
+    },
+    {
+      "name": "Skillbox Media",
+      "url": "https://skillbox.ru/media/",
+      "languages": ["ru"],
+      "kind": "media arm of a commercial online-education company",
+      "strength": "Long explainers per topic (anxiety, loneliness, living after loss, emotional exhaustion) and a list of free support organisations; appeared for five of the Russian queries, all aimed at readers in Russia.",
+      "seenFor": [
+        "бесплатная психологическая помощь онлайн анонимно",
+        "как справиться с тревогой самостоятельно",
+        "как справиться с одиночеством",
+        "как пережить утрату близкого человека",
+        "эмоциональное выгорание признаки что делать"
+      ]
+    },
+    {
+      "name": "T—J (t-j.ru)",
+      "url": "https://t-j.ru/",
+      "languages": ["ru"],
+      "kind": "media",
+      "strength": "Reader-question columns answered by therapists and short course-style lessons (a stress course lesson on breathing).",
+      "seenFor": [
+        "бесплатная психологическая помощь онлайн анонимно",
+        "как справиться с одиночеством",
+        "дыхательные упражнения для успокоения"
+      ]
+    }
+  ],
+  "keywords": {
+    "he": [
+      { "slug": "home", "phrases": ["עזרה נפשית", "עזרה נפשית בחינם", "תמיכה נפשית אונליין", "מישהו לדבר איתו עכשיו"] },
+      { "slug": "help", "phrases": ["קו סיוע נפשי", "קווי סיוע נפשי בישראל", "עזרה ראשונה נפשית", "צ'אט תמיכה נפשית אנונימי"] },
+      { "slug": "loneliness", "phrases": ["איך להתמודד עם בדידות", "מרגיש בודד מה לעשות", "תחושת בדידות"] },
+      { "slug": "emotional-wellbeing", "phrases": ["רווחה נפשית", "איך לשמור על בריאות הנפש", "חוסן נפשי טיפים"] },
+      { "slug": "stress", "phrases": ["איך להתמודד עם לחץ", "הפחתת מתח וסטרס", "לחץ נפשי תסמינים", "דרכים להירגע מלחץ"] },
+      { "slug": "relationships", "phrases": ["קשיים בזוגיות מה עושים", "איך לשפר תקשורת בזוגיות", "התמודדות עם פרידה"] },
+      { "slug": "grief", "phrases": ["התמודדות עם אבל ואובדן", "איך להתמודד עם מוות של אדם קרוב", "שלבי האבל"] },
+      { "slug": "sleep", "phrases": ["קשיי שינה מה עושים", "לא מצליח להירדם", "היגיינת שינה", "נדודי שינה טיפים"] },
+      { "slug": "social-isolation", "phrases": ["בידוד חברתי", "אין לי חברים מה לעשות", "איך להכיר אנשים חדשים"] },
+      { "slug": "helping-a-friend", "phrases": ["איך לעזור לחבר במצוקה נפשית", "איך לתמוך בחבר בדיכאון", "מה להגיד למישהו שקשה לו"] },
+      { "slug": "professional-help", "phrases": ["מתי לפנות לטיפול פסיכולוגי", "טיפול פסיכולוגי דרך קופת חולים", "איך בוחרים מטפל", "טיפול נפשי מוזל"] },
+      { "slug": "family-challenges", "phrases": ["קשיים במשפחה", "ריבים במשפחה איך מתמודדים", "מתח בין הורים לילדים"] },
+      { "slug": "anxiety-and-worry", "phrases": ["איך להתמודד עם חרדה", "התקף חרדה מה לעשות", "מחשבות טורדניות ודאגות", "איך להירגע מחרדה"] },
+      { "slug": "low-mood", "phrases": ["מצב רוח ירוד מה לעשות", "מרגיש עצוב בלי סיבה", "דכדוך או דיכאון", "איך לצאת מדאון"] },
+      { "slug": "self-compassion", "phrases": ["חמלה עצמית", "חמלה עצמית תרגילים", "ביקורת עצמית איך להפסיק"] },
+      { "slug": "daily-routine", "phrases": ["שגרה יומית בריאה", "איך לבנות סדר יום", "שגרה ובריאות הנפש"] },
+      { "slug": "breathing-and-grounding", "phrases": ["תרגילי נשימה להרגעה", "נשימות להרגעת חרדה", "תרגיל קרקוע 5-4-3-2-1", "טכניקות הרגעה מהירות"] },
+      { "slug": "anger", "phrases": ["ניהול כעסים", "איך להירגע כשכועסים", "התפרצויות זעם מה עושים"] },
+      { "slug": "burnout", "phrases": ["שחיקה בעבודה סימנים", "איך להתמודד עם שחיקה", "תשישות נפשית"] },
+      { "slug": "coping-with-uncertainty", "phrases": ["התמודדות עם אי ודאות", "איך להתמודד עם חוסר ודאות", "חרדה מהמצב הביטחוני"] },
+      { "slug": "after-a-difficult-event", "phrases": ["התמודדות אחרי אירוע טראומטי", "תגובות נורמליות לטראומה", "מה עושים אחרי אירוע קשה"] },
+      { "slug": "physical-activity-and-mood", "phrases": ["פעילות גופנית ומצב רוח", "ספורט נגד דיכאון וחרדה", "הליכה ובריאות הנפש"] },
+      { "slug": "talking-about-feelings", "phrases": ["איך לדבר על רגשות", "קשה לי לשתף ברגשות", "איך לספר שקשה לי"] },
+      { "slug": "plan-for-hard-days", "phrases": ["מה לעשות ביום קשה נפשית", "תוכנית לימים קשים", "ארגז כלים רגשי"] }
+    ],
+    "en": [
+      { "slug": "home", "phrases": ["free emotional support chat", "someone to talk to free", "AI chat for emotional support", "free online listening service"] },
+      { "slug": "help", "phrases": ["mental health helpline Israel", "emotional support hotline Israel", "crisis lines in Israel in English", "free mental health help in Israel"] },
+      { "slug": "loneliness", "phrases": ["how to deal with loneliness", "what to do when you feel lonely", "coping with loneliness"] },
+      { "slug": "emotional-wellbeing", "phrases": ["how to improve emotional wellbeing", "how to look after your mental health", "emotional wellbeing tips"] },
+      { "slug": "stress", "phrases": ["how to cope with stress", "ways to reduce stress", "stress management techniques"] },
+      { "slug": "relationships", "phrases": ["relationship problems advice", "how to communicate better in a relationship", "coping with a breakup"] },
+      { "slug": "grief", "phrases": ["coping with grief and loss", "how to deal with the death of a loved one", "stages of grief"] },
+      { "slug": "sleep", "phrases": ["can't sleep what to do", "sleep hygiene tips", "how to fall asleep when anxious"] },
+      { "slug": "social-isolation", "phrases": ["how to cope with social isolation", "feeling isolated and alone", "how to make friends as an adult"] },
+      { "slug": "helping-a-friend", "phrases": ["how to help a friend who is struggling", "how to support someone with depression", "what to say to someone having a hard time"] },
+      { "slug": "professional-help", "phrases": ["when to see a therapist", "how to find a therapist in Israel", "therapy through kupat cholim", "low cost therapy Israel"] },
+      { "slug": "family-challenges", "phrases": ["how to deal with family conflict", "difficult family relationships", "coping with family stress"] },
+      { "slug": "anxiety-and-worry", "phrases": ["how to cope with anxiety", "self-help for anxiety", "how to stop worrying", "what to do during a panic attack"] },
+      { "slug": "low-mood", "phrases": ["low mood what to do", "feeling sad for no reason", "how to lift your mood", "low mood vs depression"] },
+      { "slug": "self-compassion", "phrases": ["self-compassion exercises", "how to stop being so hard on yourself", "how to be kinder to yourself"] },
+      { "slug": "daily-routine", "phrases": ["daily routine for mental health", "how to build a healthy routine", "morning routine for better mood"] },
+      { "slug": "breathing-and-grounding", "phrases": ["breathing exercises for anxiety", "grounding techniques for anxiety", "5-4-3-2-1 grounding technique", "how to calm down quickly"] },
+      { "slug": "anger", "phrases": ["how to control anger", "anger management tips", "how to calm down when angry"] },
+      { "slug": "burnout", "phrases": ["signs of burnout", "how to recover from burnout", "burnout vs stress"] },
+      { "slug": "coping-with-uncertainty", "phrases": ["coping with uncertainty", "how to deal with fear of the unknown", "anxiety about the war how to cope"] },
+      { "slug": "after-a-difficult-event", "phrases": ["coping after a traumatic event", "normal reactions to trauma", "what to do after a distressing event"] },
+      { "slug": "physical-activity-and-mood", "phrases": ["exercise and mental health", "does exercise help anxiety and depression", "walking for mental health"] },
+      { "slug": "talking-about-feelings", "phrases": ["how to talk about your feelings", "how to open up to someone", "how to tell someone you're not okay"] },
+      { "slug": "plan-for-hard-days", "phrases": ["what to do on a bad mental health day", "coping plan for hard days", "self-care plan for bad days"] }
+    ],
+    "ar": [
+      { "slug": "home", "phrases": ["دعم نفسي مجاني", "مساعدة نفسية اونلاين", "أحتاج شخصاً أتكلم معه", "محادثة دعم نفسي مجانية"] },
+      { "slug": "help", "phrases": ["خط دعم نفسي بالعربية في إسرائيل", "خطوط المساعدة النفسية", "إسعاف نفسي أولي", "دعم نفسي عبر الواتساب"] },
+      { "slug": "loneliness", "phrases": ["كيف أتخلص من الشعور بالوحدة", "أشعر بالوحدة ماذا أفعل", "التعامل مع الوحدة"] },
+      { "slug": "emotional-wellbeing", "phrases": ["كيف أحافظ على صحتي النفسية", "الرفاه النفسي", "نصائح للصحة النفسية"] },
+      { "slug": "stress", "phrases": ["كيف أتعامل مع التوتر", "طرق التخلص من الضغط النفسي", "أعراض الضغط النفسي"] },
+      { "slug": "relationships", "phrases": ["مشاكل العلاقة الزوجية وحلولها", "تحسين التواصل بين الزوجين", "كيف أتجاوز الانفصال"] },
+      { "slug": "grief", "phrases": ["التعامل مع الفقد والحزن", "كيف أتجاوز وفاة شخص عزيز", "مراحل الحزن"] },
+      { "slug": "sleep", "phrases": ["صعوبة النوم والأرق", "لا أستطيع النوم ماذا أفعل", "نصائح للنوم الجيد"] },
+      { "slug": "social-isolation", "phrases": ["العزلة الاجتماعية", "ليس لدي أصدقاء ماذا أفعل", "كيف أكوّن صداقات جديدة"] },
+      { "slug": "helping-a-friend", "phrases": ["كيف أساعد صديقاً يمر بأزمة نفسية", "كيف أدعم شخصاً مكتئباً", "ماذا أقول لشخص حزين"] },
+      { "slug": "professional-help", "phrases": ["متى أحتاج إلى معالج نفسي", "علاج نفسي عن طريق صندوق المرضى", "كيف أختار معالجاً نفسياً"] },
+      { "slug": "family-challenges", "phrases": ["المشاكل العائلية وكيفية التعامل معها", "الخلافات بين الأهل والأبناء", "ضغوط الأسرة"] },
+      { "slug": "anxiety-and-worry", "phrases": ["كيف أتعامل مع القلق", "نوبة الهلع ماذا أفعل", "التخلص من التفكير الزائد", "كيف أهدّئ القلق"] },
+      { "slug": "low-mood", "phrases": ["أشعر بالحزن بدون سبب", "المزاج السيئ ماذا أفعل", "الفرق بين الحزن والاكتئاب"] },
+      { "slug": "self-compassion", "phrases": ["التعاطف مع الذات", "كيف أتوقف عن جلد الذات", "تمارين الرحمة بالنفس"] },
+      { "slug": "daily-routine", "phrases": ["روتين يومي صحي", "كيف أبني روتيناً يومياً", "تنظيم اليوم والصحة النفسية"] },
+      { "slug": "breathing-and-grounding", "phrases": ["تمارين التنفس للاسترخاء", "تمارين التنفس للقلق", "تمرين التأريض 5-4-3-2-1", "كيف أهدأ بسرعة"] },
+      { "slug": "anger", "phrases": ["كيف أتحكم في غضبي", "إدارة الغضب", "كيف أهدأ عند الغضب"] },
+      { "slug": "burnout", "phrases": ["الاحتراق الوظيفي أعراضه وعلاجه", "الاحتراق النفسي في العمل", "الإرهاق النفسي"] },
+      { "slug": "coping-with-uncertainty", "phrases": ["التعامل مع عدم اليقين", "القلق من المستقبل", "القلق بسبب الوضع الأمني"] },
+      { "slug": "after-a-difficult-event", "phrases": ["التعامل مع الصدمة النفسية", "ردود الفعل الطبيعية بعد حدث صادم", "ماذا أفعل بعد حدث صعب"] },
+      { "slug": "physical-activity-and-mood", "phrases": ["الرياضة والصحة النفسية", "هل الرياضة تحسن المزاج", "المشي لتحسين المزاج"] },
+      { "slug": "talking-about-feelings", "phrases": ["كيف أتحدث عن مشاعري", "صعوبة التعبير عن المشاعر", "كيف أخبر أحداً أنني لست بخير"] },
+      { "slug": "plan-for-hard-days", "phrases": ["ماذا أفعل في الأيام الصعبة", "خطة للأيام الصعبة", "كيف أتجاوز يوماً سيئاً"] }
+    ],
+    "ru": [
+      { "slug": "home", "phrases": ["бесплатная психологическая помощь онлайн", "с кем поговорить когда плохо", "психологическая поддержка на русском в Израиле", "анонимный чат поддержки"] },
+      { "slug": "help", "phrases": ["телефон доверия в Израиле на русском", "линии психологической помощи в Израиле", "первая психологическая помощь ЭРАН", "бесплатная психологическая помощь в Израиле"] },
+      { "slug": "loneliness", "phrases": ["как справиться с одиночеством", "чувствую себя одиноко что делать", "одиночество в эмиграции"] },
+      { "slug": "emotional-wellbeing", "phrases": ["как заботиться о психическом здоровье", "эмоциональное благополучие", "как улучшить душевное состояние"] },
+      { "slug": "stress", "phrases": ["как справиться со стрессом", "как снять стресс и напряжение", "признаки стресса"] },
+      { "slug": "relationships", "phrases": ["проблемы в отношениях что делать", "как наладить общение с партнёром", "как пережить расставание"] },
+      { "slug": "grief", "phrases": ["как пережить утрату близкого человека", "как пережить горе", "стадии горя"] },
+      { "slug": "sleep", "phrases": ["не могу уснуть что делать", "бессонница как справиться", "гигиена сна"] },
+      { "slug": "social-isolation", "phrases": ["социальная изоляция", "нет друзей что делать", "как найти друзей в новой стране"] },
+      { "slug": "helping-a-friend", "phrases": ["как помочь другу в депрессии", "как поддержать человека в трудную минуту", "что сказать человеку которому плохо"] },
+      { "slug": "professional-help", "phrases": ["когда пора к психологу", "психолог через больничную кассу в Израиле", "как выбрать психотерапевта", "русскоязычный психолог в Израиле"] },
+      { "slug": "family-challenges", "phrases": ["конфликты в семье как справиться", "сложные отношения с родителями", "напряжение в семье"] },
+      { "slug": "anxiety-and-worry", "phrases": ["как справиться с тревогой", "паническая атака что делать", "как перестать тревожиться", "навязчивые тревожные мысли"] },
+      { "slug": "low-mood", "phrases": ["плохое настроение что делать", "грустно без причины", "подавленное состояние или депрессия", "как поднять настроение"] },
+      { "slug": "self-compassion", "phrases": ["сочувствие к себе", "как перестать себя критиковать", "как быть добрее к себе"] },
+      { "slug": "daily-routine", "phrases": ["режим дня и психическое здоровье", "как наладить распорядок дня", "полезные ежедневные привычки"] },
+      { "slug": "breathing-and-grounding", "phrases": ["дыхательные упражнения для успокоения", "техники заземления", "техника 5-4-3-2-1", "как быстро успокоиться"] },
+      { "slug": "anger", "phrases": ["как справиться с гневом", "управление гневом", "как успокоиться когда злишься"] },
+      { "slug": "burnout", "phrases": ["эмоциональное выгорание признаки", "как справиться с выгоранием", "выгорание на работе что делать"] },
+      { "slug": "coping-with-uncertainty", "phrases": ["как жить в неопределённости", "страх перед будущим", "тревога из-за войны как справиться"] },
+      { "slug": "after-a-difficult-event", "phrases": ["как прийти в себя после травмирующего события", "нормальные реакции на травму", "что делать после тяжёлого события"] },
+      { "slug": "physical-activity-and-mood", "phrases": ["спорт и настроение", "физическая активность и психическое здоровье", "помогают ли прогулки от тревоги"] },
+      { "slug": "talking-about-feelings", "phrases": ["как говорить о своих чувствах", "трудно делиться переживаниями", "как сказать близким что мне плохо"] },
+      { "slug": "plan-for-hard-days", "phrases": ["что делать в тяжёлый день", "план на трудные дни", "как пережить плохой день"] }
+    ]
+  }
+}

@@ -11,6 +11,27 @@ export interface Prefs {
   country: string;
 }
 
+/**
+ * First visit, no saved choice: the first language of the browser that the site offers.
+ * A language the browser does not ask for is never guessed; the default is Hebrew.
+ */
+export function fromBrowser(acceptLanguage: string | null, available: readonly Locale[]): Locale {
+  if (!acceptLanguage) return DEFAULT_LOCALE;
+  const wanted = acceptLanguage
+    .split(",")
+    .map((part) => {
+      const [tag, q] = part.trim().split(";q=");
+      return { lang: (tag ?? "").toLowerCase().split("-")[0] ?? "", q: q === undefined ? 1 : Number(q) || 0 };
+    })
+    .filter((x) => x.lang && x.q > 0)
+    .sort((a, b) => b.q - a.q);
+  for (const w of wanted) {
+    const lang = w.lang === "iw" ? "he" : w.lang; // legacy code for Hebrew
+    if ((available as readonly string[]).includes(lang)) return lang as Locale;
+  }
+  return DEFAULT_LOCALE;
+}
+
 export async function getPrefs(): Promise<Prefs> {
   const c = await cookies();
   const locale = c.get("hfy_locale")?.value;
@@ -18,8 +39,10 @@ export async function getPrefs(): Promise<Prefs> {
   const text = c.get("hfy_text")?.value;
   const motion = c.get("hfy_motion")?.value;
   const country = c.get("hfy_country")?.value;
+  const available = availableLocales(getEnv().APP_ENV);
+  const accept = (await headers()).get("accept-language");
   return {
-    locale: isLocale(locale) && availableLocales(getEnv().APP_ENV).includes(locale) ? locale : DEFAULT_LOCALE,
+    locale: isLocale(locale) && available.includes(locale) ? locale : fromBrowser(accept, available),
     theme: theme === "light" || theme === "dark" || theme === "contrast" ? theme : "auto",
     text: text === "large" || text === "xlarge" ? text : "normal",
     motion: motion === "reduce" ? "reduce" : "auto",

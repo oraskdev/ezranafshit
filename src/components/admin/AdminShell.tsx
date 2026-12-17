@@ -11,6 +11,7 @@ const NAV: { href: string; label: string; permission: Permission }[] = [
   { href: "/admin/operations", label: "תפעול ומתגים", permission: "manage_flags" },
   { href: "/admin/safety", label: "בטיחות ומאגר סיוע", permission: "review_resources" },
   { href: "/admin/content", label: "תוכן", permission: "review_content" },
+  { href: "/admin/seo", label: "קידום בחיפוש", permission: "view_dashboard" },
   { href: "/admin/audit", label: "יומן ביקורת", permission: "view_audit" },
   { href: "/admin/release", label: "מוכנות לשחרור", permission: "view_dashboard" },
 ];

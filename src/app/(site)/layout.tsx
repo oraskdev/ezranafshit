@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { brand } from "@/config/brand";
+import { brand, brandName } from "@/config/brand";
 import { getEnv, isSimulated } from "@/config/env";
 import { LOCALE_META, catalogFor, translate } from "@/i18n";
 import { I18nProvider } from "@/components/I18nProvider";
@@ -14,7 +14,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const env = getEnv();
   const t = (k: Parameters<typeof translate>[1]) => translate(locale, k);
   const simulated = isSimulated(env).parts.includes("llm");
-  const name = locale === "he" ? brand.nameHe : brand.nameEn;
+  const name = brandName(locale);
   return (
     <I18nProvider value={{ locale, dir: LOCALE_META[locale].dir, catalog: catalogFor(locale), brandName: name }}>
       <a className="skip" href="#main">
@@ -48,6 +48,9 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <Link href="/resources">{t("nav.resources")}</Link>
           <Link href="/transparency">{t("nav.transparency")}</Link>
         </nav>
+        <p className="footer-gift" data-testid="footer-gift">
+          <span className="gift__heart" aria-hidden="true">♥</span> {t("home.gift.title")}. {t("home.gift.body")}
+        </p>
         <p>{t("home.notTherapy")}</p>
       </footer>
       <SwRegister />

@@ -7,7 +7,7 @@ import { ArticleSearch } from "@/components/ArticleSearch";
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getPrefs();
-  return { title: translate(locale, "resources.title"), description: translate(locale, "resources.lead"), alternates: { canonical: "/resources" } };
+  return { title: translate(locale, "resources.title"), description: translate(locale, "resources.lead"), alternates: { canonical: `/resources/${locale}` } };
 }
 
 export default async function ResourcesPage() {

@@ -280,25 +280,31 @@ th a { color: inherit; }
 .call__top { display: flex; justify-content: space-between; gap: 0.5rem; }
 .call__chip { min-height: 2.75rem; padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid #5c6266; background: #16181a; color: #e8eaeb; font: inherit; font-size: 0.95rem; cursor: pointer; }
 .call__chip--help { border-color: #e06c5a; color: #ffd9d2; font-weight: 700; }
-.call__chip:focus-visible, .call__round:focus-visible, .call__hangup:focus-visible, .call__face:focus-visible { outline: 3px solid #9fd3ff; outline-offset: 3px; }
+.call__chip:focus-visible, .call__round:focus-visible, .call__hangup:focus-visible, .call__avatar:focus-visible { outline: 3px solid #9fd3ff; outline-offset: 3px; }
 .call__center { display: grid; place-items: center; align-content: center; gap: 1rem; min-height: 12rem; }
-.call__face { background: none; border: 0; padding: 1rem; border-radius: 50%; cursor: pointer; }
-.call__face[disabled] { cursor: default; }
 .call__notices { display: grid; gap: 0.6rem; max-width: 34rem; width: 100%; margin-inline: auto; color: var(--text); }
-.call__bottom { display: flex; justify-content: center; align-items: center; gap: 2rem; padding-top: 1.25rem; }
+.call__bottom { display: flex; justify-content: center; align-items: start; gap: 2.25rem; padding-top: 1.25rem; }
 .call__round { width: 3.75rem; height: 3.75rem; border-radius: 50%; border: 1px solid #5c6266; background: #16181a; color: #fff; display: grid; place-items: center; cursor: pointer; }
 .call__round[aria-pressed="true"] { background: #fff; color: #000; }
 .call__hangup { width: 5.25rem; height: 5.25rem; border-radius: 50%; border: 0; background: #e02d2d; color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 6px rgba(224, 45, 45, 0.25); }
 .call__hangup:active { transform: scale(0.96); }
-.lips__upper, .lips__lower { fill: #e2536b; }
-.lips__open { fill: #3a0d16; }
-.lips__lower { transform-origin: 100px 60px; }
-.lips[data-state="speaking"] .lips__lower { animation: lips-talk 0.42s infinite ease-in-out; }
-.lips[data-state="speaking"] .lips__open { animation: lips-open 0.42s infinite ease-in-out; transform-origin: 100px 60px; }
-.lips[data-state="listening"] { animation: lips-breathe 2.6s infinite ease-in-out; }
-.lips[data-state="thinking"], .lips[data-state="reconnecting"] { opacity: 0.6; animation: lips-breathe 1.2s infinite ease-in-out; }
-.lips[data-state="muted"], .lips[data-state="paused"], .lips[data-state="disconnected"], .lips[data-state="idle"] { opacity: 0.4; filter: grayscale(0.8); }
-@keyframes lips-talk { 0%, 100% { transform: translateY(0) scaleY(1); } 30% { transform: translateY(9px) scaleY(1.12); } 55% { transform: translateY(3px) scaleY(1.03); } 80% { transform: translateY(12px) scaleY(1.16); } }
-@keyframes lips-open { 0%, 100% { d: path("M30 60 Q100 60 170 60 Q100 60 30 60 Z"); } 30% { d: path("M30 60 Q100 56 170 60 Q100 84 30 60 Z"); } 55% { d: path("M30 60 Q100 58 170 60 Q100 70 30 60 Z"); } 80% { d: path("M30 60 Q100 56 170 60 Q100 90 30 60 Z"); } }
-@keyframes lips-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .lips, .lips * { animation: none !important; } .lips[data-state="speaking"] .lips__open { d: path("M30 60 Q100 57 170 60 Q100 78 30 60 Z"); } }
+.call__avatar { position: relative; width: 8.5rem; height: 8.5rem; border-radius: 50%; border: 0; background: #1d2a33; display: grid; place-items: center; cursor: pointer; }
+.call__avatar[disabled] { cursor: default; }
+.call__avatar img { position: relative; border-radius: 22%; }
+.call__ring { position: absolute; inset: -0.6rem; border-radius: 50%; border: 3px solid #4f8fb5; opacity: 0.55; transition: transform 0.08s linear; }
+.call__avatar[data-state="speaking"] .call__ring { border-color: #7ad1a0; animation: call-pulse 1.1s infinite ease-in-out; }
+.call__avatar[data-state="thinking"] .call__ring, .call__avatar[data-state="reconnecting"] .call__ring { border-style: dashed; animation: call-spin 2.4s infinite linear; }
+.call__avatar[data-state="muted"] .call__ring, .call__avatar[data-state="paused"] .call__ring, .call__avatar[data-state="disconnected"] .call__ring { border-color: #6b7175; opacity: 0.35; }
+.call__name { font-size: 2rem; font-weight: 700; text-align: center; margin-top: 0.75rem; }
+.call__status { font-size: 1.05rem; color: #c3cace; min-height: 1.6rem; text-align: center; }
+.call__timer { font-size: 1rem; color: #8f979c; }
+.call__action { display: grid; justify-items: center; gap: 0.4rem; font-size: 0.85rem; color: #c3cace; }
+@keyframes call-pulse { 0%, 100% { transform: scale(1); opacity: 0.55; } 50% { transform: scale(1.14); opacity: 0.9; } }
+@keyframes call-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .call__ring { animation: none !important; transition: none; } }
+
+/* ----- The owner's dedication: a gift to the public, not a business. ----- */
+.gift { display: grid; justify-items: center; gap: 0.35rem; text-align: center; margin-block: 1.5rem 0.5rem; padding: 1.1rem 1.25rem; border-radius: 18px; background: var(--sage-soft); border: 1px solid var(--border); color: var(--text); }
+.gift strong { font-size: 1.15rem; }
+.gift__heart { color: #c2425c; line-height: 1; }
+.footer-gift { font-weight: 600; }

@@ -34,6 +34,8 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "home.helpNowHint": "أرقام الطوارئ وجهات دعم بشرية. بلا تسجيل وبلا أسئلة.",
   "home.disclosureShort": "من يصغي هنا هو نظام ذكاء اصطناعي. لا يوجد هنا موظف بشري، ولا توجد إمكانية لطلب المساعدة بالنيابة عنك.",
   "home.notTherapy": "هذه الخدمة ليست علاجاً، وليست خدمة طبية، وليست خط طوارئ.",
+  "home.gift.title": "أُنشئ هذا الموقع بمحبة ومجاناً، من أجل الجمهور",
+  "home.gift.body": "هو تبرّع شخصي لكل من يحتاج إلى من يصغي إليه. لا توجد هنا أي نية للربح، ولن تكون.",
   "home.pilot": "في هذه المرحلة، الخدمة مخصصة لمن بلغوا 18 عاماً فأكثر ويوجدون في إسرائيل. المساعدة العاجلة مفتوحة للجميع.",
   "home.more": "المزيد في الموقع",
 
@@ -103,6 +105,12 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "panel.trustedContact": "إرسال رسالة إلى جهة اتصال موثوقة",
 
   "voice.title": "محادثة صوتية",
+
+  "call.mute": "كتم",
+
+  "call.hangup": "إنهاء",
+
+  "call.speaker": "مكبّر الصوت",
   "voice.start": "بدء الحديث",
   "voice.micWhy": "للتحدث، سنطلب الآن إذن الوصول إلى الميكروفون. يُعالَج الصوت لفهمه والرد عليه ولا يُحفظ.",
   "voice.micDenied": "لا يوجد إذن للوصول إلى الميكروفون. يمكن المتابعة بالكتابة، أو السماح بالميكروفون من إعدادات المتصفح والمحاولة مرة أخرى.",
@@ -302,6 +310,8 @@ export const ar: Partial<Record<MessageKey, string>> = {
   "resources.revised": "تم التحديث بتاريخ {date}",
   "resources.readingTime": "مدة القراءة بالدقائق: نحو {minutes}",
   "resources.related": "المزيد في الموضوع",
+  "resources.otherLanguages": "المقالات بلغات أخرى",
+  "resources.thisInOtherLanguages": "هذا المقال بلغات أخرى",
   "resources.notPublished": "لا توجد بعد مقالات تمت الموافقة على نشرها.",
 
   "exit.title": "تقويم",

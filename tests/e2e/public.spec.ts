@@ -100,6 +100,30 @@ test.describe("private staging gate", () => {
   });
 });
 
+test.describe("resource centre in four languages", () => {
+  test("each language has its own hub and articles, linked to their translations, and nothing is indexable on a test site", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await page.goto("/resources/he");
+    await expect(page.locator("main")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByTestId("hub-list").locator("li").first()).toBeVisible();
+    expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
+    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/\/resources\/he$/);
+    expect(await page.locator('link[rel="alternate"][hreflang="en"]').getAttribute("href")).toMatch(/\/resources\/en$/);
+    await page.getByTestId("hub-languages").getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/resources\/en$/);
+    await expect(page.locator("main")).toHaveAttribute("dir", "ltr");
+    await page.getByTestId("hub-list").getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/resources\/en\/[a-z-]+$/);
+    await expect(page.getByTestId("draft-notice")).toBeVisible();
+    expect(await page.locator('link[rel="alternate"][hreflang="he-IL"]').getAttribute("href")).toMatch(/\/resources\/he\/[a-z-]+$/);
+    await page.getByTestId("article-languages").getByRole("link", { name: "עברית" }).click();
+    await expect(page).toHaveURL(/\/resources\/he\/[a-z-]+$/);
+    expect((await ctx.request.get("/resources/xx")).status()).toBe(404);
+    await ctx.close();
+  });
+});
+
 test.describe("search engines and security headers", () => {
   test("nothing is indexable outside an approved production, and private pages are never cached", async ({ request }) => {
     expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");

@@ -176,6 +176,26 @@ describe("admin: identity, roles, MFA, re-authentication, audit", () => {
     expect((await world.db.query("SELECT 1 FROM admin_users WHERE email = 'boot@example.org'")).rows.length).toBe(0);
     await expect(createAdmin("short@example.org", "elevenchars", "owner")).rejects.toThrow(/12/);
   });
+  it("moves a whole language one review step at a time, recording who did it, and never skips a step", async () => {
+    const e = await signIn("editor@example.org");
+    const f = await signIn("finance@example.org");
+    const hebrewBefore = (await visibleArticles("he")).map((a) => `${a.slug}:${a.status}`).sort();
+    expect((await act(f.token, "article.bulk", { locale: "en", from: "draft", confirm: true })).status).toBe(403);
+    expect((await act(e.token, "article.bulk", { locale: "en", from: "draft" })).status).toBe(400); // explicit confirmation required
+    const drafts = (await visibleArticles("en")).filter((a) => a.status === "draft").length;
+    expect(drafts).toBeGreaterThan(0);
+    const bulk = async (from: string) => ((await (await act(e.token, "article.bulk", { locale: "en", from, confirm: true })).json()) as { result: { moved: number; to: string } }).result;
+    expect(await bulk("draft")).toEqual({ moved: drafts, to: "in_review" });
+    // One press publishes nothing: drafts became "in review", and publishing needs two more deliberate steps.
+    expect((await visibleArticles("en")).some((a) => a.status === "published")).toBe(false);
+    expect(await bulk("in_review")).toEqual({ moved: drafts, to: "approved" });
+    expect(await bulk("approved")).toEqual({ moved: drafts, to: "published" });
+    const published = (await visibleArticles("en")).filter((a) => a.status === "published");
+    expect(published.length).toBe(drafts);
+    for (const a of published) expect(a.reviewer).toBe("editor@example.org");
+    // Another language is untouched.
+    expect((await visibleArticles("he")).map((a) => `${a.slug}:${a.status}`).sort()).toEqual(hebrewBefore);
+  });
   it("can run without the second factor only where the operator switched it off, and never in production", async () => {
     reconfigure({ ADMIN_MFA_REQUIRED: "false" });
     try {

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brand } from "@/config/brand";
+import { brandName } from "@/config/brand";
 import { getEnv } from "@/config/env";
 import { allArticles, isPublic, parseBody } from "@/content/articles";
 import { LOCALE_META, formatDate, isLocale, translate, type MessageKey } from "@/i18n";
+import { articlePath, hubPath, indexingAllowed, languageAlternates } from "@/content/seo";
 import { getNonce } from "@/lib/prefs";
 import { ArticleBody } from "@/components/ArticleBody";
 
@@ -25,23 +26,22 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!found) return { title: "404", robots: { index: false, follow: false } };
   const { article, siblings } = found;
   const published = article.status === "published";
-  const languages: Record<string, string> = Object.fromEntries(siblings.map((s) => [LOCALE_META[s.locale as keyof typeof LOCALE_META].bcp47, `/resources/${s.locale}/${s.slug}`]));
-  const he = siblings.find((s) => s.locale === "he");
-  if (he) languages["x-default"] = `/resources/he/${he.slug}`;
+  const languages = languageAlternates(siblings.map((s) => ({ locale: s.locale, path: articlePath(s.locale, s.slug) })));
   return {
     title: article.title,
     description: article.summary,
     alternates: { canonical: `/resources/${article.locale}/${article.slug}`, languages },
     openGraph: { type: "article", title: article.title, description: article.summary, locale: LOCALE_META[article.locale as keyof typeof LOCALE_META].bcp47, modifiedTime: article.revisedAt, url: `/resources/${article.locale}/${article.slug}` },
     // Unpublished texts are never indexable, in any environment.
-    robots: published && getEnv().ALLOW_INDEXING && getEnv().APP_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false },
+    robots: published && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
 
 export default async function ArticlePage({ params }: { params: Params }) {
   const found = await find(params);
   if (!found) notFound();
-  const { article, all } = found;
+  const { article, all, siblings } = found;
+  const translations = siblings.filter((s) => s.locale !== article.locale);
   const locale = article.locale as keyof typeof LOCALE_META;
   const t = (k: MessageKey, v?: Record<string, string | number>) => translate(locale, k, v);
   const related = article.related.map((slug) => all.find((a) => a.slug === slug && a.locale === article.locale && isPublic(a))).filter((a) => a !== undefined);
@@ -54,13 +54,21 @@ export default async function ArticlePage({ params }: { params: Params }) {
     inLanguage: LOCALE_META[locale].bcp47,
     dateModified: article.revisedAt,
     mainEntityOfPage: `${base}/resources/${article.locale}/${article.slug}`,
-    publisher: { "@type": "Organization", name: locale === "he" ? brand.nameHe : brand.nameEn, url: base },
+    publisher: { "@type": "Organization", name: brandName(locale), url: base },
     citation: article.sources.map((s) => s.url),
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: t("nav.resources"), item: `${base}${hubPath(article.locale)}` },
+      { "@type": "ListItem", position: 2, name: article.title, item: `${base}${articlePath(article.locale, article.slug)}` },
+    ],
   };
   return (
     <main id="main" lang={LOCALE_META[locale].bcp47} dir={LOCALE_META[locale].dir}>
       <p>
-        <Link href="/resources">{t("nav.resources")}</Link>
+        <Link href={hubPath(article.locale)}>{t("nav.resources")}</Link>
       </p>
       <article>
         <h1>{article.title}</h1>
@@ -86,6 +94,18 @@ export default async function ArticlePage({ params }: { params: Params }) {
             ))}
           </ul>
         </section>
+        {translations.length > 0 ? (
+          <nav aria-labelledby="lang-h" data-testid="article-languages">
+            <h2 id="lang-h">{t("resources.thisInOtherLanguages")}</h2>
+            <p className="row">
+              {translations.map((s) => (
+                <Link key={s.locale} className="btn btn--small" href={articlePath(s.locale, s.slug)} hrefLang={LOCALE_META[s.locale as keyof typeof LOCALE_META].bcp47} lang={LOCALE_META[s.locale as keyof typeof LOCALE_META].bcp47}>
+                  {LOCALE_META[s.locale as keyof typeof LOCALE_META].nativeName}
+                </Link>
+              ))}
+            </p>
+          </nav>
+        ) : null}
         {related.length > 0 ? (
           <nav aria-labelledby="rel-h">
             <h2 id="rel-h">{t("resources.related")}</h2>
@@ -99,7 +119,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
           </nav>
         ) : null}
       </article>
-      {article.status === "published" ? <script type="application/ld+json" nonce={await getNonce()} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} /> : null}
+      {article.status === "published" ? <script type="application/ld+json" nonce={await getNonce()} dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]).replace(/</g, "\\u003c") }} /> : null}
     </main>
   );
 }

@@ -48,6 +48,8 @@ export async function startCapture(onEvent: (e: CaptureEvent) => void, opts: { d
   });
   const AC: typeof AudioContext = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new AC();
+  // A context created after the permission prompt can start suspended on phones; the level meter needs it running.
+  if (ctx.state !== "running") void ctx.resume().catch(() => undefined);
   const source = ctx.createMediaStreamSource(stream);
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 1024;
@@ -186,6 +188,11 @@ export class PlaybackQueue {
   private active = false;
   private epoch = 0;
   constructor(private readonly onState: (playing: boolean) => void) {}
+  private volume = 1;
+  setVolume(v: number) {
+    this.volume = Math.min(1, Math.max(0, v));
+    if (this.el) this.el.volume = this.volume;
+  }
   /** Call synchronously inside a user gesture. */
   unlock() {
     if (!this.el) this.el = new Audio();
@@ -230,6 +237,7 @@ export class PlaybackQueue {
     audio.onended = done;
     audio.onerror = done;
     audio.src = item.url;
+    audio.volume = this.volume;
     this.onState(true);
     void audio.play().catch(done);
   }
@@ -259,6 +267,8 @@ export class PlaybackQueue {
  */
 export class PcmPlayer {
   private ctx: AudioContext | null = null;
+  private gain: GainNode | null = null;
+  private volume = 1;
   private nextAt = 0;
   private sources = new Set<AudioBufferSourceNode>();
   private epoch = 0;
@@ -271,11 +281,18 @@ export class PcmPlayer {
         const AC: typeof AudioContext | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!AC) return;
         this.ctx = new AC();
+        this.gain = this.ctx.createGain();
+        this.gain.gain.value = this.volume;
+        this.gain.connect(this.ctx.destination);
       }
       if (this.ctx.state !== "running") void this.ctx.resume().catch(() => undefined);
     } catch {
       this.ctx = null;
     }
+  }
+  setVolume(v: number) {
+    this.volume = Math.min(1, Math.max(0, v));
+    if (this.gain) this.gain.gain.value = this.volume;
   }
   /** True when streamed audio can actually be heard; otherwise the caller asks for complete clips. */
   get ready(): boolean {
@@ -298,7 +315,7 @@ export class PcmPlayer {
     }
     const src = ctx.createBufferSource();
     src.buffer = buffer;
-    src.connect(ctx.destination);
+    src.connect(this.gain ?? ctx.destination);
     const at = Math.max(ctx.currentTime + 0.04, this.nextAt);
     src.start(at);
     this.nextAt = at + buffer.duration;
@@ -343,6 +360,7 @@ export class PcmPlayer {
     this.flush();
     void this.ctx?.close().catch(() => undefined);
     this.ctx = null;
+    this.gain = null;
   }
   get playing() {
     return this.active;
@@ -368,8 +386,19 @@ export class VoiceOutput {
     this.clips.unlock();
     this.pcm.unlock();
   }
+  /**
+   * Streamed playback is used only on desktop browsers. On phones the one audio element that the call tap
+   * unlocked is the path that is known to be audible (hardware silent switches and call-style audio routing
+   * can make Web Audio output inaudible there), so phones get one complete clip per sentence.
+   */
   get pcmReady() {
-    return this.pcm.ready;
+    const touch = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
+    return this.pcm.ready && !touch;
+  }
+  /** Louder or quieter assistant voice. Some phone browsers ignore page volume; the hardware buttons still work there. */
+  setVolume(v: number) {
+    this.clips.setVolume(v);
+    this.pcm.setVolume(v);
   }
   setEpoch(e: number) {
     this.clips.setEpoch(e);

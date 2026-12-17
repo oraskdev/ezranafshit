@@ -6,6 +6,9 @@
 export interface Brand {
   nameHe: string;
   nameEn: string;
+  /** The name as written for Arabic and Russian readers. */
+  nameAr: string;
+  nameRu: string;
   shortName: string;
   taglineHe: string;
   taglineEn: string;
@@ -28,6 +31,8 @@ const env = (name: string, fallback: string): string => {
 export const brand: Brand = {
   nameHe: env("BRAND_NAME_HE", "עזרה נפשית"),
   nameEn: env("BRAND_NAME_EN", "Ezra Nafshit"),
+  nameAr: env("BRAND_NAME_AR", "عزرا نفشيت"),
+  nameRu: env("BRAND_NAME_RU", "Эзра Нафшит"),
   shortName: env("BRAND_SHORT_NAME", "עזרה נפשית"),
   taglineHe: env("BRAND_TAGLINE_HE", "מקום לדבר, בכל שעה"),
   taglineEn: env("BRAND_TAGLINE_EN", "A place to talk, at any hour"),
@@ -43,5 +48,5 @@ export const brand: Brand = {
 };
 
 export function brandName(locale: string): string {
-  return locale === "he" ? brand.nameHe : brand.nameEn;
+  return locale === "he" ? brand.nameHe : locale === "ar" ? brand.nameAr : locale === "ru" ? brand.nameRu : brand.nameEn;
 }

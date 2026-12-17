@@ -23,5 +23,5 @@ export function useI18n() {
       (ctx.catalog[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(name === "brand" ? ctx.brandName : (vars[name] ?? `{${name}}`))),
     [ctx],
   );
-  return { t, locale: ctx.locale, dir: ctx.dir };
+  return { t, locale: ctx.locale, dir: ctx.dir, brandName: ctx.brandName };
 }

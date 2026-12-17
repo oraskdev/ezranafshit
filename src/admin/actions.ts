@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FLAG_KEYS, invalidateFlagCache } from "@/config/flags";
 import { LLM_IDS, LLM_PRIORITY_KEY, configuredLlms, invalidateModelPriority, type LlmId } from "@/config/routing";
 import { getPack } from "@/countries";
-import { ARTICLE_TRANSITIONS, setArticleStatus, type ArticleStatus } from "@/content/articles";
+import { ARTICLE_TRANSITIONS, allArticles, setArticleStatus, type ArticleStatus } from "@/content/articles";
 import { promptFingerprint } from "@/conversation/prompts";
 import { getDb } from "@/db";
 import { invalidateBudgetCache } from "@/reporting/budget";
@@ -30,6 +30,7 @@ export const ACTIONS = {
   "resource.review": { permission: "review_resources", schema: z.object({ id: z.string().min(3).max(80), decision: z.enum(["approved", "withdrawn", "pending_review"]), verifiedOn: date, expiresOn: date }) },
   "country.set": { permission: "approve_country", schema: z.object({ country: z.string().regex(/^[A-Z]{2}$/), status: z.enum(["planned", "review_candidate", "approved", "suspended"]), evidenceUrl: z.string().url().max(500).optional() }) },
   "article.transition": { permission: "review_content", schema: z.object({ slug: z.string().regex(/^[a-z0-9-]{1,60}$/), locale: z.enum(["he", "en", "ar", "ru"]), to: z.enum(["draft", "in_review", "approved", "published", "withdrawn"]), note: z.string().max(500).optional() }) },
+  "article.bulk": { permission: "review_content", schema: z.object({ locale: z.enum(["he", "en", "ar", "ru"]), from: z.enum(["draft", "in_review", "approved"]), confirm: z.literal(true) }) },
   "prompt.review": { permission: "review_prompts", schema: z.object({ decision: z.enum(["reviewed", "active", "retired"]) }) },
   "incident.open": { permission: "manage_incidents", schema: z.object({ kind: z.string().min(2).max(60), severity: z.enum(["low", "medium", "high", "critical"]), summary: z.string().min(5).max(500) }) },
   "incident.update": { permission: "manage_incidents", schema: z.object({ id: z.string().uuid(), status: z.enum(["contained", "closed"]) }) },
@@ -159,6 +160,16 @@ export async function runAction(name: ActionName, input: unknown, who: AdminIden
       void ARTICLE_TRANSITIONS;
       await log(`${d.locale}/${d.slug}`, { to: d.to });
       return { ok: true };
+    }
+    case "article.bulk": {
+      // One step forward for every article of one language that is in the given state. The person who
+      // presses the button is recorded as the reviewer of each article, exactly as in a single transition.
+      const d = parsed.data as z.infer<(typeof ACTIONS)["article.bulk"]["schema"]>;
+      const to = ({ draft: "in_review", in_review: "approved", approved: "published" } as const)[d.from];
+      const targets = (await allArticles()).filter((a) => a.locale === d.locale && a.status === d.from);
+      for (const a of targets) await setArticleStatus({ slug: a.slug, locale: a.locale, to, reviewer: who.email, note: "bulk step" });
+      await log(`${d.locale}:${d.from}->${to}`, { count: targets.length });
+      return { moved: targets.length, to };
     }
     case "prompt.review": {
       const d = parsed.data as z.infer<(typeof ACTIONS)["prompt.review"]["schema"]>;

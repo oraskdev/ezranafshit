@@ -19,6 +19,9 @@ test.describe("guest conversation", () => {
     await expect(page.getByTestId("voice-state")).toHaveAttribute("data-state", "listening");
     // A call is a black screen with a talking mouth and a red hang-up button: no transcript, no text box.
     await expect(page.getByTestId("call-hangup")).toBeVisible();
+    await expect(page.getByTestId("call-name")).toHaveText("עזרה נפשית"); // the name of who is on the line, in the site's language
+    await expect(page.getByTestId("call-mute")).toBeVisible();
+    await expect(page.getByTestId("call-speaker")).toBeVisible();
     await expect(page.getByTestId("conversation-log")).toHaveCount(0);
     await expect(page.getByTestId("composer-input")).toHaveCount(0);
     await page.evaluate(() => window.__hfyTestVoice!.say("זה בעיקר בערבים"));

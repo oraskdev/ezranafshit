@@ -1,0 +1,50 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { getEnv } from "@/config/env";
+import { LOCALES, LOCALE_META, type Locale } from "@/i18n";
+import type { Article } from "./articles";
+
+/**
+ * Search visibility helpers. Nothing here loads a third-party script: measurement comes from the search
+ * engines' own consoles, never from analytics code on the pages.
+ */
+export function indexingAllowed(): boolean {
+  const env = getEnv();
+  return env.ALLOW_INDEXING && env.APP_ENV === "production";
+}
+
+export const articlePath = (locale: string, slug: string) => `/resources/${locale}/${slug}`;
+export const hubPath = (locale: string) => `/resources/${locale}`;
+
+/** hreflang map for a set of same-content pages in different languages. Hebrew is the default version. */
+export function languageAlternates(entries: { locale: string; path: string }[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const e of entries) if ((LOCALES as readonly string[]).includes(e.locale)) out[LOCALE_META[e.locale as Locale].bcp47] = e.path;
+  const fallback = entries.find((e) => e.locale === "he") ?? entries[0];
+  if (fallback) out["x-default"] = fallback.path;
+  return out;
+}
+
+/** Languages that have at least one article the public may read in this environment. */
+export function hubLocales(visible: Pick<Article, "locale">[]): Locale[] {
+  return LOCALES.filter((l) => visible.some((a) => a.locale === l));
+}
+
+export interface SeoResearch {
+  checkedOn: string;
+  method: string;
+  competitors: { name: string; url: string; languages: string[]; kind: string; strength: string; seenFor: string[] }[];
+  keywords: Record<string, { slug: string; phrases: string[] }[]>;
+}
+
+/** Desk research on who is visible for the site's topics (config/seo.json). Null until it has been gathered. */
+export function seoResearch(): SeoResearch | null {
+  const file = path.join(process.cwd(), "config", "seo.json");
+  if (!existsSync(file)) return null;
+  try {
+    const d = JSON.parse(readFileSync(file, "utf8")) as SeoResearch;
+    return Array.isArray(d.competitors) && d.keywords && typeof d.keywords === "object" ? d : null;
+  } catch {
+    return null;
+  }
+}

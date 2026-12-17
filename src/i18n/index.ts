@@ -1,4 +1,4 @@
-import { brand } from "@/config/brand";
+import { brandName } from "@/config/brand";
 import { he, type MessageKey } from "./catalogs/he";
 import { en } from "./catalogs/en";
 import { ar } from "./catalogs/ar";
@@ -33,7 +33,7 @@ export function isLocale(v: string | undefined | null): v is Locale {
 /** Missing translations fall back to English, then Hebrew, and are reported by `missingKeys`. */
 export function translate(locale: Locale, key: MessageKey, vars: Record<string, string | number> = {}): string {
   const template = CATALOGS[locale][key] ?? en[key] ?? he[key] ?? key;
-  const withBrand = { brand: locale === "he" ? brand.nameHe : brand.nameEn, ...vars };
+  const withBrand = { brand: brandName(locale), ...vars };
   return template.replace(/\{(\w+)\}/g, (_, name: string) => String(withBrand[name as keyof typeof withBrand] ?? `{${name}}`));
 }
 

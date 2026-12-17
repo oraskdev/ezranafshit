@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { brand } from "@/config/brand";
+import { brand, brandName } from "@/config/brand";
 import { getEnv } from "@/config/env";
 import { LOCALE_META, translate } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
@@ -12,13 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const indexable = env.ALLOW_INDEXING && env.APP_ENV === "production";
   return {
     metadataBase: new URL(env.APP_BASE_URL),
-    title: { default: translate(locale, "meta.title"), template: `%s · ${locale === "he" ? brand.nameHe : brand.nameEn}` },
+    title: { default: translate(locale, "meta.title"), template: `%s · ${brandName(locale)}` },
     description: translate(locale, "meta.description"),
     applicationName: brand.shortName,
     manifest: "/manifest.webmanifest",
     icons: { icon: brand.iconPath, apple: "/brand/icon-180.png" },
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false, nocache: true },
-    openGraph: { type: "website", siteName: locale === "he" ? brand.nameHe : brand.nameEn, title: translate(locale, "meta.title"), description: translate(locale, "meta.description"), locale: LOCALE_META[locale].bcp47 },
+    openGraph: { type: "website", siteName: brandName(locale), title: translate(locale, "meta.title"), description: translate(locale, "meta.description"), locale: LOCALE_META[locale].bcp47 },
     formatDetection: { telephone: false },
     referrer: "no-referrer",
   };

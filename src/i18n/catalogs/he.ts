@@ -32,6 +32,8 @@ export const he = {
   "home.helpNowHint": "מספרי חירום וגורמי סיוע אנושיים. בלי הרשמה ובלי שאלות.",
   "home.disclosureShort": "מי שמקשיב כאן הוא מערכת בינה מלאכותית. אין כאן מוקדן אנושי, ואין אפשרות להזעיק עזרה בשמך.",
   "home.notTherapy": "השירות אינו טיפול, אינו שירות רפואי ואינו מוקד חירום.",
+  "home.gift.title": "האתר נוצר באהבה ובחינם, למען הציבור",
+  "home.gift.body": "זו תרומה אישית לכל מי שצריך אוזן קשבת. אין כאן כוונת רווח, וגם לא תהיה.",
   "home.pilot": "בשלב זה השירות מיועד לבני 18 ומעלה שנמצאים בישראל. עזרה דחופה פתוחה לכולם.",
   "home.more": "עוד באתר",
 
@@ -101,6 +103,12 @@ export const he = {
   "panel.trustedContact": "לשלוח הודעה לאיש קשר מהימן",
 
   "voice.title": "שיחה קולית",
+
+  "call.mute": "השתקה",
+
+  "call.hangup": "ניתוק",
+
+  "call.speaker": "רמקול",
   "voice.start": "להתחיל לדבר",
   "voice.micWhy": "כדי לדבר נבקש עכשיו גישה למיקרופון. הקול מעובד כדי להבין ולענות ואינו נשמר.",
   "voice.micDenied": "אין גישה למיקרופון. אפשר להמשיך בכתיבה, או לאפשר מיקרופון בהגדרות הדפדפן ולנסות שוב.",
@@ -300,6 +308,8 @@ export const he = {
   "resources.revised": "עודכן בתאריך {date}",
   "resources.readingTime": "כ-{minutes} דקות קריאה",
   "resources.related": "עוד בנושא",
+  "resources.otherLanguages": "המאמרים בשפות אחרות",
+  "resources.thisInOtherLanguages": "המאמר הזה בשפות אחרות",
   "resources.notPublished": "אין עדיין מאמרים שאושרו לפרסום.",
 
   "exit.title": "לוח שנה",

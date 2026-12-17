@@ -68,7 +68,7 @@ export function Conversation(props: {
   /** Home-page presentation: one large call button, everything else tucked away. */
   hero?: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, brandName } = useI18n();
   const [mode, setMode] = useState<Mode>(props.initialMode);
   const [phase, setPhase] = useState<Phase>("gate");
   const [country, setCountry] = useState(props.defaultCountry);
@@ -88,6 +88,9 @@ export function Conversation(props: {
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [micError, setMicError] = useState<MessageKey | null>(null);
   const [callHelp, setCallHelp] = useState(false);
+  const [speakerLoud, setSpeakerLoud] = useState(true);
+  const [callSeconds, setCallSeconds] = useState(0);
+  const ringRef = useRef<HTMLSpanElement | null>(null);
 
   const cred = useRef<string | null>(null);
   const context = useRef<string | null>(null);
@@ -449,7 +452,10 @@ export function Conversation(props: {
       if (voiceSupported()) {
         capture.current?.stop();
         capture.current = await startCapture((e) => {
-          if (e.type === "utterance") {
+          if (e.type === "level") {
+            // The ring around the name moves with the microphone, so it is visible that the call hears you.
+            if (ringRef.current) ringRef.current.style.transform = `scale(${(1 + Math.min(0.5, e.rms * 6)).toFixed(3)})`;
+          } else if (e.type === "utterance") {
             if (voiceStateRef.current === "listening" && !paused.current) void sendVoice(e.blob);
           } else if (e.type === "barge_in") {
             if (voiceStateRef.current === "speaking") void interrupt("barge_in");
@@ -550,6 +556,17 @@ export function Conversation(props: {
       /* keep the warning visible */
     }
   }, [authHeaders, wipe]);
+
+  // Call clock, like a phone: counts while a call is on screen.
+  useEffect(() => {
+    if (phase !== "active" || mode !== "voice") return;
+    const startedAt = Date.now();
+    const id = window.setInterval(() => setCallSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => {
+      window.clearInterval(id);
+      setCallSeconds(0);
+    };
+  }, [phase, mode]);
 
   /** The red button: ends the call, wipes it, and returns to the site's home. */
   const hangUp = () => {
@@ -656,6 +673,15 @@ export function Conversation(props: {
             <Link className="btn btn--urgent btn--xl" href="/help" data-testid="home-help">
               {t("home.helpNow")}
             </Link>
+          </div>
+        ) : null}
+        {props.hero ? (
+          <div className="gift" data-testid="home-gift">
+            <span className="gift__heart">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M12 21.2c-.3 0-.6-.1-.8-.3C8.300 18.500 2 13.800 2 8.600 2 5.500 4.400 3.200 7.300 3.200c1.900 0 3.600 1 4.700 2.500 1.100-1.500 2.800-2.500 4.700-2.500 2.900 0 5.300 2.300 5.300 5.400 0 5.200-6.300 9.900-9.200 12.300-.200.200-.500.300-.800.300Z" fill="currentColor" /></svg>
+            </span>
+            <strong>{t("home.gift.title")}</strong>
+            <span>{t("home.gift.body")}</span>
           </div>
         ) : null}
         <details className="gate__more">
@@ -768,15 +794,19 @@ export function Conversation(props: {
           </button>
         </div>
         <div className="call__center">
-          <button className="call__face" type="button" onClick={() => void interrupt("button")} disabled={voiceState !== "speaking" && voiceState !== "thinking"} aria-label={t("voice.interrupt")} data-testid="voice-interrupt">
-            <svg className="lips" data-state={voiceState} viewBox="0 0 200 120" width="220" height="132" aria-hidden="true" focusable="false">
-              <path className="lips__open" d="M30 60 Q100 60 170 60 Q100 60 30 60 Z" />
-              <path className="lips__upper" d="M22 60 Q55 26 82 40 Q100 50 118 40 Q145 26 178 60 Q100 52 22 60 Z" />
-              <path className="lips__lower" d="M22 60 Q100 68 178 60 Q150 104 100 104 Q50 104 22 60 Z" />
-            </svg>
+          <button className="call__avatar" type="button" onClick={() => void interrupt("button")} disabled={voiceState !== "speaking" && voiceState !== "thinking"} aria-label={t("voice.interrupt")} data-state={voiceState} data-testid="voice-interrupt">
+            <span className="call__ring" ref={ringRef} aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/icon.svg" alt="" width={72} height={72} />
           </button>
-          <div className="sr-only" role="status" aria-live="polite" data-testid="voice-state" data-state={voiceState}>
+          <div className="call__name" data-testid="call-name">
+            {brandName}
+          </div>
+          <div className="call__status" role="status" aria-live="polite" data-testid="voice-state" data-state={voiceState}>
             {t(`voice.state.${voiceState}` as MessageKey)}
+          </div>
+          <div className="call__timer num" aria-hidden="true">
+            {String(Math.floor(callSeconds / 60)).padStart(2, "0")}:{String(callSeconds % 60).padStart(2, "0")}
           </div>
           {voiceState === "disconnected" ? (
             <button className="call__chip" type="button" onClick={() => void startVoice()}>
@@ -802,17 +832,43 @@ export function Conversation(props: {
           {helpPanel}
         </div>
         <div className="call__bottom">
-          <button className="call__round" type="button" aria-pressed={voiceState === "muted"} aria-label={voiceState === "muted" ? t("voice.unmute") : t("voice.mute")} onClick={toggleMute} data-testid="call-mute">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" fill="currentColor" />
-              {voiceState === "muted" ? <path d="M4 4 20 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /> : null}
-            </svg>
-          </button>
-          <button className="call__hangup" type="button" aria-label={t("voice.end")} onClick={hangUp} data-testid="call-hangup">
-            <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false">
-              <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.4-.02L.3 13.07a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.7 4.66a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.4.02 11.4 11.4 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9Z" fill="currentColor" />
-            </svg>
-          </button>
+          <div className="call__action">
+            <button className="call__round" type="button" aria-pressed={voiceState === "muted"} aria-label={voiceState === "muted" ? t("voice.unmute") : t("voice.mute")} onClick={toggleMute} data-testid="call-mute">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" fill="currentColor" />
+                {voiceState === "muted" ? <path d="M4 4 20 20" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /> : null}
+              </svg>
+            </button>
+            <span aria-hidden="true">{t("call.mute")}</span>
+          </div>
+          <div className="call__action">
+            <button className="call__hangup" type="button" aria-label={t("voice.end")} onClick={hangUp} data-testid="call-hangup">
+              <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false">
+                <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.4-.02L.3 13.07a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.7 4.66a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.4.02 11.4 11.4 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9Z" fill="currentColor" />
+              </svg>
+            </button>
+            <span aria-hidden="true">{t("call.hangup")}</span>
+          </div>
+          <div className="call__action">
+            <button
+              className="call__round"
+              type="button"
+              aria-pressed={speakerLoud}
+              aria-label={t("call.speaker")}
+              onClick={() => {
+                const next = !speakerLoud;
+                setSpeakerLoud(next);
+                playback.current?.setVolume(next ? 1 : 0.35);
+              }}
+              data-testid="call-speaker"
+            >
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+                <path d="M3 10v4h4l5 4V6L7 10H3Z" fill="currentColor" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+            <span aria-hidden="true">{t("call.speaker")}</span>
+          </div>
         </div>
       </div>
     );
