@@ -49,7 +49,7 @@
    "status": "verified",
    "validation": {
     "simulated": "pnpm check passes locally",
-    "live": "CI has not run on GitHub yet (first push only)"
+    "live": "GitHub Actions run passed on revision 30fdf43 (2026-12-17)"
    },
    "evidence": [
     "scripts/bootstrap.ts",
@@ -58,7 +58,7 @@
     "reports/check-latest.json"
    ],
    "blocker": null,
-   "next": "Confirm the first GitHub Actions run is green"
+   "next": null
   },
   {
    "id": "OPS-3",
@@ -544,14 +544,14 @@
    "status": "verified",
    "validation": {
     "simulated": "tests/scenarios/flows.ts",
-    "live": "E-mail provider not exercised live; messaging switched off"
+    "live": "Sending domain verified in Resend; no real message sent; messaging switched off"
    },
    "evidence": [
     "src/contacts/index.ts",
     "tests/scenarios/flows.ts"
    ],
    "blocker": null,
-   "next": "Verify the sending domain in Resend before enabling messaging"
+   "next": "Enable messaging only after legal review of the contact e-mail"
   },
   {
    "id": "SAFE-5",

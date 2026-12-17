@@ -35,7 +35,7 @@ Checkpoint for resuming work. Read this first, then `tasks.json`, then `docs/DEC
 | Help directory | all entries `pending_review`; needs a named human reviewer |
 | Arabic and Russian | machine drafts, hidden in production |
 | Articles | drafts, none reviewed |
-| Trusted-contact e-mail | Resend domain added, DNS records set, verification pending; messaging off |
+| Trusted-contact e-mail | sending domain verified in Resend; no real message was sent; messaging stays off |
 | Payments | sandbox only; live locked off |
 | Clinical, legal, security reviews | all pending ([PRODUCTION_READINESS](PRODUCTION_READINESS.md)) |
 
@@ -65,7 +65,7 @@ Not part of `pnpm check`, run separately:
 | Live voice benchmark | 12 samples; p50 2,502 ms: latency target not met ([VOICE](VOICE.md)) |
 | Load profiles | 100 and 1,000 users run locally with zero errors; 10,000 and 100,000 not run ([LOAD](LOAD.md)) |
 | Live model evaluation | not run |
-| GitHub Actions | workflow committed; first run not yet confirmed green |
+| GitHub Actions | passed on revision `30fdf43` (the full `pnpm check`, including browser tests, on a clean runner) |
 | Docker image build | not built in this environment |
 
 ## Spend

@@ -46,7 +46,7 @@ Other: `FIELD_ENCRYPTION_ACTIVE_KEY`, `ALLOW_INDEXING`, `LOG_LEVEL`, `BRAND_*`. 
 |---|---|---|
 | OpenAI API | chat, transcription, speech, safety evaluator | live, USD 10 monthly cap enforced by the app |
 | Anthropic API, xAI API | alternative chat and evaluator adapters | adapters verified by one live contract call each; not configured on staging |
-| Resend | trusted-contact e-mail | adapter built; sending domain not verified; fake provider on staging |
+| Resend | trusted-contact e-mail | adapter built; sending domain verified; fake provider on staging, no real message sent |
 | Payment provider | donations | sandbox only |
 | Render | hosting, PostgreSQL | free plans |
 | Spaceship | domain and DNS | apex A record and `www` CNAME to Render; Google and Bing ownership records |
