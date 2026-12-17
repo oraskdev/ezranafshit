@@ -3,6 +3,15 @@ import { CONSENT_VERSIONS } from "../src/consent/accounts";
 import { promptFingerprint } from "../src/conversation/prompts";
 import { COUNTRY_PACKS } from "../src/countries";
 import { sha256 } from "../src/security/crypto";
+import { he } from "../src/i18n/catalogs/he";
+
+/** The consent text a person actually sees (Hebrew source), hashed so a later wording change is detectable. */
+const CONSENT_TEXT: Record<string, string> = {
+  ai_disclosure: `${he["gate.disclosure"]}\n${he["gate.processing"]}\n${he["gate.clickConsent"]}`,
+  memory: he["memory.consentBody"],
+  contacts: he["contacts.consentBody"],
+  location_share: `${he["contacts.locationConsent"]}\n${he["contacts.includeLocation"]}`,
+};
 import { hourBucket } from "../src/reporting/metrics";
 
 /**
@@ -12,7 +21,7 @@ import { hourBucket } from "../src/reporting/metrics";
  */
 export async function seedReference(db: Db): Promise<void> {
   for (const [kind, version] of Object.entries(CONSENT_VERSIONS)) {
-    await db.query("INSERT INTO consent_versions (kind, version, text_sha256) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", [kind, version, sha256(`${kind}:${version}`)]);
+    await db.query("INSERT INTO consent_versions (kind, version, text_sha256) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", [kind, version, sha256(CONSENT_TEXT[kind] ?? `${kind}:${version}`)]);
   }
   for (const pack of Object.values(COUNTRY_PACKS)) {
     await db.query("INSERT INTO country_policies (country, status, pack_version, min_age) VALUES ($1,$2,$3,$4) ON CONFLICT (country) DO NOTHING", [pack.code, pack.status === "approved" ? "review_candidate" : pack.status, pack.version, pack.minAge]);

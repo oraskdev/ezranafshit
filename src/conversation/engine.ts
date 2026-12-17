@@ -1,6 +1,6 @@
 import { allowedPhonesFor } from "@/countries";
 import { getProviders, type Providers } from "@/providers";
-import { ProviderError, type ChatMessage, type UsageRecord } from "@/providers/types";
+import { isProviderError, type ChatMessage, type UsageRecord } from "@/providers/types";
 import { assess, mergeEvaluator, panelFor } from "@/safety/engine";
 import { screenOutput, splitSentences } from "@/safety/output";
 import { reviewedResponse, routeReviewed, type ResponseKey } from "@/safety/responses";
@@ -38,6 +38,10 @@ export interface TurnInput {
   providers?: Providers;
   budget?: BudgetStatus | null;
   timeouts?: { firstTokenMs?: number; totalMs?: number; evaluatorMs?: number };
+  /** Numbers the model may mention: the reviewed directory for the session's country, including console decisions. */
+  allowedPhones?: string[];
+  /** Outage mode: deterministic safety routing still answers, free generation does not. */
+  generationDisabled?: boolean;
   now?: Date;
 }
 
@@ -212,7 +216,11 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     locale,
   });
   const messages: ChatMessage[] = [...history, { role: "user", content: text }];
-  const allowedPhones = allowedPhonesFor(session.country);
+  if (input.generationDisabled) {
+    yield emitReviewed("ai_unavailable", "ai_unavailable");
+    return reviewed("ai_unavailable", "ai_unavailable", false);
+  }
+  const allowedPhones = input.allowedPhones ?? allowedPhonesFor(session.country);
   const total = withTimeout(input.signal, input.timeouts?.totalMs ?? 30_000);
   const firstTokenMs = input.timeouts?.firstTokenMs ?? 10_000;
   let firstTimer: ReturnType<typeof setTimeout> | null = null;
@@ -277,7 +285,7 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     }
     if (blocked === 0) {
       failed = true;
-      const timeout = firstTimedOut || total.timedOut() || (e instanceof ProviderError && e.code === "timeout");
+      const timeout = firstTimedOut || total.timedOut() || (isProviderError(e) && e.code === "timeout");
       void recordMetric(timeout ? "provider_timeout" : "provider_error", 1, dims);
     }
   } finally {

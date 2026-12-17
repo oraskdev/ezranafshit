@@ -49,9 +49,19 @@ export async function budgetStatus(q?: Queryable, now = new Date(), maxAgeMs = 1
   const spentMicroUsd = Number(spent.rows[0]?.total ?? 0);
   const reserveMicroUsd = Math.round((capMicroUsd * env.CONTINUITY_RESERVE_PCT) / 100);
   const pct = capMicroUsd > 0 ? (spentMicroUsd / capMicroUsd) * 100 : spentMicroUsd > 0 ? 100 : 0;
+  // Per-provider caps: any configured provider at or over its own cap exhausts admission.
+  const perProvider = await db.query<{ provider: string; cap_micro_usd: number; spent: number }>(
+    `SELECT b.provider, b.cap_micro_usd, COALESCE((SELECT SUM(c.cost_micro_usd) FROM cost_buckets c WHERE c.provider = b.provider AND c.simulated = false AND c.bucket_start >= $1::date AND c.bucket_start < ($1::date + interval '1 month')),0) AS spent
+     FROM budgets b WHERE b.period_month = $1::date AND b.provider <> '*'`,
+    [month],
+  );
+  const providerExhausted = perProvider.rows.some((r) => Number(r.spent) >= Number(r.cap_micro_usd));
+  // Without a price list, spend cannot be measured, so a cap could never trip: treat as no budget.
+  const priced = paidProviders ? (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM pricing_versions WHERE effective_from <= $1::date + interval '1 month'", [month])).rows[0]!.n > 0 : true;
   let level: BudgetStatus["level"];
   if (!paidProviders) level = "simulated";
-  else if (capMicroUsd === 0) level = "no_budget";
+  else if (capMicroUsd === 0 || !priced) level = "no_budget";
+  else if (providerExhausted && spentMicroUsd < capMicroUsd + reserveMicroUsd) level = "exhausted";
   else if (spentMicroUsd >= capMicroUsd + reserveMicroUsd) level = "reserve_exhausted";
   else if (pct >= 100) level = "exhausted";
   else if (pct >= 90) level = "restricted_90";
@@ -73,7 +83,11 @@ async function fireAlerts(db: Queryable, month: string, pct: number): Promise<nu
   for (const t of [50, 75, 90, 100]) {
     if (pct < t) continue;
     const r = await db.query("INSERT INTO budget_alerts (period_month, provider, threshold_pct) VALUES ($1::date,'*',$2) ON CONFLICT DO NOTHING", [month, t]);
-    if (r.rowCount > 0) fired.push(t);
+    if (r.rowCount > 0) {
+      fired.push(t);
+      // One structured log line per threshold: the hosting platform's log alerts can page on it.
+      process.stdout.write(JSON.stringify({ ts: new Date().toISOString(), level: "warn", event: "budget_alert", threshold_pct: t, month }) + "\n");
+    }
   }
   return fired;
 }

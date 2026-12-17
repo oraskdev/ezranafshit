@@ -1,0 +1,6 @@
+{
+  "profile": 10000,
+  "status": "NOT RUN",
+  "reason": "Exceeds the isolated capacity available for this run. Requires an authorised, isolated environment sized for it and --allow-large.",
+  "generatedAt": "2026-12-17T11:17:18.491Z"
+}

@@ -1,6 +1,6 @@
 import { getFlags } from "@/config/flags";
 import { fail, json, logEvent } from "@/lib/http";
-import { WebhookError, applyEvent, getPaymentProvider } from "@/payments";
+import { applyEvent, getPaymentProvider, isWebhookError } from "@/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   try {
     event = provider.verifyWebhook(raw, req.headers.get("x-signature") ?? req.headers.get("stripe-signature"));
   } catch (e) {
-    if (e instanceof WebhookError) {
+    if (isWebhookError(e)) {
       logEvent("warn", "webhook_rejected", { reason: e.code });
       return fail(e.code === "bad_payload" ? "bad_request" : "unauthenticated", e.code === "bad_payload" ? 400 : 401, { detail: e.code });
     }

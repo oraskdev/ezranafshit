@@ -29,6 +29,8 @@ export default async function FinancePage() {
     db.query<{ threshold_pct: number; fired_at: string }>("SELECT threshold_pct, fired_at FROM budget_alerts WHERE period_month = $1::date ORDER BY threshold_pct", [monthStart()]),
     db.query<{ provider: string; period_month: string; invoiced_micro_usd: number; metered_micro_usd: number }>("SELECT provider, period_month, invoiced_micro_usd, metered_micro_usd FROM invoice_reconciliations ORDER BY period_month DESC LIMIT 12"),
   ]);
+  const usdFunds = await fundingSummary("USD", false);
+  const fundedUsd = usdFunds.availableMinor > 0 ? fundedMinutes(usdFunds.availableMinor * 10_000, spend.costPerMinuteMicroUsd) : null;
   const manage = can(identity.role, "manage_finance");
   const manageBudget = can(identity.role, "manage_budget");
   const today = new Date().toISOString().slice(0, 10);
@@ -80,7 +82,7 @@ export default async function FinancePage() {
         <div className="kpi"><b className="num">{(ils.allocatedMinor / 100).toFixed(2)}</b><small>הוקצה</small></div>
         <div className="kpi"><b className="num">{(ils.consumedMinor / 100).toFixed(2)}</b><small>נוצל</small></div>
         <div className="kpi"><b className="num" data-testid="fund-sandbox">{((ilsAll.netReceivedMinor - ils.netReceivedMinor) / 100).toFixed(2)}</b><small>תרומות ניסוי (אינן כסף אמיתי)</small></div>
-        <div className="kpi"><b className="num">{fundedMinutes(0, spend.costPerMinuteMicroUsd) === null ? "לא זמין" : "דורש שער המרה"}</b><small>דקות ממומנות (רק לפי עלות מדודה)</small></div>
+        <div className="kpi"><b className="num">{fundedUsd === null ? "לא זמין" : fundedUsd}</b><small>דקות ממומנות: רק מכספים בדולר ולפי עלות מדודה, ללא שער המרה משוער</small></div>
       </div>
       <h2>מענקים</h2>
       {grants.rows.length === 0 ? <p className="muted">אין רשומות.</p> : (

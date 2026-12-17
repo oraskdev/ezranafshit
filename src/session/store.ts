@@ -106,7 +106,7 @@ export class RedisStore implements KeyValueStore {
   private async c() {
     if (!this.client) {
       const { default: Redis } = await import("ioredis");
-      this.client = new Redis(this.url, { maxRetriesPerRequest: 2, enableOfflineQueue: false, lazyConnect: false, connectTimeout: 5000 });
+      this.client = new Redis(this.url, { maxRetriesPerRequest: 2, enableOfflineQueue: true, commandTimeout: 3000, lazyConnect: false, connectTimeout: 5000 });
       this.client.on("error", () => undefined);
     }
     return this.client;

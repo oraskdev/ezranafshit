@@ -29,6 +29,8 @@ export function MemoryClient() {
     setState("ready");
   }, []);
   useEffect(() => {
+    // Initial data load from the account API (state is set after the network round-trip).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load().catch(() => setState("guest"));
   }, [load]);
 

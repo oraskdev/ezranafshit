@@ -2,7 +2,7 @@
  * Service worker. Its only jobs are to keep the PUBLIC help page and the static shell
  * available offline. It never stores private routes, API responses, transcripts or tokens.
  */
-const VERSION = "hfy-v1";
+const VERSION = "hfy-v2";
 const PUBLIC_PAGES = ["/help", "/offline"];
 const NEVER = [/^\/api\//, /^\/chat/, /^\/talk/, /^\/memory/, /^\/contacts/, /^\/settings/, /^\/admin/, /^\/donate/, /^\/exit/, /^\/transparency/];
 
@@ -42,9 +42,12 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.headers.has("x-session-credential")) return;
-  if (NEVER.some((re) => re.test(url.pathname))) return;
+  const isPrivate = NEVER.some((re) => re.test(url.pathname));
+  // Private routes are never read from or written to the cache. A failed private NAVIGATION
+  // falls back to the cached offline page, which only links to help.
+  if (isPrivate && req.mode !== "navigate") return;
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/")) {
+  if (!isPrivate && (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/"))) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
@@ -59,7 +62,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (req.mode === "navigate") {
-    const isPublic = PUBLIC_PAGES.includes(url.pathname);
+    const isPublic = !isPrivate && PUBLIC_PAGES.includes(url.pathname);
     event.respondWith(
       fetch(req)
         .then((res) => {

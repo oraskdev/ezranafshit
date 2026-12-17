@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { getEnv, isSimulated } from "@/config/env";
-import { translate } from "@/i18n";
+import { LOCALE_META, catalogFor, translate } from "@/i18n";
+import { I18nProvider } from "@/components/I18nProvider";
 import { getPrefs } from "@/lib/prefs";
 import { QuickExit } from "@/components/QuickExit";
 import { SwRegister } from "@/components/SwRegister";
@@ -15,7 +16,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const simulated = isSimulated(env).parts.includes("llm");
   const name = locale === "he" ? brand.nameHe : brand.nameEn;
   return (
-    <>
+    <I18nProvider value={{ locale, dir: LOCALE_META[locale].dir, catalog: catalogFor(locale), brandName: name }}>
       <a className="skip" href="#main">
         {t("nav.skip")}
       </a>
@@ -46,11 +47,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <Link href="/about">{t("nav.about")}</Link>
           <Link href="/resources">{t("nav.resources")}</Link>
           <Link href="/transparency">{t("nav.transparency")}</Link>
-          <Link href="/donate">{t("nav.donate")}</Link>
         </nav>
         <p>{t("home.notTherapy")}</p>
       </footer>
       <SwRegister />
-    </>
+    </I18nProvider>
   );
 }

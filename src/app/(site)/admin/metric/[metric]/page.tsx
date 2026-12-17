@@ -43,7 +43,7 @@ export default async function MetricDetail({ params, searchParams }: { params: P
   return (
     <AdminShell identity={identity} title={METRIC_HE[metric]?.label ?? metric} forbidden={forbidden}>
       <p className="muted">
-        {METRIC_HE[metric]?.note ? `${METRIC_HE[metric]!.note}. ` : ""}תאים עם פחות מ-5 מוסתרים, וערכים בפירוט מעוגלים לכפולות של 5 כדי למנוע זיהוי. עודכן: <span className="num">{report?.generatedAt.slice(0, 19).replace("T", " ") ?? "לא זמין"}</span>
+        {METRIC_HE[metric]?.note ? `${METRIC_HE[metric]!.note}. ` : ""}תאים עם פחות מ-5 מוסתרים, וערכים בפירוט ובסינון מוסטים בעד ±2 (הסטה קבועה לכל תא) כדי למנוע שחזור. הסכום הכולל בלוח המחוונים מדויק. עודכן: <span className="num">{report?.generatedAt.slice(0, 19).replace("T", " ") ?? "לא זמין"}</span>
       </p>
       <nav className="row" aria-label="תקופה ופירוט">
         {(["day", "week", "month"] as const).map((p) => (

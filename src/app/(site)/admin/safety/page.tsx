@@ -14,6 +14,10 @@ import { AdminShell } from "@/components/admin/AdminShell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "בטיחות ומאגר סיוע", robots: { index: false, follow: false } };
 
+function reviewDates(now = new Date()) {
+  return { today: now.toISOString().slice(0, 10), plus90: new Date(now.getTime() + 90 * 86_400_000).toISOString().slice(0, 10) };
+}
+
 export default async function SafetyPage() {
   const { identity, forbidden } = await requireAdminPage("review_resources");
   if (forbidden) return <AdminShell identity={identity} title="בטיחות ומאגר סיוע" forbidden>{null}</AdminShell>;
@@ -24,8 +28,7 @@ export default async function SafetyPage() {
   const p = prompt.rows[0];
   const promptStatus = p && p.sha256 === fp.sha256 ? p.status : "draft";
   const il = getPack("IL")!;
-  const today = new Date().toISOString().slice(0, 10);
-  const plus90 = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+  const { today, plus90 } = reviewDates();
   return (
     <AdminShell identity={identity} title="בטיחות ומאגר סיוע">
       <h2>גרסאות רכיבי הבטיחות</h2>

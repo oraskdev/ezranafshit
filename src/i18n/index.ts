@@ -18,6 +18,14 @@ export const LOCALE_META: Record<Locale, { dir: "rtl" | "ltr"; nativeName: strin
 
 const CATALOGS: Record<Locale, Partial<Record<MessageKey, string>>> = { he, en, ar, ru };
 
+/**
+ * Locales offered to the public. In production, machine-draft translations stay hidden
+ * until a native reviewer signs them off (their review status changes here).
+ */
+export function availableLocales(appEnv: string): Locale[] {
+  return LOCALES.filter((l) => appEnv !== "production" || LOCALE_META[l].review !== "machine_draft_pending_human_review");
+}
+
 export function isLocale(v: string | undefined | null): v is Locale {
   return !!v && (LOCALES as readonly string[]).includes(v);
 }

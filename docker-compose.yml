@@ -1,0 +1,39 @@
+# Local development stack. Values here are for local use only; they are not secrets.
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: hfy
+      POSTGRES_PASSWORD: hfy_local_dev
+      POSTGRES_DB: hfy_dev
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hfy -d hfy_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  cache:
+    # Persistence is OFF on purpose: session sealing keys must not outlive their TTL on disk.
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    profiles: ["app"]
+    depends_on:
+      db: { condition: service_healthy }
+      cache: { condition: service_healthy }
+    environment:
+      APP_ENV: development
+      APP_BASE_URL: http://localhost:3000
+      DATABASE_URL: postgres://hfy:hfy_local_dev@db:5432/hfy_dev
+      REDIS_URL: redis://cache:6379
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  pgdata:

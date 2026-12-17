@@ -1,0 +1,56 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_USER: hfy
+          POSTGRES_PASSWORD: hfy_local_dev
+          POSTGRES_DB: hfy_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hfy -d hfy_test" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      TEST_DATABASE_URL: postgres://hfy:hfy_local_dev@127.0.0.1:5432/hfy_test
+      E2E_DATABASE_URL: postgres://hfy:hfy_local_dev@127.0.0.1:5432/hfy_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create the end-to-end database
+        run: PGPASSWORD=hfy_local_dev psql -h 127.0.0.1 -U hfy -d hfy_test -c "CREATE DATABASE hfy_e2e"
+      - name: Install the browser for end-to-end tests
+        run: pnpm exec playwright install --with-deps chromium
+      # The single verification command: typecheck, lint, secret scan, task ledger, unit, integration,
+      # 300 safety scenarios, production build and browser tests. Offline, fake providers only: no live model calls.
+      - run: pnpm check
+      - name: Dependency audit (advisory)
+        run: pnpm audit --prod --audit-level high
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            reports/check-latest.json
+            test-results/e2e-results.json
+          retention-days: 14
+          if-no-files-found: ignore

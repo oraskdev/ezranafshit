@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { listCountries } from "@/countries";
-import { LOCALES, LOCALE_META, translate } from "@/i18n";
+import { getEnv } from "@/config/env";
+import { LOCALE_META, availableLocales, translate } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
 import { SettingsClient } from "@/components/SettingsClient";
 
@@ -14,7 +15,7 @@ export default async function SettingsPage() {
     <main id="main">
       <h1>{translate(prefs.locale, "settings.title")}</h1>
       <SettingsClient
-        locales={LOCALES.map((l) => ({ code: l, name: LOCALE_META[l].nativeName }))}
+        locales={availableLocales(getEnv().APP_ENV).map((l) => ({ code: l, name: LOCALE_META[l].nativeName }))}
         theme={prefs.theme}
         text={prefs.text}
         motion={prefs.motion}

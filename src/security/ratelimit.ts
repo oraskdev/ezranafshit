@@ -23,11 +23,17 @@ export const RATE_RULES = {
   generic: { name: "generic", limit: 120, windowSec: 60 },
 } satisfies Record<string, RateRule>;
 
+/**
+ * Client address for rate limiting only. Prefers the header set by the hosting edge
+ * (which a client cannot forge), then falls back to the forwarded chain.
+ */
+export function clientAddress(headers: Headers): string {
+  return headers.get("cf-connecting-ip") || headers.get("true-client-ip") || headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "local";
+}
+
 export function clientKey(headers: Headers): string {
-  const fwd = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = fwd || headers.get("x-real-ip") || "local";
   const day = new Date().toISOString().slice(0, 10);
-  return hmac(getEnv().SESSION_SECRET!, `rl:${day}:${ip}`).slice(0, 24);
+  return hmac(getEnv().SESSION_SECRET!, `rl:${day}:${clientAddress(headers)}`).slice(0, 24);
 }
 
 export async function rateLimit(rule: RateRule, subject: string): Promise<{ ok: boolean; remaining: number; retryAfterSec: number }> {

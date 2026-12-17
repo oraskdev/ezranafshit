@@ -5,7 +5,7 @@ import { fail, logEvent, ndjsonStream, readJson, requireGuest, sameOrigin } from
 import { recordMetric } from "@/reporting/metrics";
 import { RATE_RULES, rateLimit } from "@/security/ratelimit";
 import { ContextError, openContext, sealContext } from "@/session/context";
-import { acquireTurnLock, releaseTurnLock } from "@/session/service";
+import { acquireTurnLock, listeningSeconds, releaseTurnLock } from "@/session/service";
 import { saveGuestSession, sessionExpiry } from "@/session/store";
 
 export const dynamic = "force-dynamic";
@@ -34,18 +34,19 @@ export async function POST(req: Request) {
     throw e;
   }
   if (!(await acquireTurnLock(session.id))) return fail("turn_in_progress", 409);
-  const { budget, memoryFacts } = await turnInputs(session);
+  const { budget, memoryFacts, allowedPhones, generationDisabled } = await turnInputs(session);
 
   return ndjsonStream(async (send, signal) => {
     const epoch = session.epoch;
     try {
-      const gen = runTurn({ session, context, userText: body.data.text, channel: "text", signal, budget, memoryFacts });
+      const gen = runTurn({ session, context, userText: body.data.text, channel: "text", signal, budget, memoryFacts, allowedPhones, generationDisabled });
       for (;;) {
         const r = await gen.next();
         if (r.done) {
           session.turnCount += 1;
           session.recentTurnIds = [...session.recentTurnIds, body.data.turnId].slice(-20);
           session.seq += 1;
+          void recordMetric("session_seconds", listeningSeconds(session), { country: session.country, language: session.locale, channel: "text", simulated: session.simulated });
           await saveGuestSession(session);
           const exp = sessionExpiry(session);
           send({ type: "context", context: sealContext(session, r.value.context), seq: session.seq, epoch, idleExpiresAt: exp.idleExpiresAt, hardExpiresAt: exp.hardExpiresAt });

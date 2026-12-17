@@ -1,19 +1,23 @@
+import { getEnv } from "@/config/env";
 import { getDb, type Queryable } from "@/db";
+import { hmac } from "@/security/crypto";
 import { percentileFromHistogram, type MetricName } from "./metrics";
 
 /**
  * Aggregate reporting for the owner dashboard.
  *
  * Disclosure control:
- *  - Small cells: a non-zero count below K in any breakdown is suppressed.
- *  - No differencing: a report may combine at most ONE filter dimension with ONE breakdown
- *    dimension, and people-level counts in filtered or broken-down views are rounded to a
- *    multiple of ROUND, so repeating a query with different filters cannot isolate a person.
+ *  - Small cells: a non-zero count below K in any breakdown or filtered view is suppressed.
+ *  - No differencing: every value in a breakdown or filtered view carries a small deterministic
+ *    perturbation (the "cell key" method). The same cell always gets the same perturbation, so
+ *    repeating a query cannot average it away, and subtracting published parts from a published
+ *    total does not recover a suppressed cell. Unfiltered top-level totals stay exact.
+ *  - A report may combine at most ONE filter dimension with ONE breakdown dimension.
  *  - Requests, sessions and people are different things. Only events and sessions are counted;
  *    the system has no notion of unique people for guests and never estimates one.
  */
 export const K_THRESHOLD = 5;
-export const ROUND_BASE = 5;
+export const MAX_PERTURBATION = 2;
 
 export type Dimension = "country" | "language" | "channel";
 export type Period = "day" | "week" | "month";
@@ -58,10 +62,17 @@ export const COUNT_METRICS: MetricName[] = [
   "unpriced_usage",
 ];
 
-export function protect(raw: number, opts: { breakdown: boolean; filtered: boolean }): Cell {
+/** Deterministic perturbation in [-MAX, +MAX] for a cell, keyed with a server secret. */
+export function cellNoise(cellKey: string): number {
+  const h = hmac(getEnv().SESSION_SECRET!, `cell:${cellKey}`);
+  return (parseInt(h.slice(0, 8), 16) % (2 * MAX_PERTURBATION + 1)) - MAX_PERTURBATION;
+}
+
+export function protect(raw: number, opts: { breakdown: boolean; filtered: boolean; cellKey?: string }): Cell {
   if (raw === 0) return { value: 0, status: "zero" };
-  if ((opts.breakdown || opts.filtered) && raw < K_THRESHOLD) return { value: null, status: "suppressed" };
-  if (opts.breakdown || opts.filtered) return { value: Math.round(raw / ROUND_BASE) * ROUND_BASE, status: "ok" };
+  const restricted = opts.breakdown || opts.filtered;
+  if (restricted && raw < K_THRESHOLD) return { value: null, status: "suppressed" };
+  if (restricted && opts.cellKey) return { value: Math.max(K_THRESHOLD, raw + cellNoise(opts.cellKey)), status: "ok" };
   return { value: raw, status: "ok" };
 }
 
@@ -106,10 +117,11 @@ export async function counters(period: Period, filter: ReportFilter = {}, now = 
     const cur = await sumMetric(db, metric, from, to, false, filter);
     const prev = await sumMetric(db, metric, prevFrom, from, false, filter);
     const sim = await sumMetric(db, metric, from, to, true, filter);
-    const current = protect(cur, { breakdown: false, filtered });
-    const previous = protect(prev, { breakdown: false, filtered });
+    const key = (which: string) => `${metric}|${period}|${to.toISOString().slice(0, 10)}|${which}|${filter.dimension ?? ""}=${filter.value ?? ""}`;
+    const current = protect(cur, { breakdown: false, filtered, cellKey: key("cur") });
+    const previous = protect(prev, { breakdown: false, filtered, cellKey: key("prev") });
     const trendPct = current.value !== null && previous.value ? Math.round(((current.value - previous.value) / previous.value) * 1000) / 10 : null;
-    out.push({ metric, current, previous, trendPct, simulated: protect(sim, { breakdown: false, filtered }) });
+    out.push({ metric, current, previous, trendPct, simulated: protect(sim, { breakdown: false, filtered, cellKey: key("sim") }) });
   }
   return out;
 }
@@ -159,11 +171,12 @@ export async function detail(
   const prev = input.groupBy === "day" ? new Map<string, number>() : await run(prevFrom, from, false);
   const filtered = Boolean(filter.dimension && filter.value);
   const keys = new Set([...cur.keys(), ...sim.keys(), ...prev.keys()]);
+  const cellKey = (which: string, k: string) => `${input.metric}|${input.period}|${to.toISOString().slice(0, 10)}|${which}|${input.groupBy}=${k}|${filter.dimension ?? ""}=${filter.value ?? ""}`;
   let rows: DetailRow[] = [...keys].map((key) => ({
     key,
-    current: protect(cur.get(key) ?? 0, { breakdown: true, filtered }),
-    previous: input.groupBy === "day" ? { value: null, status: "unavailable" as const } : protect(prev.get(key) ?? 0, { breakdown: true, filtered }),
-    simulated: protect(sim.get(key) ?? 0, { breakdown: true, filtered }),
+    current: protect(cur.get(key) ?? 0, { breakdown: true, filtered, cellKey: cellKey("cur", key) }),
+    previous: input.groupBy === "day" ? { value: null, status: "unavailable" as const } : protect(prev.get(key) ?? 0, { breakdown: true, filtered, cellKey: cellKey("prev", key) }),
+    simulated: protect(sim.get(key) ?? 0, { breakdown: true, filtered, cellKey: cellKey("sim", key) }),
   }));
   const dir = input.dir === "asc" ? 1 : -1;
   if ((input.sort ?? (input.groupBy === "day" ? "key" : "value")) === "key") rows.sort((a, b) => a.key.localeCompare(b.key) * dir);
@@ -245,6 +258,6 @@ export function detailToCsv(report: DetailReport): string {
   for (const row of report.rows) {
     lines.push([row.key, row.current.value, row.current.status, row.previous.value, row.previous.status, row.simulated.value, row.simulated.status].map(csvCell).join(","));
   }
-  lines.push(`# metric=${report.metric} group_by=${report.groupBy} generated_at=${report.generatedAt} suppression=k<${K_THRESHOLD} rounding=${ROUND_BASE}`);
+  lines.push(`# metric=${report.metric} group_by=${report.groupBy} generated_at=${report.generatedAt} suppression=k<${K_THRESHOLD} perturbation=+-${MAX_PERTURBATION}`);
   return lines.join("\n") + "\n";
 }

@@ -6,7 +6,7 @@ import { getProviders } from "@/providers";
 import { recordLatency, recordMetric, recordUsage } from "@/reporting/metrics";
 import { RATE_RULES, rateLimit } from "@/security/ratelimit";
 import { ContextError, openContext, sealContext } from "@/session/context";
-import { acquireTurnLock, releaseTurnLock } from "@/session/service";
+import { acquireTurnLock, listeningSeconds, releaseTurnLock } from "@/session/service";
 import { authenticateGuest, saveGuestSession, sessionExpiry } from "@/session/store";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
   }
   if (!(await acquireTurnLock(session.id))) return fail("turn_in_progress", 409);
   const providers = getProviders();
-  const { budget, memoryFacts } = await turnInputs(session);
+  const { budget, memoryFacts, allowedPhones, generationDisabled } = await turnInputs(session);
   const dims = { country: session.country, language: session.locale, channel: "voice" as const, simulated: providers.llm.simulated };
   // Test and local-demo hook: only the fake transcriber reads this field.
   const hintField = form.get("fakeTranscript");
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
         }
       }
       emit({ type: "transcript", text: transcript });
-      const gen = runTurn({ session, context, userText: transcript, channel: "voice", signal, budget, memoryFacts });
+      const gen = runTurn({ session, context, userText: transcript, channel: "voice", signal, budget, memoryFacts, allowedPhones, generationDisabled });
       let audioIndex = 0;
       let firstAudioAt = 0;
       const speak = async (text: string) => {
@@ -117,6 +117,7 @@ export async function POST(req: Request) {
           // The epoch may have been bumped by an interruption; keep the newer value.
           const fresh = await authenticateGuest(bearer(req));
           if (fresh.ok) session.epoch = Math.max(session.epoch, fresh.session.epoch);
+          void recordMetric("session_seconds", listeningSeconds(session), { country: session.country, language: session.locale, channel: "voice", simulated: session.simulated });
           await saveGuestSession(session);
           const exp = sessionExpiry(session);
           emit({ type: "context", context: sealContext(session, r.value.context), idleExpiresAt: exp.idleExpiresAt, hardExpiresAt: exp.hardExpiresAt });

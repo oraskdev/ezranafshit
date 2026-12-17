@@ -86,6 +86,7 @@ export interface RealtimeProvider {
 }
 
 export class ProviderError extends Error {
+  readonly kind = "ProviderError";
   constructor(
     public readonly provider: string,
     public readonly code: "timeout" | "rate_limited" | "unavailable" | "refused" | "bad_response" | "auth" | "aborted",
@@ -94,6 +95,10 @@ export class ProviderError extends Error {
   ) {
     super(message ?? `${provider}: ${code}`);
   }
+}
+
+export function isProviderError(e: unknown): e is ProviderError {
+  return typeof e === "object" && e !== null && (e as { kind?: string }).kind === "ProviderError";
 }
 
 export function classifyHttp(provider: string, status: number): ProviderError {

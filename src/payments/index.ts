@@ -35,9 +35,20 @@ export interface PaymentProvider {
 }
 
 export class WebhookError extends Error {
+  readonly kind = "WebhookError";
   constructor(public readonly code: "missing_signature" | "bad_signature" | "stale_timestamp" | "bad_payload") {
     super(code);
   }
+}
+/**
+ * Type guards by tag instead of `instanceof`: singletons kept on globalThis can be created by
+ * one server bundle and used by another, where the class identity differs.
+ */
+export function isWebhookError(e: unknown): e is WebhookError {
+  return typeof e === "object" && e !== null && (e as { kind?: string }).kind === "WebhookError";
+}
+export function isSandboxProvider(p: PaymentProvider): p is SandboxProvider {
+  return p.id === "sandbox" && typeof (p as { buildEvent?: unknown }).buildEvent === "function";
 }
 
 export const WEBHOOK_TOLERANCE_SEC = 300;
@@ -247,7 +258,7 @@ export async function fundingSummary(currency: string, includeSandbox: boolean, 
   const db = q ?? (await getDb());
   const d = await db.query<{ pledged: number; received: number; refunded: number; n: number; live: number }>(
     `SELECT COALESCE(SUM(amount_minor) FILTER (WHERE status = 'pledged'),0) AS pledged,
-            COALESCE(SUM(amount_minor) FILTER (WHERE status IN ('received','refunded','canceled')),0) AS received,
+            COALESCE(SUM(amount_minor) FILTER (WHERE status IN ('received','refunded')),0) AS received,
             COALESCE(SUM(refunded_minor) FILTER (WHERE status = 'refunded'),0) AS refunded,
             count(*)::int AS n,
             (count(*) FILTER (WHERE sandbox = false))::int AS live
@@ -259,7 +270,11 @@ export async function fundingSummary(currency: string, includeSandbox: boolean, 
      FROM finance.sponsorships WHERE currency = $1`,
     [currency],
   );
-  const g = await db.query<{ awarded: number }>("SELECT COALESCE(SUM(amount_minor) FILTER (WHERE stage IN ('awarded','reporting','closed')),0) AS awarded FROM finance.grants WHERE currency = $1", [currency]);
+  // A grant is pledged once awarded and counted as received only when it reaches reporting or closing.
+  const g = await db.query<{ awarded: number; pledged: number }>(
+    "SELECT COALESCE(SUM(amount_minor) FILTER (WHERE stage IN ('reporting','closed')),0) AS awarded, COALESCE(SUM(amount_minor) FILTER (WHERE stage = 'awarded'),0) AS pledged FROM finance.grants WHERE currency = $1",
+    [currency],
+  );
   const a = await db.query<{ total: number }>("SELECT COALESCE(SUM(amount_minor),0) AS total FROM finance.allocations WHERE currency = $1", [currency]);
   const c = await db.query<{ total: number }>("SELECT COALESCE(SUM(consumed_minor),0) AS total FROM finance.consumption WHERE currency = $1", [currency]);
   const row = d.rows[0]!;
@@ -269,7 +284,7 @@ export async function fundingSummary(currency: string, includeSandbox: boolean, 
   const consumed = Number(c.rows[0]!.total);
   return {
     currency,
-    pledgedMinor: Number(row.pledged) + Number(s.rows[0]!.pledged),
+    pledgedMinor: Number(row.pledged) + Number(s.rows[0]!.pledged) + Number(g.rows[0]!.pledged),
     receivedMinor: received,
     refundedMinor: refunded,
     netReceivedMinor: net,

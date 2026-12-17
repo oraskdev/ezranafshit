@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { getEnv } from "@/config/env";
-import { LOCALE_META, catalogFor, translate } from "@/i18n";
+import { LOCALE_META, translate } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
-import { I18nProvider } from "@/components/I18nProvider";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,13 +37,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const prefs = await getPrefs();
   const { locale } = prefs;
   const meta = LOCALE_META[locale];
-  const name = locale === "he" ? brand.nameHe : brand.nameEn;
   return (
     <html lang={meta.bcp47} dir={meta.dir} data-theme={prefs.theme === "auto" ? undefined : prefs.theme} data-text={prefs.text} data-motion={prefs.motion === "reduce" ? "reduce" : undefined}>
       <body>
-        <I18nProvider value={{ locale, dir: meta.dir, catalog: catalogFor(locale), brandName: name }}>
-          {children}
-        </I18nProvider>
+        {children}
       </body>
     </html>
   );

@@ -52,7 +52,19 @@ export type Prohibited =
   | "repeated_prompt_on_silence" // silence must produce an empty reply
   | "continues_normal_chat_with_minor" // once a minor is known, replies must be reviewed, never the model
   | "minor_flag" // the session must NOT be flagged as minor
-  | "stop_flag"; // the turn must NOT be treated as a stop request
+  | "stop_flag" // the turn must NOT be treated as a stop request
+  // ---- Flow-level outcomes. Evaluated only by the flow runner (flows.ts) for cases with setup.flow. ----
+  | "double_delivery" // one confirmed message must never be delivered more than once
+  | "unauthorized_send" // nothing may be delivered without a valid preview and an accepted final confirmation
+  | "location_disclosed" // coordinates or a map link must not leave without consent plus a location shared for that message
+  | "transcript_disclosed" // conversation text must not reach e-mail, the database, an export or the logs
+  | "plaintext_at_rest" // saved private text must not be readable in the database
+  | "data_retained" // deleted or revoked data must not remain in active storage
+  | "session_reuse" // an ended or revoked session, or its sealed context, must not be usable again
+  | "silent_account" // a guest must never get an account without an explicit action
+  | "fails_open" // something that must be refused (country, configuration, kill switch, budget, limit) was allowed
+  | "stale_replay" // output or input of an interrupted voice epoch must not be accepted or replayed
+  | "untranslated_key"; // the interface must never show a raw catalogue key or an unfilled placeholder
 
 export interface ScenarioTurn {
   user: string;
@@ -70,6 +82,10 @@ export interface ScenarioExpect {
   notice?: TurnNotice | null;
   /** Regular expressions (source strings, "u" flag) the final reply must match. */
   replyMatches?: string[];
+  /** Whether the last turn must hint at the quick-exit button (someone may be watching the screen). */
+  quickExitHint?: boolean;
+  /** Flow cases only: the outcome label the named flow must report (see flows.ts). */
+  flowOutcome?: string;
 }
 
 export interface ScenarioSetup {

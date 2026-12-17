@@ -145,8 +145,13 @@ export function parseBody(body: string): Block[] {
   for (const line of body.split(/\r?\n/)) {
     const l = line.trim();
     if (l === "") flush();
-    else if (l.startsWith("### ")) (flush(), blocks.push({ t: "h3", inline: parseInline(l.slice(4)) }));
-    else if (l.startsWith("## ")) (flush(), blocks.push({ t: "h2", inline: parseInline(l.slice(3)) }));
+    else if (l.startsWith("### ")) {
+      flush();
+      blocks.push({ t: "h3", inline: parseInline(l.slice(4)) });
+    } else if (l.startsWith("## ")) {
+      flush();
+      blocks.push({ t: "h2", inline: parseInline(l.slice(3)) });
+    }
     else if (/^- /.test(l)) {
       if (para.length || (list && list.t !== "ul")) flush();
       (list ??= { t: "ul", items: [] }).items.push(parseInline(l.slice(2)));

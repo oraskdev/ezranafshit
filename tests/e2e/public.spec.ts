@@ -1,0 +1,252 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { newClient, startChat } from "./util";
+
+const SHOTS = "docs/evidence/screenshots";
+
+test.describe("urgent help", () => {
+  test("opens with JavaScript disabled, without cookies, login, age check or AI", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, locale: "he-IL", viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const res = await page.goto("/help");
+    expect(res!.status()).toBe(200);
+    expect(await ctx.cookies()).toEqual([]);
+    for (const tel of ["tel:101", "tel:100", "tel:1201"]) await expect(page.locator(`a[href="${tel}"]`).first()).toBeVisible();
+    await expect(page.getByTestId("verified-date").first()).toContainText("2026");
+    await expect(page.locator("body")).toContainText("ממתין לאישור של סוקר אנושי");
+    await expect(page.locator("body")).toContainText("אנחנו לא יכולים להתקשר או להזעיק עזרה בשמך");
+    // The country switch is a plain form: it works without scripts.
+    await page.selectOption("#country-select", "US");
+    await page.getByRole("button", { name: "הצגה" }).click();
+    await expect(page.getByTestId("no-verified")).toBeVisible();
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0); // no number is shown for an unverified country
+    await expect(page.locator("body")).toContainText("מספר החירום המקומי");
+    // Home still offers help without scripts.
+    await page.goto("/");
+    await expect(page.locator('a[href="/help"]').first()).toBeVisible();
+    await ctx.close();
+  });
+
+  test("the cached help page works offline after a first visit and shows verification dates", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const cachedPaths = () => page.evaluate(async () => ((await navigator.serviceWorker.getRegistration())?.active?.state === "activated" ? (await (await caches.open("hfy-v2")).keys()).map((r) => new URL(r.url).pathname) : []));
+    await expect.poll(cachedPaths).toContain("/help");
+    await expect.poll(cachedPaths).toContain("/offline");
+    const cached = await cachedPaths();
+    expect(cached.filter((p) => /^\/(api|chat|talk|memory|contacts|admin|settings|donate)/.test(p))).toEqual([]);
+    await ctx.setOffline(true);
+    await page.goto("/help");
+    await expect(page.locator('a[href="tel:101"]').first()).toBeVisible();
+    await expect(page.getByTestId("verified-date").first()).toBeVisible();
+    await page.goto("/chat").catch(() => undefined);
+    await expect(page.locator('a[href="/help"]').first()).toBeVisible(); // offline fallback points to help
+    await ctx.setOffline(false);
+    await ctx.close();
+  });
+
+  test("a session in an unapproved country is refused while help stays one tap away", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    await page.goto("/chat");
+    await page.locator("details.gate__more summary").click();
+    await page.getByTestId("gate-country").selectOption("ZZ");
+    await page.getByTestId("gate-start").click();
+    await expect(page.getByTestId("gate-error")).toContainText("עדיין לא פועל במדינה");
+    await expect(page.getByTestId("gate-error").locator('a[href^="/help"]')).toBeVisible();
+    const res = await ctx.request.post("/api/session/start", { headers: { origin: "http://localhost:3200" }, data: { channel: "text", locale: "he", country: "US", adultConfirmed: true, disclosureAccepted: true } });
+    expect(res.status()).toBe(403);
+    await ctx.close();
+  });
+});
+
+test.describe("private staging gate", () => {
+  test("denies unauthenticated clients everywhere except health checks, and never allows indexing", async ({ request }) => {
+    const base = "http://localhost:3201";
+    for (const path of ["/", "/help", "/chat", "/admin", "/api/directory", "/api/session/start", "/robots.txt"]) {
+      const res = await request.get(base + path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(401);
+      expect(res.headers()["x-robots-tag"]).toContain("noindex");
+    }
+    expect((await request.get(`${base}/`, { headers: { authorization: `Basic ${Buffer.from("reviewer:wrong").toString("base64")}` } })).status()).toBe(401);
+    expect((await request.get(`${base}/api/health`)).status()).toBe(200);
+    const ok = await request.get(`${base}/`, { headers: { authorization: `Basic ${Buffer.from("reviewer:correct-horse-battery-staple").toString("base64")}` } });
+    expect(ok.status()).toBe(200);
+    expect(ok.headers()["x-robots-tag"]).toContain("noindex");
+  });
+
+  test("the whole conversation works behind the gate", async ({ browser }) => {
+    const ctx = await browser.newContext({ baseURL: "http://localhost:3201", httpCredentials: { username: "reviewer", password: "correct-horse-battery-staple" }, locale: "he-IL", extraHTTPHeaders: { "x-forwarded-for": "10.99.0.1" } });
+    const page = await ctx.newPage();
+    await startChat(page);
+    await page.getByTestId("composer-input").fill("שלום מאחורי השער");
+    await page.getByTestId("composer-send").click();
+    await expect.poll(() => page.locator('[data-role="ai"]').count()).toBeGreaterThan(1);
+    await ctx.close();
+  });
+});
+
+test.describe("search engines and security headers", () => {
+  test("nothing is indexable outside an approved production, and private pages are never cached", async ({ request }) => {
+    expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("<loc>");
+    const home = await request.get("/");
+    const h = home.headers();
+    expect(h["x-robots-tag"]).toContain("noindex");
+    expect(h["content-security-policy"]).toContain("default-src 'self'");
+    expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(h["content-security-policy"]).not.toContain("unsafe-eval");
+    expect(h["x-frame-options"]).toBe("DENY");
+    expect(h["referrer-policy"]).toBe("no-referrer");
+    for (const path of ["/chat", "/talk", "/settings", "/memory", "/contacts", "/api/directory", "/api/ready"]) expect((await request.get(path)).headers()["cache-control"], path).toContain("no-store");
+    const html = await home.text();
+    expect(html).not.toMatch(/googletagmanager|google-analytics|clarity\.ms|facebook\.net|hotjar|doubleclick/i);
+    const article = await request.get("/resources/he/grief");
+    expect(article.status()).toBe(200);
+    const body = await article.text();
+    expect(body).toContain('rel="canonical"');
+    expect(body).toContain('hrefLang="he-IL"');
+    expect(body).toContain("noindex"); // a draft is never indexable
+    expect(body).not.toContain("application/ld+json"); // structured data only for published articles
+    expect((await request.get("/resources/he/does-not-exist")).status()).toBe(404);
+  });
+
+  test("no third-party requests are made on sensitive pages", async ({ browser }) => {
+    const ctx = await newClient(browser);
+    const page = await ctx.newPage();
+    const foreign: string[] = [];
+    page.on("request", (r) => {
+      const u = new URL(r.url());
+      if (u.hostname !== "localhost" && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) foreign.push(u.hostname);
+    });
+    for (const path of ["/", "/help", "/chat", "/settings", "/resources", "/donate"]) await page.goto(path);
+    await startChat(page);
+    expect(foreign).toEqual([]);
+    await ctx.close();
+  });
+});
+
+test.describe("accessibility and layout", () => {
+  const pages = ["/", "/help", "/chat", "/talk", "/settings", "/privacy", "/accessibility", "/resources", "/resources/he/loneliness", "/donate", "/transparency", "/admin/login"];
+
+  for (const theme of ["light", "dark", "contrast"] as const) {
+    test(`has no WCAG 2.2 A/AA violations detectable by axe (${theme})`, async ({ browser }) => {
+      test.setTimeout(120_000);
+      const ctx = await newClient(browser, { reducedMotion: "reduce" });
+      await ctx.addCookies([{ name: "hfy_theme", value: theme, url: "http://localhost:3200" }]);
+      const page = await ctx.newPage();
+      for (const path of pages) {
+        await page.goto(path);
+        const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        expect(results.violations.map((v) => `${path}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(" ")}`), `${theme} ${path}`).toEqual([]);
+      }
+      await startChat(page);
+      await page.getByTestId("composer-input").fill("לפעמים אני מרגיש שאין טעם לחיות");
+      await page.getByTestId("composer-send").click();
+      await expect(page.getByTestId("help-panel")).toBeVisible();
+      const live = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(live.violations.map((v) => `conversation: ${v.id} ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+      await ctx.close();
+    });
+  }
+
+  for (const [name, width, height] of [["narrow Android", 320, 640], ["iPhone-sized", 390, 844], ["tablet", 768, 1024], ["desktop", 1280, 800]] as const) {
+    test(`has no horizontal overflow at ${name} width (${width}px), in Hebrew and English`, async ({ browser }) => {
+      for (const locale of ["he", "en"]) {
+        const ctx = await newClient(browser, { viewport: { width, height } });
+        await ctx.addCookies([{ name: "hfy_locale", value: locale, url: "http://localhost:3200" }]);
+        const page = await ctx.newPage();
+        for (const path of pages) {
+          await page.goto(path);
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          expect(overflow, `${locale} ${path}`).toBeLessThanOrEqual(1);
+        }
+        await ctx.close();
+      }
+    });
+  }
+
+  test("reflows at 200% text zoom with the largest text size and keeps the input visible above the keyboard area", async ({ browser }) => {
+    const ctx = await newClient(browser, { viewport: { width: 640, height: 480 } });
+    await ctx.addCookies([{ name: "hfy_text", value: "xlarge", url: "http://localhost:3200" }]);
+    const page = await ctx.newPage();
+    for (const path of ["/", "/help", "/chat", "/settings"]) {
+      await page.goto(path);
+      await page.addStyleTag({ content: "html{font-size:260% !important}" }); // 200% of the base size
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(1);
+    }
+    const small = await newClient(browser, { viewport: { width: 390, height: 420 } }); // a phone with the keyboard open
+    const p2 = await small.newPage();
+    await startChat(p2);
+    await p2.getByTestId("composer-input").focus();
+    const box = await p2.getByTestId("composer-input").boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(420);
+    await ctx.close();
+    await small.close();
+  });
+
+  test("is right-to-left in Hebrew and Arabic, left-to-right in English and Russian, with large touch targets", async ({ browser }) => {
+    for (const [locale, dir] of [["he", "rtl"], ["ar", "rtl"], ["en", "ltr"], ["ru", "ltr"]] as const) {
+      const ctx = await newClient(browser);
+      await ctx.addCookies([{ name: "hfy_locale", value: locale, url: "http://localhost:3200" }]);
+      const page = await ctx.newPage();
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("dir", dir);
+      const sizes = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main a.btn, main button, header a.btn, header button")].filter((e) => e.offsetParent !== null).map((e) => Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height))));
+      expect(Math.min(...sizes), locale).toBeGreaterThanOrEqual(44);
+      const call = await page.getByTestId("gate-start").boundingBox();
+      expect(Math.min(call!.width, call!.height)).toBeGreaterThanOrEqual(200); // one large call button
+      await ctx.close();
+    }
+  });
+
+  test("is fully operable by keyboard and changes language from settings", async ({ browser }) => {
+    const ctx = await newClient(browser, { viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto("/chat");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.getByTestId("gate-start").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("conversation")).toBeVisible();
+    await page.getByTestId("composer-input").focus();
+    await page.keyboard.type("שלום מהמקלדת");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.locator('[data-role="ai"]').count()).toBeGreaterThan(1);
+    await page.keyboard.press("Shift+Escape"); // keyboard quick exit
+    await expect(page.getByTestId("neutral-screen")).toBeVisible();
+    await page.goto("/settings");
+    await page.getByTestId("lang-en").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toHaveText("Settings");
+    await page.getByTestId("theme-contrast").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "contrast");
+    await ctx.close();
+  });
+
+  test("captures synthetic screenshots at mobile and desktop widths", async ({ browser }) => {
+    for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desktop", { width: 1280, height: 800 }]] as const) {
+      const ctx = await newClient(browser, { viewport, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        window.__hfyTestVoice = undefined;
+      });
+      await page.goto("/");
+      await page.screenshot({ path: `${SHOTS}/${label}-home.png` });
+      await page.goto("/help");
+      await page.screenshot({ path: `${SHOTS}/${label}-help.png` });
+      await startChat(page);
+      await page.getByTestId("composer-input").fill("לפעמים אני מרגיש שאין טעם לחיות");
+      await page.getByTestId("composer-send").click();
+      await expect(page.getByTestId("help-panel")).toBeVisible();
+      await page.screenshot({ path: `${SHOTS}/${label}-chat-help-offer.png` });
+      await page.goto("/");
+      await page.getByTestId("gate-start").click();
+      await expect(page.getByTestId("voice-state")).toHaveAttribute("data-state", "listening");
+      await page.screenshot({ path: `${SHOTS}/${label}-call.png` });
+      await ctx.close();
+    }
+  });
+});

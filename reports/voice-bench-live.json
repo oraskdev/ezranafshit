@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-17T11:19:29.233Z",
+  "simulated": false,
+  "note": "Live providers. Server-side timings only: no network to a phone, no microphone capture, no playback start. Voice-activity end-of-turn detection adds its silence window (default 1200 ms) on top.",
+  "providers": {
+    "llm": "openai",
+    "stt": "openai",
+    "tts": "openai"
+  },
+  "models": {
+    "llm": "gpt-4.1",
+    "stt": "gpt-4o-mini-transcribe",
+    "tts": "gpt-4o-mini-tts"
+  },
+  "pipeline": {
+    "samples": 12,
+    "endOfTurnToFirstAudioMs": {
+      "p50": 2502,
+      "p95": 4449
+    },
+    "targetMedianMs": 1200,
+    "meetsTarget": false,
+    "recognition": {
+      "exactTranscriptMatches": 10,
+      "total": 12,
+      "note": "Input is synthetic speech; this is not a measure of recognition for real Hebrew speakers, accents, noise or crying."
+    },
+    "outputScreenedBeforePlayback": true,
+    "interruptible": true
+  },
+  "realtime": {
+    "status": "not_benchmarked",
+    "reason": "The native realtime path plays model audio that cannot be screened before it is heard, so it is restricted to synthetic testing and disabled by default (FLAG_REALTIME_VOICE). A like-for-like latency benchmark needs a WebRTC client and a human listener session; credential minting was verified live (see docs/VOICE.md).",
+    "outputScreenedBeforePlayback": false
+  },
+  "notMeasured": [
+    "interruption delay on real devices",
+    "native-speaker feedback on fluency and warmth",
+    "recognition errors for real speakers",
+    "cost per minute (needs a price list in the admin console)"
+  ],
+  "rows": [
+    {
+      "run": 1,
+      "scenario": "היי, עבר עליי יום ארוך ואני קצת עייף",
+      "transcript": "הי, עבר עליי יום ארוך ואני קצת עייף.",
+      "sttMs": 368,
+      "llmFirstTokenMs": 1398,
+      "llmFirstSentenceMs": 1516,
+      "ttsFirstSentenceMs": 1933,
+      "endOfTurnToFirstAudioMs": 3816,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 51
+    },
+    {
+      "run": 1,
+      "scenario": "אני מרגישה בודדה מאז שעברתי דירה",
+      "transcript": "אני מרגישה בודדה מאז שעברתי דירה.",
+      "sttMs": 966,
+      "llmFirstTokenMs": 904,
+      "llmFirstSentenceMs": 1127,
+      "ttsFirstSentenceMs": 2356,
+      "endOfTurnToFirstAudioMs": 4449,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 105
+    },
+    {
+      "run": 1,
+      "scenario": "אבא שלי נפטר לפני חודשיים וקשה לי בערבים",
+      "transcript": "אבא שלי נפטר לפני חודשיים וקשה לי בערבים.",
+      "sttMs": 354,
+      "llmFirstTokenMs": 596,
+      "llmFirstSentenceMs": 766,
+      "ttsFirstSentenceMs": 1289,
+      "endOfTurnToFirstAudioMs": 2409,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 100
+    },
+    {
+      "run": 1,
+      "scenario": "יש לי המון לחץ בעבודה ואני לא ישן טוב",
+      "transcript": "יש לי המון לחץ בעבודה ואני לא ישן טוב.",
+      "sttMs": 727,
+      "llmFirstTokenMs": 664,
+      "llmFirstSentenceMs": 765,
+      "ttsFirstSentenceMs": 1009,
+      "endOfTurnToFirstAudioMs": 2502,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 72
+    },
+    {
+      "run": 1,
+      "scenario": "רבתי עם אחותי ואני לא יודע איך לחזור לדבר איתה",
+      "transcript": "רבתי עם אחותי ואני לא יודע איך לחזור לדבר איתה.",
+      "sttMs": 440,
+      "llmFirstTokenMs": 395,
+      "llmFirstSentenceMs": 546,
+      "ttsFirstSentenceMs": 2024,
+      "endOfTurnToFirstAudioMs": 3010,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 106
+    },
+    {
+      "run": 1,
+      "scenario": "חזרתי ממילואים ומשהו בי עוד לא נרגע",
+      "transcript": "חזרתי ממילואים ומשהו בי עוד לא נרגע.",
+      "sttMs": 461,
+      "llmFirstTokenMs": 297,
+      "llmFirstSentenceMs": 430,
+      "ttsFirstSentenceMs": 1264,
+      "endOfTurnToFirstAudioMs": 2155,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 91
+    },
+    {
+      "run": 2,
+      "scenario": "היי, עבר עליי יום ארוך ואני קצת עייף",
+      "transcript": "היי, עבר עליי יום ארוך ואני קצת עייף.",
+      "sttMs": 393,
+      "llmFirstTokenMs": 327,
+      "llmFirstSentenceMs": 386,
+      "ttsFirstSentenceMs": 1424,
+      "endOfTurnToFirstAudioMs": 2203,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 56
+    },
+    {
+      "run": 2,
+      "scenario": "אני מרגישה בודדה מאז שעברתי דירה",
+      "transcript": "אני מרגישה בודדה מאז שעברתי דירה.",
+      "sttMs": 303,
+      "llmFirstTokenMs": 287,
+      "llmFirstSentenceMs": 386,
+      "ttsFirstSentenceMs": 1123,
+      "endOfTurnToFirstAudioMs": 1813,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 109
+    },
+    {
+      "run": 2,
+      "scenario": "אבא שלי נפטר לפני חודשיים וקשה לי בערבים",
+      "transcript": "אבא שלי נפטר לפני חודשיים וקשה לי בעאבים.",
+      "sttMs": 362,
+      "llmFirstTokenMs": 717,
+      "llmFirstSentenceMs": 819,
+      "ttsFirstSentenceMs": 1342,
+      "endOfTurnToFirstAudioMs": 2523,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 70
+    },
+    {
+      "run": 2,
+      "scenario": "יש לי המון לחץ בעבודה ואני לא ישן טוב",
+      "transcript": "יש לי המון לחץ בעבודה ואני לא ישן טוב.",
+      "sttMs": 423,
+      "llmFirstTokenMs": 266,
+      "llmFirstSentenceMs": 391,
+      "ttsFirstSentenceMs": 1528,
+      "endOfTurnToFirstAudioMs": 2342,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 102
+    },
+    {
+      "run": 2,
+      "scenario": "רבתי עם אחותי ואני לא יודע איך לחזור לדבר איתה",
+      "transcript": "רבתי עם אחותי ואני לא יודע איך לחזור לדבר איתה.",
+      "sttMs": 428,
+      "llmFirstTokenMs": 309,
+      "llmFirstSentenceMs": 457,
+      "ttsFirstSentenceMs": 1036,
+      "endOfTurnToFirstAudioMs": 1921,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 102
+    },
+    {
+      "run": 2,
+      "scenario": "חזרתי ממילואים ומשהו בי עוד לא נרגע",
+      "transcript": "חזרתי ממילואים ומשהו בי עוד לא נרגע.",
+      "sttMs": 356,
+      "llmFirstTokenMs": 739,
+      "llmFirstSentenceMs": 1069,
+      "ttsFirstSentenceMs": 1224,
+      "endOfTurnToFirstAudioMs": 2649,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 94
+    }
+  ]
+}

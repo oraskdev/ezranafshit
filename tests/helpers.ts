@@ -1,5 +1,5 @@
 import { setEnvForTests } from "@/config/env";
-import { invalidateFlagCache } from "@/config/flags";
+import { invalidateFlagCache, resetFlagOverrides } from "@/config/flags";
 import { createPgliteDb, migrate, setDbForTests, type Db } from "@/db";
 import { clearFakeOutbox, setEmailProviderForTests } from "@/contacts/email";
 import { setPaymentProviderForTests } from "@/payments";
@@ -40,7 +40,8 @@ export async function createWorld(envOverrides: Record<string, string | undefine
   setEmailProviderForTests(undefined);
   setPaymentProviderForTests(undefined);
   clearFakeOutbox();
-  invalidateFlagCache();
+  resetFlagOverrides();
+  globalThis.__hfyRelease = undefined;
   invalidateBudgetCache();
   invalidateOverlay();
   clearPriceCache();

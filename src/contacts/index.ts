@@ -80,7 +80,6 @@ export async function enrollContact(accountId: string, input: { label: string; e
   if ((count.rows[0]?.n ?? 0) >= MAX_CONTACTS) throw new ContactError("limit_reached");
   const existing = await db.query("SELECT 1 FROM contacts WHERE account_id = $1 AND address_hash = $2 AND status <> 'revoked'", [accountId, addressHash(email)]);
   if (existing.rows.length > 0) throw new ContactError("duplicate_contact");
-  await db.query("DELETE FROM contacts WHERE account_id = $1 AND address_hash = $2 AND status = 'revoked'", [accountId, addressHash(email)]);
   const token = randomToken(24);
   const r = await db.query<{ id: string; created_at: string }>(
     `INSERT INTO contacts (account_id, label_enc, channel, address_enc, address_hash, verify_token_hash, verify_expires_at)
@@ -129,7 +128,7 @@ export async function listContacts(accountId: string, q?: Queryable): Promise<Co
 export async function revokeContact(accountId: string, contactId: string, q?: Queryable): Promise<void> {
   const db = q ?? (await getDb());
   const r = await db.query(
-    "UPDATE contacts SET status = 'revoked', revoked_at = now(), verify_token_hash = NULL, address_enc = $3 WHERE id = $1 AND account_id = $2 AND status <> 'revoked'",
+    "UPDATE contacts SET status = 'revoked', revoked_at = now(), verify_token_hash = NULL, address_enc = $3, address_hash = 'revoked:' || id::text WHERE id = $1 AND account_id = $2 AND status <> 'revoked'",
     [contactId, accountId, encryptField("", addrAad(accountId))],
   );
   if (r.rowCount === 0) throw new ContactError("not_found");

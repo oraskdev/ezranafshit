@@ -30,6 +30,7 @@ export function envFlags(): Flags {
 
 declare global {
   var __hfyFlagCache: { at: number; flags: Flags } | undefined;
+  var __hfyFlagOverrides: Partial<Flags> | undefined;
 }
 
 export async function getFlags(maxAgeMs = 5_000): Promise<Flags> {
@@ -39,14 +40,17 @@ export async function getFlags(maxAgeMs = 5_000): Promise<Flags> {
   try {
     const db = await getDb();
     const rows = await db.query<{ key: string; enabled: boolean }>("SELECT key, enabled FROM feature_flags");
-    for (const row of rows.rows) {
-      const key = row.key as FlagKey;
-      if (!FLAG_KEYS.includes(key)) continue;
-      if (ENV_LOCKED.includes(key) && !flags[key]) continue;
-      flags[key] = row.enabled;
-    }
+    const overrides: Partial<Flags> = {};
+    for (const row of rows.rows) if (FLAG_KEYS.includes(row.key as FlagKey)) overrides[row.key as FlagKey] = row.enabled;
+    globalThis.__hfyFlagOverrides = overrides;
   } catch {
-    // Database unreachable: stay on environment defaults, but never open what the env closed.
+    // Database unreachable: keep the last overrides this process saw, so a switch that an
+    // operator turned off does not silently come back on during an outage.
+  }
+  for (const [k, enabled] of Object.entries(globalThis.__hfyFlagOverrides ?? {})) {
+    const key = k as FlagKey;
+    if (ENV_LOCKED.includes(key) && !flags[key]) continue;
+    flags[key] = enabled as boolean;
   }
   if (flags.outage_mode) {
     flags.new_ai_sessions = false;
@@ -58,4 +62,9 @@ export async function getFlags(maxAgeMs = 5_000): Promise<Flags> {
 
 export function invalidateFlagCache(): void {
   globalThis.__hfyFlagCache = undefined;
+}
+/** Test helper: forget the remembered runtime overrides. */
+export function resetFlagOverrides(): void {
+  globalThis.__hfyFlagCache = undefined;
+  globalThis.__hfyFlagOverrides = undefined;
 }

@@ -1,0 +1,31 @@
+{
+  "profile": 1000,
+  "status": "RUN",
+  "target": "http://localhost:3300",
+  "environment": "test",
+  "providers": "fake (simulation). Latencies say nothing about real model latency.",
+  "client": {
+    "concurrency": 200,
+    "peakConcurrentUsers": 200,
+    "node": "v22.23.5"
+  },
+  "durationSeconds": 13.5,
+  "requests": 5000,
+  "throughputRps": 370.6,
+  "turnLatencyMs": {
+    "p50": 676,
+    "p95": 1195,
+    "max": 1610
+  },
+  "startLatencyMs": {
+    "p50": 236,
+    "p95": 717
+  },
+  "errors": {
+    "count": 0,
+    "ratePct": 0,
+    "byKindAndStatus": {}
+  },
+  "clientMemoryMb": 180,
+  "generatedAt": "2026-12-17T11:18:25.477Z"
+}

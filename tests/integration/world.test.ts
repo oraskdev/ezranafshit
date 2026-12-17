@@ -58,7 +58,7 @@ describe("guest text conversation over the real route handlers", () => {
 
   it("never writes conversation text or credentials to logs or to the database", async () => {
     const canary = "CANARY-7f3a91-סודי-מאוד";
-    const { logs } = await captureLogs(async () => {
+    const { logs, result: credential } = await captureLogs(async () => {
       const s = await start();
       const r = await turn(s.body.credential, s.body.context, `שלום ${canary} זה משהו פרטי`, "turn-canary-01");
       await readNdjsonResponse(r);
@@ -68,6 +68,12 @@ describe("guest text conversation over the real route handlers", () => {
       return s.body.credential;
     });
     expect(logs).not.toContain(canary);
+    expect(credential.length).toBeGreaterThan(30);
+    expect(logs).not.toContain(credential);
+    expect(logs).not.toContain(credential.split(".")[1]!);
+    // The stored session entry holds a keyed hash of the secret, never the secret itself.
+    const stored = await world.kv.get(`hfy:gs:${credential.split(".")[0]}`);
+    expect(stored ?? "").not.toContain(credential.split(".")[1]!);
     expect(logs).not.toContain("סודי");
     const dump = await dumpAllText(world.db);
     expect(dump).not.toContain(canary);

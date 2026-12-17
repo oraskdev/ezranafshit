@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n";
+import { getEnv } from "@/config/env";
+import { DEFAULT_LOCALE, availableLocales, isLocale, type Locale } from "@/i18n";
 
 /** Non-sensitive display preferences kept in plain cookies (language, theme, text size, country). */
 export interface Prefs {
@@ -18,7 +19,7 @@ export async function getPrefs(): Promise<Prefs> {
   const motion = c.get("hfy_motion")?.value;
   const country = c.get("hfy_country")?.value;
   return {
-    locale: isLocale(locale) ? locale : DEFAULT_LOCALE,
+    locale: isLocale(locale) && availableLocales(getEnv().APP_ENV).includes(locale) ? locale : DEFAULT_LOCALE,
     theme: theme === "light" || theme === "dark" || theme === "contrast" ? theme : "auto",
     text: text === "large" || text === "xlarge" ? text : "normal",
     motion: motion === "reduce" ? "reduce" : "auto",

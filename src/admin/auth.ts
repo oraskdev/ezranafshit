@@ -96,7 +96,7 @@ export async function adminLogin(email: string, password: string, q?: Queryable)
   if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) return { ok: false, reason: "locked" };
   if (!(await verifyPassword(password, user.password_hash))) {
     const failed = user.failed_attempts + 1;
-    await db.query("UPDATE admin_users SET failed_attempts = $1, locked_until = CASE WHEN $1 >= $2 THEN now() + ($3 || ' minutes')::interval ELSE locked_until END WHERE id = $4", [failed, MAX_FAILED, String(LOCK_MINUTES), user.id]);
+    await db.query("UPDATE admin_users SET failed_attempts = $1::int, locked_until = CASE WHEN $1::int >= $2::int THEN now() + ($3::text || ' minutes')::interval ELSE locked_until END WHERE id = $4", [failed, MAX_FAILED, String(LOCK_MINUTES), user.id]);
     await audit({ actor: norm, actorRole: user.role, action: "admin.login_failed", detail: { failed } }, db);
     return { ok: false, reason: failed >= MAX_FAILED ? "locked" : "invalid_credentials" };
   }
@@ -121,7 +121,7 @@ export async function adminVerifyTotp(token: string, code: string, q?: Queryable
   if (!session) return false;
   const t = await totpSecretFor(db, session.admin_id);
   if (!t || !verifyTotp(t.secret, code)) {
-    await db.query("UPDATE admin_users SET failed_attempts = failed_attempts + 1, locked_until = CASE WHEN failed_attempts + 1 >= $1 THEN now() + ($2 || ' minutes')::interval ELSE locked_until END WHERE id = $3", [MAX_FAILED, String(LOCK_MINUTES), session.admin_id]);
+    await db.query("UPDATE admin_users SET failed_attempts = failed_attempts + 1, locked_until = CASE WHEN failed_attempts + 1 >= $1::int THEN now() + ($2::text || ' minutes')::interval ELSE locked_until END WHERE id = $3", [MAX_FAILED, String(LOCK_MINUTES), session.admin_id]);
     return false;
   }
   await db.query("UPDATE admin_sessions SET mfa_passed = true, reauth_at = now() WHERE id = $1", [session.id]);

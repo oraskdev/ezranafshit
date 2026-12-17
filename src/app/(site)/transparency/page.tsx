@@ -30,8 +30,10 @@ export default async function TransparencyPage() {
     if (seconds) minutes = String(Math.round((seconds.current.value ?? 0) / 60));
     funding = await fundingSummary("ILS", false);
     const spend = await spendReport();
-    funded = fundedMinutes(0, spend.costPerMinuteMicroUsd);
-    funded = spend.costPerMinuteMicroUsd ? funded : null;
+    // Funded minutes need a measured cost per minute and funds held in the same currency as the cost (USD).
+    // Funds in other currencies are not converted: no exchange rate is assumed.
+    const usd = await fundingSummary("USD", false);
+    funded = usd.availableMinor > 0 ? fundedMinutes(usd.availableMinor * 10_000, spend.costPerMinuteMicroUsd) : null;
   } catch {
     funding = null;
   }
@@ -71,6 +73,9 @@ export default async function TransparencyPage() {
         </div>
       </div>
       <p className="muted">{t("transparency.limits")}</p>
+      <p>
+        <a href="/donate">{t("nav.donate")}</a>
+      </p>
     </main>
   );
 }

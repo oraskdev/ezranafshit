@@ -34,6 +34,7 @@ export const ACTIONS = {
   "grant.add": { permission: "manage_finance", schema: z.object({ funder: z.string().min(2).max(120), program: z.string().max(120).default(""), stage: z.enum(["prospect", "drafting", "submitted", "awarded", "declined", "reporting", "closed"]), amountMinor: money, currency: z.enum(["ILS", "USD", "EUR"]), deadline: date.optional() }) },
   "sponsorship.add": { permission: "manage_finance", schema: z.object({ sponsorName: z.string().min(2).max(120), amountMinor: money, currency: z.enum(["ILS", "USD", "EUR"]), minutesPledged: z.number().int().min(0), status: z.enum(["prospect", "pledged", "received", "canceled"]) }) },
   "consumption.set": { permission: "manage_finance", schema: z.object({ month: date, currency: z.enum(["ILS", "USD", "EUR"]), consumedMinor: money, note: z.string().max(300).default("") }) },
+  "admin.disable": { permission: "manage_admins", schema: z.object({ email: z.string().email().max(200) }) },
   "release.decide": {
     permission: "approve_release",
     schema: z.object({ release: z.string().min(1).max(40), area: z.enum(["mental_health", "crisis_prevention", "social_work", "security", "legal", "privacy", "operations", "funding", "owner_launch"]), status: z.enum(["approved", "rejected"]), reviewer: z.string().min(3).max(120), evidenceUrl: z.string().url().max(500) }),
@@ -184,12 +185,23 @@ export async function runAction(name: ActionName, input: unknown, who: AdminIden
       await log(month, { currency: d.currency, consumed_minor: d.consumedMinor });
       return { ok: true };
     }
+    case "admin.disable": {
+      const d = parsed.data as z.infer<(typeof ACTIONS)["admin.disable"]["schema"]>;
+      const email = d.email.toLowerCase();
+      if (email === who.email) throw new ActionError("cannot_disable_self");
+      const r = await db.query<{ id: string }>("UPDATE admin_users SET status = 'disabled' WHERE email = $1 RETURNING id", [email]);
+      if (r.rows.length === 0) throw new ActionError("not_found", 404);
+      await db.query("UPDATE admin_sessions SET revoked_at = now() WHERE admin_id = $1 AND revoked_at IS NULL", [r.rows[0]!.id]);
+      await log(email, { disabled: true });
+      return { ok: true };
+    }
     case "release.decide": {
       const d = parsed.data as z.infer<(typeof ACTIONS)["release.decide"]["schema"]>;
       await db.query(
         "INSERT INTO release_approvals (release, area, status, reviewer, evidence_url, decided_at) VALUES ($1,$2,$3,$4,$5,now()) ON CONFLICT (release, area) DO UPDATE SET status = EXCLUDED.status, reviewer = EXCLUDED.reviewer, evidence_url = EXCLUDED.evidence_url, decided_at = now()",
         [d.release, d.area, d.status, d.reviewer, d.evidenceUrl],
       );
+      globalThis.__hfyRelease = undefined;
       await log(`${d.release}:${d.area}`, { status: d.status, recorded_by: who.email });
       return { ok: true };
     }

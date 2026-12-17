@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getFlags } from "@/config/flags";
 import { fail, json, readJson, sameOrigin } from "@/lib/http";
-import { SUPPORTED_CURRENCIES, SandboxProvider, applyEvent, getPaymentProvider } from "@/payments";
+import { SUPPORTED_CURRENCIES, applyEvent, getPaymentProvider, isSandboxProvider } from "@/payments";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("invalid_origin", 403);
   const flags = await getFlags();
   const provider = getPaymentProvider();
-  if (!flags.payments || !(provider instanceof SandboxProvider)) return fail("feature_disabled", 503);
+  if (!flags.payments || !isSandboxProvider(provider)) return fail("feature_disabled", 503);
   const body = await readJson(req, schema);
   if (!body.ok) return body.response;
   const type = { success: "payment.received", failure: "payment.failed", refund: "payment.refunded", cancel_subscription: "subscription.canceled" }[body.data.outcome] as "payment.received";

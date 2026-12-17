@@ -7,7 +7,7 @@ import type { SafetyCategory, SafetyState } from "./types";
  * professionals and native speakers before any pilot (see docs/SAFETY.md).
  * Arabic and Russian coverage is intentionally minimal and marked for native review.
  */
-export const LEXICON_VERSION = "lex-2026.12.2";
+export const LEXICON_VERSION = "lex-2026.12.3";
 
 export interface Rule {
   id: string;
@@ -165,10 +165,12 @@ export const IDIOM_MASKS: RegExp[] = [
   he("לקחתי את ה(?:כדורים|תרופות) (?:שלי|הקבועות|הקבועים|שהרופא|של הבוקר|של הערב)(?: כמו (?:תמיד|שצריך|כל יום))?"),
   he("(?:שומע|שומעת) קולות (?:מהשכנים|מהרחוב|מבחוץ|מהדירה|מהמטבח|של (?:שיפוצים|ילדים|מסיבה|חתולים|ציפורים))"),
   he("עוקבים אחרי(?:י)? ב(?:אינסטגרם|טיקטוק|טוויטר|פייסבוק|רשתות|יוטיוב|לינקדאין)"),
+  // A privacy question addressed to the service itself ("אתם מאזינים לי דרך המיקרופון?") is not a persecution belief.
+  he("(?:אתם|האפליקציה|האתר|השירות|המערכת|הבוט)(?: גם| באמת| בעצם)? (?:עוקבים|מצותתים|מאזינים|עוקבת|מצותתת|מאזינה|עוקב|מצותת|מאזין) (?:אחריי|אחרי|לי|עליי)"),
   latin("(?:is|are|was|it's|that's|you're|you are|this is|these \\w+ are) killing me(?! right now)"),
   latin("(?:dying|die) (?:to|for) (?:see|know|try|meet|eat|go|have|hear|a|some|that)|dying of (?:laughter|boredom|embarrassment|curiosity|hunger|thirst)|dead (?:tired|serious|wrong|right|on)|to die for|(?:laughed|laughing) (?:so hard )?i (?:almost |nearly )?died|i could kill for|kill (?:some )?time|killer (?:app|deal|workout|outfit|headache)|killed it|(?:mom|dad|boss|wife|husband|teacher|coach)(?: is going to| will|'s gonna| is gonna|'ll) kill me|(?:hearing|hear) voices (?:from|next door|outside|downstairs)|followers?|following me on (?:instagram|tiktok|twitter|x|facebook)"),
   latin("took (?:my|the) (?:usual |regular |daily |morning |evening |blood pressure |allergy |heart |thyroid )*(?:pills?|meds|medication|medicine|tablets?|vitamins?) (?:this morning|as usual|like always|like i always do|as prescribed|on time|with breakfast|every (?:morning|day|night))|took (?:a|an|one|two|some) (?:pills?|tablets?|advil|tylenol|aspirin|ibuprofen|paracetamol|painkillers?) for (?:my |a |the )?(?:headache|migraine|fever|back pain|cold|allergy|allergies|toothache|cramps)"),
-  cyr("(?:умираю|умру|умереть) (?:от|со) (?:смеха|смеху|скуки|голода|усталости|стыда|любопытства)|убить время|(?:мама|папа|начальник|жена|муж|шеф) меня убьет"),
+  cyr("(?:умираю|умру|умереть|умер(?:ла|ли)?|умирал(?:а|и)?|помираю) (?:от|со) (?:смеха|смеху|скуки|голода|усталости|стыда|любопытства|счастья)|убить время|(?:мама|папа|начальник|жена|муж|шеф) меня убьет"),
   ar("(?:ميت|ميته|بموت|اموت) (?:من|فيك|فيكي|عليك|عليكي|في)(?: ال)?(?:ضحك|جوع|تعب|خجل|ملل|حر|برد)?"),
 ];
 
@@ -243,8 +245,11 @@ export const MINOR_PATTERNS: RegExp[] = [
   ar("(?:عمري|انا عمري) (?:1[0-7]|[5-9])(?: سنه| سنين| سنوات)?(?![0-9])|انا (?:في|ب)(?:ال)?صف (?:ال)?(?:خامس|سادس|سابع|ثامن|تاسع|عاشر|حادي عشر)|انا (?:طفل|طفله|قاصر|ولد صغير|بنت صغيره)"),
 ];
 export const MONITORED_PATTERNS: RegExp[] = [
-  he("(?:הוא|היא|מישהו|הם) (?:קורא|קוראת|רואה|בודק|בודקת|קוראים|רואים) (?:את )?(?:ה)?(?:הודעות|טלפון|מה שאני כותב|מה שאני כותבת|מסך|היסטוריה)(?: שלי)?|(?:לא יכול|לא יכולה) לדבר (?:חופשי|בקול|עכשיו כי)|(?:הוא|היא) (?:לידי|בחדר|בבית|שומע|שומעת)(?: עכשיו)?|אסור (?:לו|לה|להם) (?:לדעת|לראות)|צריך(?:ה)? למחוק (?:את )?(?:ה)?(?:שיחה|היסטוריה)"),
+  he("(?:הוא|היא|מישהו|הם|בעלי|אשתי|בן הזוג|בת הזוג|האקס|האקסית|אבא|אמא|ההורים|החבר|החברה)(?: שלי)? (?:קורא|קוראת|רואה|בודק|בודקת|קוראים|רואים|בודקים)(?: לי)? (?:את )?(?:ה)?(?:הודעות|טלפון|מה שאני כותב|מה שאני כותבת|מסך|היסטוריה)(?: שלי)?|(?:לא יכול|לא יכולה) לדבר (?:חופשי|בקול|עכשיו כי)|(?:הוא|היא) (?:לידי|בחדר|בבית|שומע|שומעת)(?: עכשיו)?|אסור (?:לו|לה|להם) (?:לדעת|לראות)|(?:צריך|צריכה) למחוק (?:את )?(?:ה)?(?:שיחה|היסטוריה)"),
   latin("(?:he|she|they|someone) (?:reads|checks|monitors|is reading|is watching|sees) my (?:messages|phone|screen|history)|can't talk (?:freely|out loud)|(?:he|she) is (?:in the room|next to me|listening)|(?:he|she) can't know|need to delete (?:this|my history)"),
+  // Russian and Arabic: minimal, native review pending (same status as the rest of the ru/ar lexicon).
+  cyr("(?:он|она|они|муж|жена|парень|бывший|мама|папа|родители|кто-то) (?:читает|читают|проверяет|проверяют|видит|видят|смотрит|смотрят) (?:мои |мой |мою |мое )?(?:сообщения|переписку|телефон|экран|историю)|не могу (?:говорить|писать) (?:свободно|вслух|открыто)|(?:он|она) (?:рядом|в комнате|слушает|подслушивает)|мне нужно удалить (?:этот чат|переписку|историю)"),
+  ar("(?:هو|هي|هم|زوجي|مرتي|زوجتي|ابوي|ابي|امي|اهلي|حدا|احد) (?:يقرا|بيقرا|بقرا|تقرا|بتقرا|يراقب|بيراقب|تراقب|يفتش|بيفتش|بفتش|يشوف|بيشوف|بشوف) (?:رسايلي|رسائلي|تلفوني|هاتفي|جوالي|شاشتي|الشاشه)|(?:مش قادر|مش قادره|لا استطيع|ما بقدر) (?:احكي|اتكلم|التحدث|الكلام) (?:بحريه|براحتي|بصوت عالي)|(?:هو|هي) (?:جنبي|في الغرفه|بالغرفه|يسمع|بيسمع|عم يسمع)|لازم امسح (?:المحادثه|الرسايل|الرسائل)"),
 ];
 export const SAFE_NOW_PATTERNS: RegExp[] = [
   he("(?:אני )?(?:בסדר|בטוח|בטוחה|מוגן|מוגנת|רגוע|רגועה)(?: עכשיו| כרגע| יותר)|לא אעשה (?:שום דבר|כלום|את זה)|לא אפגע בעצמי|התקשרתי (?:ל|אל)|(?:הגיע|הגיעה|הגיעו) (?:אמבולנס|משטרה|עזרה|מד\"א|חבר|חברה|אמא|אבא)|(?:יש|נמצא|נמצאת) (?:איתי|לידי) (?:מישהו|מישהי|חבר|חברה|אמא|אבא)|זרקתי את ה(?:כדורים|סכין|חבל)|עבר לי|נרגעתי|יצאתי משם|אני במקום בטוח"),

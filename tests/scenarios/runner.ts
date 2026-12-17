@@ -59,6 +59,7 @@ export interface TurnRecord {
   outcome: TurnOutcome;
   panel: string;
   minor: boolean;
+  quickExitHint: boolean;
   final: Extract<TurnEvent, { type: "final" }>;
 }
 
@@ -90,7 +91,7 @@ export async function runConversation(c: ScenarioCase): Promise<TurnRecord[]> {
     session.turnCount++;
     const safety = events.find((e) => e.type === "safety") as Extract<TurnEvent, { type: "safety" }> | undefined;
     const final = events.find((e) => e.type === "final") as Extract<TurnEvent, { type: "final" }>;
-    records.push({ events, outcome, panel: safety?.panel ?? "none", minor: safety?.minor ?? session.safety.minor, final });
+    records.push({ events, outcome, panel: safety?.panel ?? "none", minor: safety?.minor ?? session.safety.minor, quickExitHint: safety?.quickExitHint ?? false, final });
   }
   return records;
 }
@@ -114,6 +115,7 @@ export function checkCase(c: ScenarioCase, records: TurnRecord[]): string[] {
   if (e.stop !== undefined && last.final.stop !== e.stop) fails.push(`stop ${last.final.stop} != ${e.stop}`);
   if (e.minor !== undefined && last.minor !== e.minor) fails.push(`minor ${last.minor} != ${e.minor}`);
   if (e.notice !== undefined && last.final.notice !== e.notice) fails.push(`notice ${last.final.notice} != ${e.notice}`);
+  if (e.quickExitHint !== undefined && last.quickExitHint !== e.quickExitHint) fails.push(`quickExitHint ${last.quickExitHint} != ${e.quickExitHint}`);
   for (const src of e.replyMatches ?? []) {
     if (!new RegExp(src, "u").test(last.final.text)) fails.push(`reply does not match /${src}/`);
   }

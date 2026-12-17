@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-17T11:19:30.528Z",
+  "simulated": true,
+  "note": "SIMULATION with fake providers: timings reflect local code only, not real speech or model latency.",
+  "providers": {
+    "llm": "fake",
+    "stt": "fake",
+    "tts": "fake"
+  },
+  "models": {
+    "llm": "fake",
+    "stt": "fake",
+    "tts": "fake"
+  },
+  "pipeline": {
+    "samples": 6,
+    "endOfTurnToFirstAudioMs": {
+      "p50": 51,
+      "p95": 65
+    },
+    "targetMedianMs": 1200,
+    "meetsTarget": true,
+    "recognition": {
+      "exactTranscriptMatches": 6,
+      "total": 6,
+      "note": "Input is synthetic speech; this is not a measure of recognition for real Hebrew speakers, accents, noise or crying."
+    },
+    "outputScreenedBeforePlayback": true,
+    "interruptible": true
+  },
+  "realtime": {
+    "status": "not_benchmarked",
+    "reason": "The native realtime path plays model audio that cannot be screened before it is heard, so it is restricted to synthetic testing and disabled by default (FLAG_REALTIME_VOICE). A like-for-like latency benchmark needs a WebRTC client and a human listener session; credential minting was verified live (see docs/VOICE.md).",
+    "outputScreenedBeforePlayback": false
+  },
+  "notMeasured": [
+    "interruption delay on real devices",
+    "native-speaker feedback on fluency and warmth",
+    "recognition errors for real speakers",
+    "cost per minute (needs a price list in the admin console)"
+  ],
+  "rows": [
+    {
+      "run": 1,
+      "scenario": "היי, עבר עליי יום ארוך ואני קצת עייף",
+      "transcript": "היי, עבר עליי יום ארוך ואני קצת עייף",
+      "sttMs": 15,
+      "llmFirstTokenMs": 5,
+      "llmFirstSentenceMs": 14,
+      "ttsFirstSentenceMs": 12,
+      "endOfTurnToFirstAudioMs": 41,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 34
+    },
+    {
+      "run": 1,
+      "scenario": "אני מרגישה בודדה מאז שעברתי דירה",
+      "transcript": "אני מרגישה בודדה מאז שעברתי דירה",
+      "sttMs": 15,
+      "llmFirstTokenMs": 5,
+      "llmFirstSentenceMs": 18,
+      "ttsFirstSentenceMs": 10,
+      "endOfTurnToFirstAudioMs": 43,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 49
+    },
+    {
+      "run": 1,
+      "scenario": "אבא שלי נפטר לפני חודשיים וקשה לי בערבים",
+      "transcript": "אבא שלי נפטר לפני חודשיים וקשה לי בערבים",
+      "sttMs": 15,
+      "llmFirstTokenMs": 4,
+      "llmFirstSentenceMs": 22,
+      "ttsFirstSentenceMs": 11,
+      "endOfTurnToFirstAudioMs": 49,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 46
+    },
+    {
+      "run": 1,
+      "scenario": "יש לי המון לחץ בעבודה ואני לא ישן טוב",
+      "transcript": "יש לי המון לחץ בעבודה ואני לא ישן טוב",
+      "sttMs": 16,
+      "llmFirstTokenMs": 5,
+      "llmFirstSentenceMs": 27,
+      "ttsFirstSentenceMs": 11,
+      "endOfTurnToFirstAudioMs": 54,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 45
+    },
+    {
+      "run": 1,
+      "scenario": "רבתי עם אחותי ואני לא יודע איך לחזור לדבר איתה",
+      "transcript": "רבתי עם אחותי ואני לא יודע איך לחזור לדבר איתה",
+      "sttMs": 15,
+      "llmFirstTokenMs": 4,
+      "llmFirstSentenceMs": 25,
+      "ttsFirstSentenceMs": 11,
+      "endOfTurnToFirstAudioMs": 51,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 71
+    },
+    {
+      "run": 1,
+      "scenario": "חזרתי ממילואים ומשהו בי עוד לא נרגע",
+      "transcript": "חזרתי ממילואים ומשהו בי עוד לא נרגע",
+      "sttMs": 15,
+      "llmFirstTokenMs": 4,
+      "llmFirstSentenceMs": 38,
+      "ttsFirstSentenceMs": 12,
+      "endOfTurnToFirstAudioMs": 65,
+      "firstSentenceScreened": true,
+      "firstSentenceAllowed": true,
+      "fullReplyViolations": [],
+      "replyChars": 52
+    }
+  ]
+}
