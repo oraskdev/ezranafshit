@@ -77,8 +77,21 @@ test.describe("private staging gate", () => {
   });
 
   test("the whole conversation works behind the gate", async ({ browser }) => {
-    const ctx = await browser.newContext({ baseURL: "http://localhost:3201", httpCredentials: { username: "reviewer", password: "correct-horse-battery-staple" }, locale: "he-IL", extraHTTPHeaders: { "x-forwarded-for": "10.99.0.1" } });
+    const ctx = await browser.newContext({ baseURL: "http://localhost:3201", locale: "he-IL", extraHTTPHeaders: { "x-forwarded-for": "10.99.0.1" } });
     const page = await ctx.newPage();
+    // A browser gets a sign-in page instead of the native pop-up, which is unreliable on phones.
+    const first = await page.goto("/help?x=1");
+    expect(first?.status()).toBe(401);
+    expect(first?.headers()["www-authenticate"]).toBeUndefined();
+    await page.locator('input[name="user"]').fill("Reviewer");
+    await page.locator('input[name="password"]').fill("wrong-password");
+    await page.locator('button[type="submit"]').click();
+    await expect(page.locator(".err")).toBeVisible();
+    await page.locator('input[name="user"]').fill("Reviewer");
+    await page.locator('input[name="password"]').fill("correct-horse-battery-staple");
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/help\?x=1$/);
+    await expect(page.locator("main#main, main").first()).toBeVisible();
     await startChat(page);
     await page.getByTestId("composer-input").fill("שלום מאחורי השער");
     await page.getByTestId("composer-send").click();

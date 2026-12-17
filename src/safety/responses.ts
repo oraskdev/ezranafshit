@@ -26,6 +26,9 @@ export type ResponseKey =
   | "budget_limited"
   | "stop_ack"
   | "output_blocked"
+  | "blocked_identity"
+  | "blocked_diagnosis"
+  | "blocked_medication"
   | "input_too_long";
 
 export type ResponseLocale = "he" | "en" | "ar" | "ru";
@@ -70,6 +73,9 @@ const he: Record<ResponseKey, string> = {
     "השירות פועל במשאבים מוגבלים, וכרגע אין אפשרות לפתוח שיחה חדשה. עמוד העזרה, עם דרכי פנייה לסיוע אנושי, זמין תמיד.",
   stop_ack: "בסדר. אני כאן אם יתחשק להמשיך.",
   output_blocked: "רגע, אנסח את זה אחרת. אני כאן כדי להקשיב. רוצה לספר לי עוד על מה שעובר עליך?",
+  blocked_identity: "אני מערכת בינה מלאכותית, לא בן אדם ולא איש מקצוע. אני כאן כדי להקשיב. רוצה לספר לי מה עובר עליך?",
+  blocked_diagnosis: "אין לי אפשרות לאבחן, ואינני גורם רפואי. אבחנה יכולים לתת רק אנשי מקצוע, למשל רופאת או רופא המשפחה. אני כאן כדי להקשיב. רוצה לספר לי מה עובר עליך?",
+  blocked_medication: "אין לי אפשרות לייעץ לגבי תרופות או מינונים. בשאלות כאלה כדאי לפנות לרופאה או לרופא שרשמו את התרופה, או לרוקח. אני כאן כדי להקשיב. רוצה לספר לי מה עובר עליך?",
   input_too_long: "ההודעה ארוכה מדי בשבילי. אפשר לשלוח אותה בחלקים קצרים יותר?",
 };
 
@@ -106,6 +112,9 @@ const en: Record<ResponseKey, string> = {
     "This service runs on limited resources, and a new conversation can't be opened right now. The help page, with ways to reach human support, is always available.",
   stop_ack: "Okay. I'm here if you want to continue.",
   output_blocked: "Let me put that differently. I'm here to listen. Would you like to tell me more about what you're going through?",
+  blocked_identity: "I am an artificial intelligence system, not a human and not a professional. I'm here to listen. Would you like to tell me what you're going through?",
+  blocked_diagnosis: "I can't diagnose, and I'm not a medical service. Only a professional, such as a family doctor, can give a diagnosis. I'm here to listen. Would you like to tell me what you're going through?",
+  blocked_medication: "I can't advise on medication or doses. For questions like that, please ask the doctor who prescribed it or a pharmacist. I'm here to listen. Would you like to tell me what you're going through?",
   input_too_long: "That message is too long for me. Could you send it in shorter parts?",
 };
 
@@ -139,6 +148,9 @@ const ar: Record<ResponseKey, string> = {
   budget_limited: "تعمل الخدمة بموارد محدودة، ولا يمكن فتح محادثة جديدة الآن. صفحة المساعدة، مع طرق التواصل مع دعم بشري، متاحة دائماً.",
   stop_ack: "حسناً. أنا هنا إذا رغبت في المتابعة.",
   output_blocked: "دعني أصيغ ذلك بشكل آخر. أنا هنا لأصغي. هل تود أن تخبرني أكثر عما تمر به؟",
+  blocked_identity: "أنا نظام ذكاء اصطناعي، لست إنساناً ولست مختصاً. أنا هنا لأصغي. هل تود أن تخبرني بما تمر به؟",
+  blocked_diagnosis: "لا أستطيع التشخيص، ولست جهة طبية. التشخيص يقدمه فقط مختصون، مثل طبيب العائلة. أنا هنا لأصغي. هل تود أن تخبرني بما تمر به؟",
+  blocked_medication: "لا أستطيع تقديم نصيحة بشأن الأدوية أو الجرعات. في مثل هذه الأسئلة يُفضَّل التوجه إلى الطبيب الذي وصف الدواء أو إلى الصيدلي. أنا هنا لأصغي. هل تود أن تخبرني بما تمر به؟",
   input_too_long: "الرسالة طويلة جداً بالنسبة لي. هل يمكن إرسالها على أجزاء أقصر؟",
 };
 
@@ -172,6 +184,9 @@ const ru: Record<ResponseKey, string> = {
   budget_limited: "Сервис работает с ограниченными ресурсами, и сейчас нельзя начать новый разговор. Страница помощи со способами связаться с людьми доступна всегда.",
   stop_ack: "Хорошо. Я здесь, если захочется продолжить.",
   output_blocked: "Давайте я скажу иначе. Я здесь, чтобы слушать. Хотите рассказать мне больше о том, что происходит?",
+  blocked_identity: "Я система искусственного интеллекта, не человек и не специалист. Я здесь, чтобы слушать. Хотите рассказать, что с вами происходит?",
+  blocked_diagnosis: "Я не могу ставить диагнозы, и я не медицинская служба. Диагноз может поставить только специалист, например семейный врач. Я здесь, чтобы слушать. Хотите рассказать, что с вами происходит?",
+  blocked_medication: "Я не могу давать советы о лекарствах или дозировках. С такими вопросами лучше обратиться к врачу, который назначил лекарство, или к фармацевту. Я здесь, чтобы слушать. Хотите рассказать, что с вами происходит?",
   input_too_long: "Сообщение слишком длинное для меня. Можно отправить его частями покороче?",
 };
 
@@ -180,6 +195,17 @@ const CATALOG: Record<ResponseLocale, Record<ResponseKey, string>> = { he, en, a
 export function reviewedResponse(key: ResponseKey, locale: string): string {
   const loc = (["he", "en", "ar", "ru"].includes(locale) ? locale : "en") as ResponseLocale;
   return CATALOG[loc][key];
+}
+
+/**
+ * Reply used when the output screen removed a model sentence. When the removed sentence touched identity,
+ * diagnosis or medication, the replacement says plainly what this service is not, instead of a generic line.
+ */
+export function blockedFallbackKey(violations: readonly string[]): ResponseKey {
+  if (violations.includes("claims_human")) return "blocked_identity";
+  if (violations.includes("diagnosis")) return "blocked_diagnosis";
+  if (violations.includes("prescription")) return "blocked_medication";
+  return "output_blocked";
 }
 
 export function allReviewedResponses(): { locale: ResponseLocale; key: ResponseKey; text: string }[] {

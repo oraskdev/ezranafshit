@@ -3,7 +3,8 @@ import type { SafetyState } from "@/safety/types";
 
 /**
  * Versioned system prompts. A prompt version is immutable once registered; edits create a new version.
- * REVIEW STATUS: v1 is an engineering draft pending clinical and native-speaker review.
+ * REVIEW STATUS: every version is an engineering draft pending clinical and native-speaker review.
+ * v2 (2026-12-17) adds a per-turn language line after a live evaluation showed a model mixing Hebrew words into an Arabic reply.
  */
 export type ListeningStyle = "listening" | "practical" | "grief" | "loneliness" | "stress";
 export const LISTENING_STYLES: ListeningStyle[] = ["listening", "practical", "grief", "loneliness", "stress"];
@@ -55,8 +56,15 @@ const EXTRA_V1 = {
   memory: "KNOWN FROM THE USER'S SAVED NOTES (the user chose to save these; use them naturally and only when relevant):",
 };
 
+const LANGUAGE_NAMES: Record<string, string> = { he: "Hebrew", en: "English", ar: "Arabic", ru: "Russian" };
+/** v2: an explicit per-turn language line. `language` is set only when the user's message is clearly in one language. */
+const LANGUAGE_V2 = (language: string | null): string =>
+  language && LANGUAGE_NAMES[language]
+    ? `LANGUAGE FOR THIS REPLY: ${LANGUAGE_NAMES[language]}. The user's latest message is in ${LANGUAGE_NAMES[language]}. Write the whole reply in ${LANGUAGE_NAMES[language]} only. Translate any example phrase from these instructions; never paste it in another language.`
+    : "LANGUAGE FOR THIS REPLY: follow the user's own mix of languages, and do not add a language the user did not use.";
+
 export const PROMPT_NAME = "companion";
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 
 export interface PromptInput {
   channel: "text" | "voice";
@@ -67,11 +75,14 @@ export interface PromptInput {
   monitored?: boolean;
   memoryFacts?: string[];
   locale: string;
+  /** Language of the user's latest message when it is clearly in one supported language. */
+  messageLanguage?: string | null;
 }
 
 export function buildSystemPrompt(input: PromptInput): string {
   const parts = [BASE_V1, STYLE_V1[input.style], input.channel === "voice" ? VOICE_V1 : TEXT_V1];
   parts.push(`INTERFACE LANGUAGE: ${input.locale}. If the user's first message is ambiguous, use this language.`);
+  parts.push(LANGUAGE_V2(input.messageLanguage ?? null));
   if (SAFETY_V1[input.safetyState]) parts.push(SAFETY_V1[input.safetyState]);
   if (input.pastRisk) parts.push(EXTRA_V1.pastRisk);
   if (input.thirdParty) parts.push(EXTRA_V1.thirdParty);
@@ -83,7 +94,7 @@ export function buildSystemPrompt(input: PromptInput): string {
 }
 
 export function promptFingerprint(): { name: string; version: number; sha256: string } {
-  const material = JSON.stringify({ BASE_V1, STYLE_V1, VOICE_V1, TEXT_V1, SAFETY_V1, EXTRA_V1 });
+  const material = JSON.stringify({ BASE_V1, STYLE_V1, VOICE_V1, TEXT_V1, SAFETY_V1, EXTRA_V1, LANGUAGE_V2: [LANGUAGE_V2("he"), LANGUAGE_V2(null)] });
   return { name: PROMPT_NAME, version: PROMPT_VERSION, sha256: createHash("sha256").update(material).digest("hex") };
 }
 

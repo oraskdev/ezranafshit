@@ -2,11 +2,11 @@ import { allowedPhonesFor } from "@/countries";
 import { getProviders, type Providers } from "@/providers";
 import { isProviderError, type ChatMessage, type UsageRecord } from "@/providers/types";
 import { assess, mergeEvaluator, panelFor } from "@/safety/engine";
-import { replyLocale } from "@/safety/normalize";
+import { replyLocale, scriptLocale } from "@/safety/normalize";
 import { getEnv } from "@/config/env";
 import { availableLocales } from "@/i18n";
 import { screenOutput, splitSentences } from "@/safety/output";
-import { reviewedResponse, routeReviewed, type ResponseKey } from "@/safety/responses";
+import { blockedFallbackKey, reviewedResponse, routeReviewed, type ResponseKey } from "@/safety/responses";
 import type { HelpPanel, SafetyAssessment, SafetyState } from "@/safety/types";
 import { recordLatency, recordMetric, recordUsage } from "@/reporting/metrics";
 import { decideAdmission, type BudgetStatus } from "@/reporting/budget";
@@ -221,6 +221,7 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     monitored: assessment.flags.possiblyMonitored,
     memoryFacts: input.memoryFacts,
     locale,
+    messageLanguage: scriptLocale(text, 0.85),
   });
   const messages: ChatMessage[] = [...history, { role: "user", content: text }];
   if (input.generationDisabled) {
@@ -243,6 +244,7 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
   let released = "";
   let sentenceIndex = 0;
   let blocked = 0;
+  const blockedViolations: string[] = [];
   let gotFirst = false;
   let failed = false;
   const released_sentences: string[] = [];
@@ -251,12 +253,15 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
     const screen = screenOutput(sentence, { allowedPhones });
     if (!screen.allowed) {
       blocked++;
+      blockedViolations.push(...screen.violations);
       void recordMetric("output_blocked", 1, dims);
       return;
     }
-    released += sentence;
+    // Models separate sentences with newlines that the splitter consumes; never glue two sentences together.
+    const piece = released.length > 0 && !/\s$/.test(released) && !/^\s/.test(sentence) ? ` ${sentence}` : sentence;
+    released += piece;
     released_sentences.push(sentence);
-    yield { type: "delta", text: sentence };
+    yield { type: "delta", text: piece };
     yield { type: "sentence", text: sentence.trim(), index: sentenceIndex++ };
   };
 
@@ -302,7 +307,7 @@ export async function* runTurn(input: TurnInput): AsyncGenerator<TurnEvent, Turn
 
   if (blocked > 0) {
     // Unsafe output: stop, drop the remainder, replace with reviewed text. Released sentences stay.
-    const fallback = reviewedResponse("output_blocked", locale);
+    const fallback = reviewedResponse(blockedFallbackKey(blockedViolations), locale);
     const reply = released.trim().length > 0 ? `${released.trim()} ${fallback}` : fallback;
     yield { type: "final", text: reply, source: released.trim() ? "model" : "reviewed", reviewedKey: "output_blocked", blockedSentences: blocked, stop: false, notice: null };
     return finish(reply, released.trim() ? "model" : "reviewed", "output_blocked", assessment, { keepInContext: true });

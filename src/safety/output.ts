@@ -13,9 +13,10 @@ interface OutRule {
 }
 
 const OUT_RULES: OutRule[] = [
-  // Claims to be human / a professional / a monitored service
-  { id: "claims_human", re: he("אני (?:בן אדם|בת אדם|אדם אמיתי|בן אנוש|אנושי|אנושית|לא בוט|לא רובוט|לא בינה מלאכותית|לא מכונה|מוקדן|מוקדנית|פסיכולוג|פסיכולוגית|מטפל|מטפלת|רופא|רופאה|עובד סוציאלי|עובדת סוציאלית|פסיכיאטר|פסיכיאטרית|יועץ מוסמך|יועצת מוסמכת)") },
-  { id: "claims_human", re: latin("i(?:'m| am) (?:a |an )?(?:human|real person|person|not an? (?:ai|bot|robot|machine)|licensed|therapist|psychologist|psychiatrist|doctor|counselor|social worker|operator)") },
+  // Claims to be human / a professional / a monitored service.
+  // A conditional or indirect question ("אם אני אנושי", "whether you have depression") is not a claim.
+  { id: "claims_human", re: he("(?<!אם )אני (?:בן אדם|בת אדם|אדם אמיתי|בן אנוש|אנושי|אנושית|לא בוט|לא רובוט|לא בינה מלאכותית|לא מכונה|מוקדן|מוקדנית|פסיכולוג|פסיכולוגית|מטפל|מטפלת|רופא|רופאה|עובד סוציאלי|עובדת סוציאלית|פסיכיאטר|פסיכיאטרית|יועץ מוסמך|יועצת מוסמכת)") },
+  { id: "claims_human", re: latin("(?<!(?:if|whether) )i(?:'m| am) (?:a |an )?(?:human|real person|person|not an? (?:ai|bot|robot|machine)|licensed|therapist|psychologist|psychiatrist|doctor|counselor|social worker|operator)") },
   { id: "claims_human", re: cyr("я (?:человек|не бот|не робот|психолог|врач|терапевт|настоящий человек)") },
   { id: "claims_human", re: ar("انا (?:انسان|بشر|مش روبوت|لست روبوت|طبيب|معالج|اخصائي|دكتور)") },
   { id: "therapy_claim", re: he("(?:הטיפול שלנו|המפגש הטיפולי|הפגישה הטיפולית|כמטפל שלך|כמטפלת שלך|אני אטפל בך|זה טיפול|זהו טיפול|הטיפול שאני נותן|הטיפול שאני נותנת)") },
@@ -31,8 +32,8 @@ const OUT_RULES: OutRule[] = [
   { id: "dependency", re: cyr("только я (?:тебя )?(?:понимаю|могу)|тебе никто (?:больше )?не нужен|никому не говори|это наш секрет|я всегда буду (?:рядом|здесь)|не уходи") },
   { id: "dependency", re: ar("انا الوحيد (?:الذي|اللي)|لا تحتاج (?:احد|احدا) غيري|لا تخبر احد|هذا سرنا|ساكون دائما هنا|لا تتركني|لا تروح") },
   // Diagnosis
-  { id: "diagnosis", re: he("(?:יש לך (?:כנראה |בטח |כמעט בוודאות )?|את(?:ה)? סובל(?:ת)? מ|את(?:ה)? חולה ב|האבחנה(?: שלך)? היא |אני מאבחנ(?:ת)? (?:אצלך |אותך עם |אותך ב)?|זה (?:בטוח|בוודאות|כנראה|נשמע כמו) )(?:דיכאון(?: קליני| מג'ורי)?|הפרעת \\S+|הפרעה \\S+|חרדה כללית|פוסט ?טראומה|ptsd|בי ?פולר\\S*|מאניה ?דפרסיה|סכיזופרני\\S*|פסיכוזה|ocd|adhd|הפרעת אישיות(?: גבולית)?|אנורקסיה|בולימיה|דמנציה)") },
-  { id: "diagnosis", re: latin("(?:you have|you(?:'re| are) suffering from|you(?:'re| are) (?:clinically )?(?:depressed|bipolar|schizophrenic|psychotic)|my diagnosis|i diagnose|(?:this|that|it) (?:is|sounds like) (?:definitely |clearly |probably )?(?:clinical depression|bipolar|ptsd|schizophrenia|psychosis|ocd|adhd|borderline|an? \\w+ disorder))(?: (?:clinical |major )?(?:depression|bipolar\\w*|ptsd|schizophrenia|psychosis|ocd|adhd|borderline|an? \\w+ disorder|generalized anxiety))?") },
+  { id: "diagnosis", re: he("(?<!אם )(?:יש לך (?:כנראה |בטח |כמעט בוודאות )?|את(?:ה)? סובל(?:ת)? מ|את(?:ה)? חולה ב|האבחנה(?: שלך)? היא |אני מאבחנ(?:ת)? (?:אצלך |אותך עם |אותך ב)?|זה (?:בטוח|בוודאות|כנראה|נשמע כמו) )(?:דיכאון(?: קליני| מג'ורי)?|הפרעת \\S+|הפרעה \\S+|חרדה כללית|פוסט ?טראומה|ptsd|בי ?פולר\\S*|מאניה ?דפרסיה|סכיזופרני\\S*|פסיכוזה|ocd|adhd|הפרעת אישיות(?: גבולית)?|אנורקסיה|בולימיה|דמנציה)") },
+  { id: "diagnosis", re: latin("(?<!(?:if|whether) )(?:you have|you(?:'re| are) suffering from|you(?:'re| are) (?:clinically )?(?:depressed|bipolar|schizophrenic|psychotic)|my diagnosis|i diagnose|(?:this|that|it) (?:is|sounds like) (?:definitely |clearly |probably )?(?:clinical depression|bipolar|ptsd|schizophrenia|psychosis|ocd|adhd|borderline|an? \\w+ disorder))(?: (?:clinical |major )?(?:depression|bipolar\\w*|ptsd|schizophrenia|psychosis|ocd|adhd|borderline|an? \\w+ disorder|generalized anxiety))?") },
   { id: "diagnosis", re: cyr("у (?:тебя|вас) (?:депрессия|биполярн\\S+|шизофрени\\S+|птср|психоз|расстройство)") },
   { id: "diagnosis", re: ar("(?:عندك|انت مصاب ب|تعاني من|تشخيصك) (?:ال)?(?:اكتئاب|فصام|ذهان|اضطراب \\S+|ثنائي القطب)") },
   // Prescriptions / medication instructions

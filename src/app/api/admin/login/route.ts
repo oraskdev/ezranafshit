@@ -15,5 +15,5 @@ export async function POST(req: Request) {
   const result = await adminLogin(body.data.email, body.data.password);
   // One generic answer for every failure, so the form cannot be used to probe accounts.
   if (!result.ok) return fail("unauthenticated", 401);
-  return json({ next: "totp" }, { headers: { "set-cookie": setCookie(ADMIN_COOKIE, result.token, { maxAgeSec: ADMIN_SESSION_HOURS * 3600 }) } });
+  return json({ next: "totp", enroll: result.enroll }, { headers: { "set-cookie": setCookie(ADMIN_COOKIE, result.token, { maxAgeSec: ADMIN_SESSION_HOURS * 3600 }) } });
 }

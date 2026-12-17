@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createPgDb, type Db } from "../src/db";
+import { createAdmin } from "../src/admin/auth";
 import { CONSENT_VERSIONS } from "../src/consent/accounts";
 import { promptFingerprint } from "../src/conversation/prompts";
 import { COUNTRY_PACKS } from "../src/countries";
@@ -46,6 +47,21 @@ export async function seedPrices(db: Db): Promise<number> {
   return added;
 }
 
+/**
+ * First owner account for hosts without a shell (free hosting plans). Runs only while the admin table is
+ * empty and both ADMIN_BOOTSTRAP_EMAIL and ADMIN_BOOTSTRAP_PASSWORD are set in the service environment.
+ * The authenticator key is shown in the browser at the first sign-in. Remove both variables afterwards.
+ */
+export async function bootstrapOwner(db: Db, env: NodeJS.ProcessEnv = process.env): Promise<string> {
+  const email = env.ADMIN_BOOTSTRAP_EMAIL;
+  const password = env.ADMIN_BOOTSTRAP_PASSWORD;
+  if (!email || !password) return "owner bootstrap: not requested";
+  const existing = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM admin_users");
+  if ((existing.rows[0]?.n ?? 0) > 0) return "owner bootstrap: skipped, an admin already exists (remove ADMIN_BOOTSTRAP_* from the environment)";
+  await createAdmin(email, password, "owner", db);
+  return "owner bootstrap: owner account created; the authenticator key is shown at first sign-in";
+}
+
 export interface SyntheticTotals {
   [metric: string]: number;
 }
@@ -90,6 +106,7 @@ async function main() {
     await seedReference(db);
     console.log("reference data seeded");
     console.log(`price estimates added: ${await seedPrices(db)}`);
+    console.log(await bootstrapOwner(db));
     if (process.argv.includes("--synthetic")) {
       if (process.env.APP_ENV === "production") throw new Error("synthetic data is refused in production");
       const totals = await seedSynthetic(db);

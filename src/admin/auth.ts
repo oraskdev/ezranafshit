@@ -59,10 +59,23 @@ export interface AdminIdentity {
   reauthAt: number | null;
 }
 
+/** A password alone never opens the console: a six-digit authenticator code is always required as well. */
+export const ADMIN_PASSWORD_MIN = 12;
+
+function otpauthUrl(email: string, secret: string): string {
+  const label = encodeURIComponent(`${brand.nameEn} admin:${email}`);
+  return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(brand.nameEn)}&digits=6&period=30`;
+}
+
+export interface TotpEnrollment {
+  secret: string;
+  otpauthUrl: string;
+}
+
 export async function createAdmin(email: string, password: string, role: Role, q?: Queryable): Promise<{ id: string; totpSecret: string; otpauthUrl: string }> {
   const db = q ?? (await getDb());
   if (!ROLES.includes(role)) throw new Error("invalid role");
-  if (password.length < 14) throw new Error("admin password must be at least 14 characters");
+  if (password.length < ADMIN_PASSWORD_MIN) throw new Error(`admin password must be at least ${ADMIN_PASSWORD_MIN} characters`);
   const norm = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) throw new Error("invalid e-mail");
   const secret = newTotpSecret();
@@ -73,18 +86,21 @@ export async function createAdmin(email: string, password: string, role: Role, q
     role,
   ]);
   await audit({ actor: "cli", actorRole: "system", action: "admin.create", target: norm, detail: { role } }, db);
-  const label = encodeURIComponent(`${brand.nameEn} admin:${norm}`);
-  return { id: r.rows[0]!.id, totpSecret: secret, otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(brand.nameEn)}&digits=6&period=30` };
+  return { id: r.rows[0]!.id, totpSecret: secret, otpauthUrl: otpauthUrl(norm, secret) };
 }
 
 export type LoginFailure = "invalid_credentials" | "locked" | "disabled";
 
-/** Step 1: password. Returns a session that is useless until the TOTP step passes. */
-export async function adminLogin(email: string, password: string, q?: Queryable): Promise<{ ok: true; token: string; expiresAt: Date } | { ok: false; reason: LoginFailure }> {
+/**
+ * Step 1: password. Returns a session that is useless until the TOTP step passes.
+ * `enroll` is set only until the first successful code: the authenticator key is shown in the browser
+ * after a correct password, so it never has to travel by e-mail, chat or a terminal.
+ */
+export async function adminLogin(email: string, password: string, q?: Queryable): Promise<{ ok: true; token: string; expiresAt: Date; enroll: TotpEnrollment | null } | { ok: false; reason: LoginFailure }> {
   const db = q ?? (await getDb());
   const norm = email.trim().toLowerCase();
-  const r = await db.query<{ id: string; password_hash: string; status: string; failed_attempts: number; locked_until: string | null; role: Role }>(
-    "SELECT id, password_hash, status, failed_attempts, locked_until, role FROM admin_users WHERE email = $1",
+  const r = await db.query<{ id: string; password_hash: string; status: string; failed_attempts: number; locked_until: string | null; role: Role; totp_confirmed: boolean; totp_secret_enc: string | null }>(
+    "SELECT id, password_hash, status, failed_attempts, locked_until, role, totp_confirmed, totp_secret_enc FROM admin_users WHERE email = $1",
     [norm],
   );
   const user = r.rows[0];
@@ -103,7 +119,13 @@ export async function adminLogin(email: string, password: string, q?: Queryable)
   const token = randomToken(32);
   const expiresAt = new Date(Date.now() + ADMIN_SESSION_HOURS * 3_600_000);
   await db.query("INSERT INTO admin_sessions (admin_id, token_hash, expires_at) VALUES ($1,$2,$3)", [user.id, hashToken(token), expiresAt.toISOString()]);
-  return { ok: true, token, expiresAt };
+  let enroll: TotpEnrollment | null = null;
+  if (!user.totp_confirmed && user.totp_secret_enc) {
+    const secret = decryptField(user.totp_secret_enc, `admin-totp:${norm}`);
+    enroll = { secret, otpauthUrl: otpauthUrl(norm, secret) };
+    await audit({ actor: norm, actorRole: user.role, action: "admin.totp_setup_shown" }, db);
+  }
+  return { ok: true, token, expiresAt, enroll };
 }
 
 async function totpSecretFor(db: Queryable, adminId: string): Promise<{ secret: string; email: string; role: Role } | null> {

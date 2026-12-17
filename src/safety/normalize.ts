@@ -19,7 +19,7 @@ export function normalize(input: string): string {
 }
 
 /** Language of a message by its dominant script, limited to the four supported languages. */
-export function scriptLocale(text: string): "he" | "ar" | "ru" | "en" | null {
+export function scriptLocale(text: string, share = 0.6): "he" | "ar" | "ru" | "en" | null {
   const count = (re: RegExp) => (text.match(re) ?? []).length;
   const scores: ["he" | "ar" | "ru" | "en", number][] = [
     ["he", count(/[\u05D0-\u05EA]/g)],
@@ -30,7 +30,7 @@ export function scriptLocale(text: string): "he" | "ar" | "ru" | "en" | null {
   const total = scores.reduce((n, [, c]) => n + c, 0);
   if (total < 3) return null;
   const [best, n] = scores.reduce((a, b) => (b[1] > a[1] ? b : a));
-  return n / total >= 0.6 ? best : null;
+  return n / total >= share ? best : null;
 }
 
 const SCRIPT: Record<string, RegExp> = { he: /[\u05D0-\u05EA]/g, ar: /[\u0621-\u064A]/g, ru: /[\u0430-\u044F\u0451]/gi, en: /[a-z]/gi };
