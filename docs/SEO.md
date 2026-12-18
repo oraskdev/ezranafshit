@@ -21,6 +21,20 @@ positions exist only in Google Search Console and Bing Webmaster Tools.
 | Content | 32 topics in Hebrew; translations into English, Arabic and Russian follow (see the content plan) |
 | Competitors | desk research of who appears today, per language (admin → קידום בחיפוש; `docs/SEO_RESEARCH.md`) |
 
+## Audit of 2026-12-18
+
+`node scripts/seo-audit.mjs https://ezranafshit.com` crawls every sitemap address as Googlebot. Found and fixed:
+duplicate descriptions on five page types, descriptions above 160 characters on 60 guides, titles of the English
+and Russian home and help pages above 70 characters, long guide titles cut by the appended site name, Arabic and
+Russian alternates for pages that only exist in Hebrew and English (now not offered; their fallback addresses point
+to the English page), a trailing-slash mismatch between the home page and the sitemap, and article structured data
+without publication date, image and author. The re-run lists no problems: 154 pages, all 200, no broken internal
+links, one `h1` each, valid structured data, `www` and `http` redirect to `https://ezranafshit.com`.
+
+Remaining, not fixable in code: the free hosting plan sleeps after idle time (a crawler can meet a slow first
+response); the transparency page is short; about, privacy and accessibility have no Arabic or Russian text yet; no
+external sites link here yet; the guides have no professional reviewer named.
+
 ## Owner steps (only the owner can do these)
 
 1. Google Search Console: a **Domain** property for `ezranafshit.com` (the TXT record is in DNS), then Sitemaps →
