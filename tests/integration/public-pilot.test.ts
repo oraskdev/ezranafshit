@@ -83,7 +83,7 @@ describe("public pilot behaviour", () => {
     const map = await sitemap();
     const urls = map.map((e) => e.url);
     expect(urls).toContain("https://example.org"); // written as in the home page's own canonical link
-    expect(urls).toContain("https://example.org?lang=en");
+    expect(urls).toContain("https://example.org/?lang=en");
     // A page that is not written in Arabic or Russian is not offered in those languages.
     expect(urls).toContain("https://example.org/about?lang=en");
     expect(urls).not.toContain("https://example.org/about?lang=ar");

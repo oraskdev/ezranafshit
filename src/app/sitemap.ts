@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.APP_BASE_URL;
   const locales = availableLocales(env.APP_ENV);
   // The home page is written without a trailing slash, as in the pages' own canonical links.
-  const url = (path: string) => `${base}${path === "/" ? "" : path.startsWith("/?") ? path.slice(1) : path}`;
+  const url = (path: string) => `${base}${path === "/" ? "" : path}`;
   const abs = (alts: Record<string, string>) => Object.fromEntries(Object.entries(alts).map(([k, v]) => [k, url(v)]));
   // Every public page in every language, each listing its translations.
   const pages = LOCALIZED_PAGES.filter((p) => p !== "/resources").flatMap((p) => {
