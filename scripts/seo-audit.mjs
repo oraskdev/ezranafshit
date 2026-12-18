@@ -11,7 +11,6 @@ for (const u of urls) {
   const { r, body, ms } = await get(u);
   const p = { u, status: r.status, ms };
   if (r.status !== 200) { issues.push(`${u}: status ${r.status}`); continue; }
-  const head = body.slice(0, body.indexOf("</head>") > 0 ? body.indexOf("</head>") : 200000);
   const title = (/<title>([^<]*)<\/title>/.exec(body) ?? [])[1] ?? "";
   const desc = attr((/<meta name="description"[^>]*>/.exec(body) ?? [""])[0], "content") ?? "";
   const canon = attr((/<link rel="canonical"[^>]*>/.exec(body) ?? [""])[0], "href");
@@ -46,7 +45,7 @@ const bad = [];
 for (const l of [...links].filter((l) => !l.startsWith("/_next") && !l.startsWith("/brand") && !l.startsWith("/fonts")).slice(0, 400)) { const { r } = await get(SITE + l); if (r.status >= 400) bad.push(`${l} ${r.status}`); }
 for (const b of bad) issues.push(`broken internal link ${b}`);
 // misc
-for (const [u, want] of [["http://ezranafshit.com/", 301], ["https://www.ezranafshit.com/", 301], ["https://ezranafshit.com/resources/he/does-not-exist", 404], ["https://ezranafshit.com/nope", 404], ["https://ezranafshit.com/resources", 200], ["https://ezranafshit.com/help/", 308]]) { const { r } = await get(u); issues.push(`[check] ${u} -> ${r.status} ${r.headers.get("location") ?? ""}`); }
+for (const [u] of [["http://ezranafshit.com/", 301], ["https://www.ezranafshit.com/", 301], ["https://ezranafshit.com/resources/he/does-not-exist", 404], ["https://ezranafshit.com/nope", 404], ["https://ezranafshit.com/resources", 200], ["https://ezranafshit.com/help/", 308]]) { const { r } = await get(u); issues.push(`[check] ${u} -> ${r.status} ${r.headers.get("location") ?? ""}`); }
 console.log(`pages ${pages.length}, avg ms ${Math.round(pages.reduce((n, p) => n + p.ms, 0) / pages.length)}, max ms ${Math.max(...pages.map((p) => p.ms))}, min words ${Math.min(...pages.map((p) => p.words))}`);
 console.log(issues.join("\n"));
 console.log(pages.filter((p) => p.words < 300).map((p) => `${p.u} words=${p.words} desc=${p.desc} title=${p.tl}`).join("\n"));
