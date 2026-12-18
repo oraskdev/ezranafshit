@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLE_TRANSITIONS, isPublic, loadArticles, parseBody, parseInline } from "@/content/articles";
 import { pageCopy } from "@/content/pages";
-import { hubLocales, indexingAllowed, languageAlternates } from "@/content/seo";
+import { hubLocales, indexingAllowed, languageAlternates, metaDescription, pageLocales, seoTitle } from "@/content/seo";
 import { COUNTRY_PACKS, allowedPhonesFor, countryActivation, effectiveResources, isStale } from "@/countries";
 import { LOCALES, LOCALE_META, catalogFor, missingKeys, translate } from "@/i18n";
 import { he } from "@/i18n/catalogs/he";
@@ -141,6 +141,17 @@ describe("search visibility", () => {
     });
     expect(languageAlternates([{ locale: "ru", path: "/resources/ru" }])["x-default"]).toBe("/resources/ru");
     expect(languageAlternates([{ locale: "xx", path: "/nope" }])).toEqual({ "x-default": "/nope" });
+  });
+  it("keeps titles and descriptions within search-result lengths and lists only real translations", () => {
+    const long = "word ".repeat(60).trim();
+    const d = metaDescription(long);
+    expect(d.length).toBeLessThanOrEqual(158);
+    expect(d.endsWith("…")).toBe(true);
+    expect(metaDescription("  short   text ")).toBe("short text");
+    expect(seoTitle("A short title", "Ezra Nafshit")).toBe("A short title");
+    expect(seoTitle("A very long article title that already fills the whole result line", "Ezra Nafshit")).toEqual({ absolute: "A very long article title that already fills the whole result line" });
+    expect(pageLocales("/about", ["he", "ar", "ru", "en"])).toEqual(["he", "en"]);
+    expect(pageLocales("/why-ai", ["he", "ar", "ru", "en"])).toEqual(["he", "ar", "ru", "en"]);
   });
   it("lists a language hub only for a language that has readable articles, and is never indexable outside an approved production", () => {
     expect(hubLocales([{ locale: "he" }, { locale: "ru" }, { locale: "ru" }])).toEqual(["he", "ru"]);

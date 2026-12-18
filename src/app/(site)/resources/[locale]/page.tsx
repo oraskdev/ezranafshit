@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { visibleArticles } from "@/content/articles";
-import { hubLocales, hubPath, indexingAllowed, languageAlternates } from "@/content/seo";
+import { hubLocales, hubPath, indexingAllowed, languageAlternates, metaDescription } from "@/content/seo";
 import { LOCALE_META, isLocale, translate } from "@/i18n";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const readable = mine.length > 0;
   return {
     title: translate(locale, "resources.metaTitle"),
-    description: translate(locale, "resources.metaDescription"),
+    description: metaDescription(translate(locale, "resources.metaDescription")),
     alternates: { canonical: hubPath(locale), languages: languageAlternates(hubLocales(all).map((l) => ({ locale: l, path: hubPath(l) }))) },
     openGraph: { type: "website", title: translate(locale, "resources.metaTitle"), description: translate(locale, "resources.metaDescription"), images: [{ url: `/brand/og-${locale}.png`, width: 1200, height: 630 }], locale: LOCALE_META[locale].bcp47, url: hubPath(locale) },
     robots: readable && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },

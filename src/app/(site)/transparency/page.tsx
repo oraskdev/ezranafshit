@@ -1,3 +1,4 @@
+import { metaDescription } from "@/content/seo";
 import type { Metadata } from "next";
 import { translate, type MessageKey } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
@@ -6,7 +7,8 @@ import { counters, spendReport } from "@/reporting/reports";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: translate((await getPrefs()).locale, "transparency.title") };
+  const { locale } = await getPrefs();
+  return { title: translate(locale, "transparency.title"), description: metaDescription(`${translate(locale, "home.funding.line1")} ${translate(locale, "transparency.lead")}`) };
 }
 
 /** Public aggregate transparency. Unavailable figures are shown as unavailable, never estimated. */

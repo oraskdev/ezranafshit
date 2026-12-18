@@ -1,3 +1,4 @@
+import { metaDescription } from "@/content/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OTHER_COUNTRY, effectiveResources, getPack, listCountries } from "@/countries";
@@ -9,7 +10,7 @@ import { toView } from "@/resources/view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getPrefs();
-  return { title: { absolute: translate(locale, "help.metaTitle") }, description: translate(locale, "help.metaDescription") };
+  return { title: { absolute: translate(locale, "help.metaTitle") }, description: metaDescription(translate(locale, "help.metaDescription")) };
 }
 
 /**

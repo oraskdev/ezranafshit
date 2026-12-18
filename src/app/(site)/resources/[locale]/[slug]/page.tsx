@@ -5,7 +5,7 @@ import { brandName } from "@/config/brand";
 import { getEnv } from "@/config/env";
 import { allArticles, isPublic, parseBody } from "@/content/articles";
 import { LOCALE_META, formatDate, isLocale, translate, type MessageKey } from "@/i18n";
-import { articlePath, hubPath, indexingAllowed, languageAlternates } from "@/content/seo";
+import { articlePath, hubPath, indexingAllowed, languageAlternates, metaDescription, seoTitle } from "@/content/seo";
 import { getNonce } from "@/lib/prefs";
 import { ArticleBody } from "@/components/ArticleBody";
 
@@ -27,10 +27,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { article, siblings } = found;
   const languages = languageAlternates(siblings.map((s) => ({ locale: s.locale, path: articlePath(s.locale, s.slug) })));
   return {
-    title: article.title,
-    description: article.summary,
+    title: seoTitle(article.title, brandName(article.locale)),
+    description: metaDescription(article.summary),
     alternates: { canonical: `/resources/${article.locale}/${article.slug}`, languages },
-    openGraph: { type: "article", title: article.title, description: article.summary, images: [{ url: `/brand/og-${article.locale}.png`, width: 1200, height: 630 }], locale: LOCALE_META[article.locale as keyof typeof LOCALE_META].bcp47, modifiedTime: article.revisedAt, url: `/resources/${article.locale}/${article.slug}` },
+    openGraph: { type: "article", title: article.title, description: metaDescription(article.summary), publishedTime: article.revisedAt, images: [{ url: `/brand/og-${article.locale}.png`, width: 1200, height: 630 }], locale: LOCALE_META[article.locale as keyof typeof LOCALE_META].bcp47, modifiedTime: article.revisedAt, url: `/resources/${article.locale}/${article.slug}` },
     // Unpublished texts are never indexable, in any environment.
     // Indexable when the public may read it here (published in production; any non-withdrawn text in a public pilot).
     robots: isPublic(article) && indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
@@ -53,6 +53,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
     description: article.summary,
     inLanguage: LOCALE_META[locale].bcp47,
     dateModified: article.revisedAt,
+    datePublished: article.revisedAt,
+    image: `${base}/brand/og-${article.locale}.png`,
+    author: { "@type": "Organization", name: brandName(article.locale), url: base },
+    isAccessibleForFree: true,
     mainEntityOfPage: `${base}/resources/${article.locale}/${article.slug}`,
     publisher: { "@type": "Organization", name: brandName(locale), url: base },
     citation: article.sources.map((s) => s.url),

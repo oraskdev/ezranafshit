@@ -82,7 +82,11 @@ describe("public pilot behaviour", () => {
     const { default: robots } = await import("@/app/robots");
     const map = await sitemap();
     const urls = map.map((e) => e.url);
-    expect(urls).toContain("https://example.org/");
+    expect(urls).toContain("https://example.org"); // written as in the home page's own canonical link
+    expect(urls).toContain("https://example.org?lang=en");
+    // A page that is not written in Arabic or Russian is not offered in those languages.
+    expect(urls).toContain("https://example.org/about?lang=en");
+    expect(urls).not.toContain("https://example.org/about?lang=ar");
     expect(urls).toContain("https://example.org/help?lang=ar");
     expect(urls).toContain("https://example.org/resources/ru");
     expect(urls.filter((u) => /\/resources\/(he|en|ar|ru)\/[a-z-]+$/.test(u)).length).toBeGreaterThanOrEqual(80);

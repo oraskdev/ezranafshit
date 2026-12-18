@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getEnv } from "@/config/env";
 import { allArticles, isPublic } from "@/content/articles";
-import { LOCALIZED_PAGES, articlePath, hubLocales, hubPath, indexingAllowed, languageAlternates, localizedPath } from "@/content/seo";
+import { LOCALIZED_PAGES, articlePath, hubLocales, hubPath, indexingAllowed, languageAlternates, localizedPath, pageLocales } from "@/content/seo";
 import { availableLocales } from "@/i18n";
 
 export const dynamic = "force-dynamic";
@@ -12,11 +12,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!indexingAllowed()) return [];
   const base = env.APP_BASE_URL;
   const locales = availableLocales(env.APP_ENV);
-  const abs = (alts: Record<string, string>) => Object.fromEntries(Object.entries(alts).map(([k, v]) => [k, `${base}${v}`]));
+  // The home page is written without a trailing slash, as in the pages' own canonical links.
+  const url = (path: string) => `${base}${path === "/" ? "" : path.startsWith("/?") ? path.slice(1) : path}`;
+  const abs = (alts: Record<string, string>) => Object.fromEntries(Object.entries(alts).map(([k, v]) => [k, url(v)]));
   // Every public page in every language, each listing its translations.
-  const pages = LOCALIZED_PAGES.filter((p) => p !== "/resources").flatMap((p) =>
-    locales.map((l) => ({ url: `${base}${localizedPath(p, l)}`, changeFrequency: "weekly" as const, alternates: { languages: abs(languageAlternates(locales.map((x) => ({ locale: x, path: localizedPath(p, x) })))) } })),
-  );
+  const pages = LOCALIZED_PAGES.filter((p) => p !== "/resources").flatMap((p) => {
+    const written = pageLocales(p, locales);
+    return written.map((l) => ({ url: url(localizedPath(p, l)), changeFrequency: "weekly" as const, alternates: { languages: abs(languageAlternates(written.map((x) => ({ locale: x, path: localizedPath(p, x) })))) } }));
+  });
   // Articles the public may read here: published ones in production, every non-withdrawn one in a public pilot.
   const readable = (await allArticles()).filter((a) => isPublic(a));
   const hubLangs = hubLocales(readable);

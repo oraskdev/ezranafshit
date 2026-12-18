@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { brand, brandName } from "@/config/brand";
 import { getEnv } from "@/config/env";
 import { headers } from "next/headers";
-import { LOCALIZED_PAGES, indexingAllowed, localizedPath } from "@/content/seo";
+import { LOCALIZED_PAGES, indexingAllowed, localizedPath, metaDescription, pageLocales } from "@/content/seo";
 import { LOCALE_META, availableLocales, translate } from "@/i18n";
 import { getPrefs } from "@/lib/prefs";
 import "./globals.css";
@@ -15,13 +15,16 @@ export async function generateMetadata(): Promise<Metadata> {
   // Canonical and language versions for the pages that exist in every language. Articles and hubs set their own.
   const path = (await headers()).get("x-pathname") ?? "/";
   const localized = (LOCALIZED_PAGES as readonly string[]).includes(path);
+  const written = pageLocales(path, availableLocales(env.APP_ENV));
+  // A language this page is not written in shows the English text: point search engines at the English address.
+  const canonicalLocale = written.includes(locale) ? locale : "en";
   const alternates = localized
-    ? { canonical: localizedPath(path, locale), languages: { ...Object.fromEntries(availableLocales(env.APP_ENV).map((l) => [LOCALE_META[l].bcp47, localizedPath(path, l)])), "x-default": path } }
+    ? { canonical: localizedPath(path, canonicalLocale), languages: { ...Object.fromEntries(written.map((l) => [LOCALE_META[l].bcp47, localizedPath(path, l)])), "x-default": path } }
     : undefined;
   return {
     metadataBase: new URL(env.APP_BASE_URL),
     title: { default: translate(locale, "meta.title"), template: `%s · ${brandName(locale)}` },
-    description: translate(locale, "meta.description"),
+    description: metaDescription(translate(locale, "meta.description")),
     applicationName: brand.shortName,
     manifest: "/manifest.webmanifest",
     icons: { icon: brand.iconPath, apple: "/brand/icon-180.png" },

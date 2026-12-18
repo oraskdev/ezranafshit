@@ -57,7 +57,7 @@ export const en: Record<MessageKey, string> = {
   "home.info.p1": "{brand} is a free website where you can talk or write about what you are going through, at any hour, with no sign-up and no payment. The listener is an AI system built to listen warmly and without judgment. It is not a person, not a therapist and not an emergency service.",
   "home.info.title": "What is here",
   "help.metaDescription": "Emotional support lines, emergency numbers and human help services in Israel, each with its source and check date. Works offline after a first visit.",
-  "help.metaTitle": "Help now: mental health help lines and emergency numbers in Israel",
+  "help.metaTitle": "Help now: mental health help lines in Israel",
   "home.funding.label": "How the service is funded",
   "home.funding.line1": "This service is given with love and funded by the site's creators, and it will always remain free.",
   "home.funding.line2": "The scope of activity may change according to the available budget.",

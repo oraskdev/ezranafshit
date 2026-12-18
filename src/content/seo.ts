@@ -23,6 +23,33 @@ export function publicPilot(): boolean {
 export const LOCALIZED_PAGES = ["/", "/help", "/why-ai", "/about", "/privacy", "/accessibility", "/transparency", "/resources"] as const;
 export const localizedPath = (path: string, locale: string) => (locale === "he" ? path : `${path}?lang=${locale}`);
 
+/** Long-form pages and the languages they are actually written in. Other languages show the English text. */
+export const TRANSLATED_PAGES: Record<string, readonly Locale[]> = {
+  "/about": ["he", "en"],
+  "/privacy": ["he", "en"],
+  "/accessibility": ["he", "en"],
+};
+
+/** Languages in which a localized page really exists (no fallback text), for hreflang and the sitemap. */
+export function pageLocales(path: string, available: readonly Locale[]): Locale[] {
+  const written = TRANSLATED_PAGES[path];
+  return written ? available.filter((l) => written.includes(l)) : [...available];
+}
+
+/** Search-result description: at most `max` characters, cut at a word boundary. */
+export function metaDescription(text: string, max = 158): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[,;:.\-–]+$/, "")}…`;
+}
+
+/** Page title for search results: the site name is added only when the whole fits in about 60 characters. */
+export function seoTitle(title: string, siteName: string, max = 60): string | { absolute: string } {
+  return title.length + siteName.length + 3 > max ? { absolute: title } : title;
+}
+
 export const articlePath = (locale: string, slug: string) => `/resources/${locale}/${slug}`;
 export const hubPath = (locale: string) => `/resources/${locale}`;
 
